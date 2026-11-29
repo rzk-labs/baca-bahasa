@@ -516,7 +516,7 @@ function openAccount(mode) {
   const draw = () => {
     openSheet(`<div class="sh-head"><h2>${m === 'masuk' ? 'Masuk' : 'Bikin akun'}</h2>${closeBtn}</div>
       <div class="hello-sub">${spot('happy')}<div class="mut sm">${m === 'masuk' ? 'Lanjutin progres kamu di HP mana aja.' : 'Simpan XP & streak, ikut leaderboard, dan bagikan cerita ke teman.'}</div></div>
-      ${hasNativeSso() ? `<div class="row" style="flex-direction:column;gap:10px;margin-top:14px"><button class="pri" type="button" id="aApple" style="background:#000;color:#fff"> Lanjut dengan Apple</button><button class="sec" type="button" id="aGoogle">Lanjut dengan Google</button></div><div class="mut sm" style="text-align:center;margin-top:10px">atau pakai username</div>` : ''}
+      ${hasNativeSso() ? `<div class="row" style="flex-direction:column;gap:10px;margin-top:14px"><button class="pri" type="button" id="aApple" style="background:#000;color:#fff"> Lanjut dengan Apple</button>${(window.__keepoSso || {}).google ? '<button class="sec" type="button" id="aGoogle">Lanjut dengan Google</button>' : ''}</div><div class="mut sm" style="text-align:center;margin-top:10px">atau pakai username</div>` : ''}
       <div class="seg" id="aMode"><button data-v="masuk" class="${m === 'masuk' ? 'on' : ''}">Masuk</button><button data-v="daftar" class="${m === 'daftar' ? 'on' : ''}">Daftar</button></div>
       <form id="aForm" autocomplete="on">
         <label class="eyebrow" style="display:block;margin-top:14px">Username<input id="aU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="huruf kecil, angka, _" required></label>
