@@ -1,5 +1,11 @@
 [
   {
+    "n": 2078,
+    "judul": "[peta 207] Arti lain gagal: pesan jujur, tanpa 'batas layanan gratis'",
+    "poin": "Pesan gagal arti lain kini jujur: \"layanan sibuk\" atau \"lagi offline\".",
+    "tgl": "2026-11-29"
+  },
+  {
     "n": 2076,
     "judul": "Sheet Tamat: satu angka 'siap diulang', tombol Ulang sebut bahasanya",
     "poin": "Layar Tamat sekarang cuma menampilkan satu angka \"siap diulang\", sama dengan Home.",
@@ -171,12 +177,6 @@
     "n": 2003,
     "judul": "Reader halaman Tamat: isi layar tak kosong, tombol dekat jempol",
     "poin": "Kartu Tamat di halaman terakhir sekarang turun, dekat jempol.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2001,
-    "judul": "Catatan sesi Tamat: 'kata baru' dan 'tersimpan 0' tak lagi bertentangan",
-    "poin": "Layar Tamat tak lagi bilang \"kata baru\" dan \"0 disimpan\" sekaligus.",
     "tgl": "2026-11-28"
   }
 ]
