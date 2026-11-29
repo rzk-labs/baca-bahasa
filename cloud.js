@@ -214,7 +214,7 @@ async function unGzB64(s) {
   return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 }
 async function uploadBook(b) {
-  const paras = await getText(b.id); if (!Array.isArray(paras) || !paras.length) return false;
+  const paras = (await getText(b.id) || []).filter(p => !imgOf(p)); if (!Array.isArray(paras) || !paras.length) return false; /* gambar buku tak ikut cadangan */
   const data = await gzB64(JSON.stringify(paras)), key = await bookKey(b), n = Math.ceil(data.length / BKC);
   const meta = { title: b.title, lang: b.lang, added: b.added || Date.now() };
   for (let i = 0; i < n; i++) await api(`/books/${key}?i=${i}&n=${n}`, { method: 'PUT', body: { data: data.slice(i * BKC, (i + 1) * BKC), size: data.length, meta } });
@@ -731,7 +731,7 @@ async function homeFyp() {
     const b = db.books.find(x => x.id === $('#fypB').value), btn = $('#fypGo'); btn.disabled = true;
     try {
       let share = null;
-      if (b && $('#fypS').checked) { const paras = await getText(b.id); const r = await api('/share', { method: 'POST', body: { title: b.title, lang: b.lang, paras } }); share = r.id; }
+      if (b && $('#fypS').checked) { const paras = (await getText(b.id) || []).filter(p => !imgOf(p)); const r = await api('/share', { method: 'POST', body: { title: b.title, lang: b.lang, paras } }); share = r.id; }
       await api('/posts', { method: 'POST', body: { text: t, book: b ? b.title : null, lang: b ? b.lang : null, share } });
       toast('Status terkirim.'); homeFyp();
     } catch (e) { toast(e.message); btn.disabled = false; }
@@ -770,7 +770,7 @@ async function shareBook(id) {
   $('#shGo').onclick = async () => {
     const bt = $('#shGo'); bt.disabled = true; bt.textContent = 'Lagi upload…';
     try {
-      const paras = await getText(b.id);
+      const paras = (await getText(b.id) || []).filter(p => !imgOf(p));
       const r = await api('/share', { method: 'POST', body: { title: b.title, lang: b.lang, paras } });
       const link = location.origin + location.pathname + '?share=' + r.id;
       bt.remove();
