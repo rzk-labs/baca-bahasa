@@ -274,6 +274,29 @@ async function runSync(opt = {}) {
   try { return await syncCur; } finally { syncCur = null; }
 }
 const pushSync = force => runSync({ force: !!force, noRefresh: true });
+/* Masuk dengan Apple/Google: hanya di app iOS (jembatan native "keepoAuth" di KeepoApp.swift). Native mengembalikan ID token lewat window.__keepoAuth. */
+const hasNativeSso = () => !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.keepoAuth);
+let ssoWait = null;
+window.__keepoAuth = (provider, idToken, nick, error) => { const w = ssoWait; ssoWait = null; if (!w || w.provider !== provider) return; if (idToken) w.ok({ idToken, nick: nick || '' }); else w.no(new Error(error || 'Dibatalkan.')); };
+function ssoToken(provider) {
+  const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+  return new Promise((ok, no) => {
+    ssoWait = { provider, ok: r => ok({ ...r, nonce }), no };
+    setTimeout(() => { if (ssoWait && ssoWait.provider === provider) { ssoWait = null; no(new Error('Kelamaan menjawab. Coba lagi ya.')); } }, 180000);
+    window.webkit.messageHandlers.keepoAuth.postMessage({ provider, nonce });
+  });
+}
+async function ssoLogin(provider) {
+  const t = await ssoToken(provider);
+  const res = await api('/login/sso', { method: 'POST', body: { provider, idToken: t.idToken, nonce: t.nonce, nick: t.nick } });
+  await afterLogin(res);
+  if (res.baru) { sfx('win'); confetti(50); }
+}
+async function ssoLink(provider) {
+  const t = await ssoToken(provider);
+  await api('/me/tautkan', { method: 'POST', body: { provider, idToken: t.idToken, nonce: t.nonce } });
+  toast(provider === 'apple' ? 'Apple terhubung ke akunmu' : 'Google terhubung ke akunmu');
+}
 async function afterLogin(res) {
   delete db.keluar;
   db.acct = { token: res.token, username: res.user.username, nick: res.user.nick, hidden: !!res.user.hidden, publik: !!res.user.publik, hideTitles: !!res.user.hideTitles, premium: !!res.user.premium };
@@ -493,6 +516,7 @@ function openAccount(mode) {
   const draw = () => {
     openSheet(`<div class="sh-head"><h2>${m === 'masuk' ? 'Masuk' : 'Bikin akun'}</h2>${closeBtn}</div>
       <div class="hello-sub">${spot('happy')}<div class="mut sm">${m === 'masuk' ? 'Lanjutin progres kamu di HP mana aja.' : 'Simpan XP & streak, ikut leaderboard, dan bagikan cerita ke teman.'}</div></div>
+      ${hasNativeSso() ? `<div class="row" style="flex-direction:column;gap:10px;margin-top:14px"><button class="pri" type="button" id="aApple" style="background:#000;color:#fff"> Lanjut dengan Apple</button><button class="sec" type="button" id="aGoogle">Lanjut dengan Google</button></div><div class="mut sm" style="text-align:center;margin-top:10px">atau pakai username</div>` : ''}
       <div class="seg" id="aMode"><button data-v="masuk" class="${m === 'masuk' ? 'on' : ''}">Masuk</button><button data-v="daftar" class="${m === 'daftar' ? 'on' : ''}">Daftar</button></div>
       <form id="aForm" autocomplete="on">
         <label class="eyebrow" style="display:block;margin-top:14px">Username<input id="aU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="huruf kecil, angka, _" required></label>
@@ -502,6 +526,7 @@ function openAccount(mode) {
         <div class="row"><button class="pri" type="submit" id="aGo">${m === 'masuk' ? 'Masuk' : 'Daftar & masuk'}</button></div>
       </form>
       <div class="set-row"><div class="mut sm">Mau lihat Sosial & peringkat dulu tanpa akun?</div><div class="row"><button class="sec" type="button" id="aDemo">Coba mode demo</button></div></div>`);
+    for (const [id, pv] of [['#aApple', 'apple'], ['#aGoogle', 'google']]) { const b = $(id); if (b) b.onclick = async () => { b.disabled = true; try { await ssoLogin(pv); } catch (e) { if (!/Dibatalkan/.test(e.message)) toast(e.message, 5000); b.disabled = false; } }; }
     $('#aDemo').onclick = () => startDemo().catch(e => toast(e.message));
     $$('#aMode button').forEach(b => b.onclick = () => { m = b.dataset.v; draw(); });
     const clearErr = () => { const el = $('#aErr'); if (el) { el.hidden = true; $('#aErrT').textContent = ''; } };
