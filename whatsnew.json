@@ -1,5 +1,11 @@
 [
   {
+    "n": 2080,
+    "judul": "Bar bawah reader: panah bulat 44px, 'Menu' jelas, label 'Akhir' lengkap",
+    "poin": "Tombol panah di bawah layar baca sekarang bulat dan mudah ditekan.",
+    "tgl": "2026-11-29"
+  },
+  {
     "n": 2082,
     "judul": "Target baca Home: teks 'Baru 39 dtk, sisa 5 menit' dibuat jelas",
     "poin": "Teks Target baca di Home sekarang jelas: \"Baru 39 dtk dari 5 menit\".",
@@ -171,12 +177,6 @@
     "n": 2007,
     "judul": "Tombol buku berikutnya: nama & judul sama di reader dan sheet Tamat",
     "poin": "Tombol pindah ke buku lain sekarang bernama sama di Home, reader, dan layar Tamat.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2005,
-    "judul": "Home: 'Lencana berikutnya' tak lagi terpotong titik-titik",
-    "poin": "Info lencana berikutnya di Home sekarang singkat: \"Nama · 5 kata lagi\".",
     "tgl": "2026-11-28"
   }
 ]
