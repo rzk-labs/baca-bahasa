@@ -354,6 +354,7 @@ body:has(#sheet[aria-label="Tamat"]:not(.hide)) #shade{background:rgba(53,30,40,
 .lan-btn{width:100%;min-height:52px;border:1.5px solid var(--color-text);border-radius:14px;background:var(--color-surface);color:var(--color-text);font:800 15px/20px var(--font-ui);display:flex;justify-content:space-between;align-items:center;padding:0 16px;cursor:pointer}
 .lan-btn:focus-visible{outline:3px solid var(--color-text);outline-offset:2px}
 .lan-hint{margin-top:6px}
+.set-hint{margin-top:6px;font-size:13px;line-height:18px;color:var(--color-text-muted)}
 .lan-sub{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted);margin-top:var(--space-5)}
 #lanPanel[hidden]{display:none}
 #lanGrp{border-top:0}
