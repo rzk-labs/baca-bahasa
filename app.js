@@ -457,7 +457,7 @@ async function parseFile(file) {
   const name = file.name.replace(/\.[^.]+$/, '');
   const ext = (file.name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase();
   if (ext === 'epub') return dgnBatas(parseEpub(await file.arrayBuffer(), name).then(async r => { try { const gb = r.paras.slice(0, 40).some(p => /project gutenberg/i.test(p)); r.paras = gbParas(r.paras, gb); if (gb) r.paras = r.paras.map(noUnderscore); } catch (e) { } try { const pi = await prepImgs(r.paras, r.imgFiles); r.paras = pi.paras; r.imgs = pi.imgs; } catch (e) { r.paras = r.paras.filter(p => p.charCodeAt(0) !== 3); } delete r.imgFiles; return r; }), PARSE_TIMEOUT);
-  if (ext === 'pdf') return dgnBatas(parsePdf(await file.arrayBuffer(), name), PARSE_TIMEOUT);
+  if (ext === 'pdf') return dgnBatas(parsePdf(await file.arrayBuffer(), name).then(async r => { try { const pi = await prepImgs(r.paras, r.imgFiles); r.paras = pi.paras; r.imgs = pi.imgs; } catch (e) { r.paras = r.paras.filter(p => p.charCodeAt(0) !== 3); } delete r.imgFiles; return r; }), PARSE_TIMEOUT);
   const g = gbTrim(decodeText(await file.arrayBuffer()));
   let paras = cleanParas(g.text);
   try { paras = gbParas(paras, g.found); if (g.found) paras = paras.map(noUnderscore); } catch (e) { }
@@ -573,13 +573,18 @@ async function parsePdf(buf, title) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = V + 'pdf.worker.min.js';
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
   const LIG = { 'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi', 'ﬄ': 'ffl', 'ﬅ': 'st', 'ﬆ': 'st' };
-  const pages = [];
+  const pages = [], pageImgs = [], imgFiles = new Map();
+  let imgN = 0;
   for (let i = 1; i <= pdf.numPages; i++) {
-    const tc = await (await pdf.getPage(i)).getTextContent();
+    const page = await pdf.getPage(i);
+    const tc = await page.getTextContent();
     const pl = []; let line = '';
     for (const it of tc.items) { line += String(it.str || '').replace(/[ﬀ-ﬆ]/g, c => LIG[c] || c); if (it.hasEOL) { pl.push(line.trim()); line = ''; } }
     if (line.trim()) pl.push(line.trim());
-    pages.push(pl);
+    pages.push(pl.map(l => pdfRusak(l) ? '' : l)); /* baris berisi kode karakter acak (font tanpa peta teks) dibuang */
+    const keys = [];
+    try { for (const blob of await pdfGambarHalaman(page)) { if (imgN >= IMG_MAX_N) break; const key = 'g' + (++imgN); imgFiles.set(key, { name: key + '.png', async: () => blob.arrayBuffer() }); keys.push('\u0003' + key); } } catch (e) { }
+    pageImgs.push(keys);
     if (i % 10 === 0 && typeof imporStatus === 'function') imporStatus(`Membaca PDF… halaman ${i}/${pdf.numPages}`);
   }
   // header/footer/nomor halaman: pola baris pertama & terakhir (angka jadi #) yang berulang di banyak halaman dibuang
@@ -589,14 +594,15 @@ async function parsePdf(buf, title) {
   for (const pl of pages) for (const p of new Set(edge(pl).map(k => pola(pl[k])))) hitung.set(p, (hitung.get(p) || 0) + 1);
   const ulang = new Set([...hitung].filter(([p, n]) => p.length > 1 && n >= 3 && n >= pages.length * 0.4).map(x => x[0]));
   const lines = [];
-  for (const pl of pages) { const ed = new Set(edge(pl).filter(k => ulang.has(pola(pl[k])))); pl.forEach((l, k) => { if (!ed.has(k)) lines.push(l); }); lines.push(''); }
+  pages.forEach((pl, pi) => { for (const m of pageImgs[pi]) { lines.push(''); lines.push(m); } lines.push(''); const ed = new Set(edge(pl).filter(k => ulang.has(pola(pl[k])))); pl.forEach((l, k) => { if (!ed.has(k)) lines.push(l); }); lines.push(''); });
   // gabungkan baris jadi paragraf: putus kalau baris kosong atau baris pendek berakhir tanda titik
-  const lens = lines.filter(Boolean).map(l => l.length).sort((a, b) => a - b);
+  const lens = lines.filter(l => l && l.charCodeAt(0) !== 3).map(l => l.length).sort((a, b) => a - b);
   const typical = lens[Math.floor(lens.length * 0.8)] || 60;
   const AWALAN = /(?:^|[^\p{L}])(self|well|non|ex|anti|co|semi|half|all|cross|post|pre|vice)-$/iu;
   const paras = []; let cur = '';
   for (const l of lines) {
     if (!l) { if (cur) { paras.push(cur); cur = ''; } continue; }
+    if (l.charCodeAt(0) === 3) { if (cur) { paras.push(cur); cur = ''; } paras.push(l); continue; } // penanda gambar
     if (/^\d+$/.test(l)) continue; // nomor halaman
     if (!cur) cur = l;
     else if (/\p{L}-$/u.test(cur) && /^\p{Ll}/u.test(l) && !AWALAN.test(cur)) cur = cur.slice(0, -1) + l; // kata terpotong: sambung
@@ -607,10 +613,56 @@ async function parsePdf(buf, title) {
   if (cur) paras.push(cur);
   // paragraf yang terpotong pergantian halaman: sambung kalau tidak diakhiri tanda baca
   const merged = [];
-  for (const p of paras) { const last = merged[merged.length - 1]; if (last && !/[.!?:"”’。！？)]$/.test(last) && /^[\p{Ll}]/u.test(p)) merged[merged.length - 1] = last + ' ' + p; else merged.push(p); }
-  const huruf = (merged.join('').match(/\p{L}/gu) || []).length;
+  for (const p of paras) { const last = merged[merged.length - 1]; if (last && last.charCodeAt(0) !== 3 && p.charCodeAt(0) !== 3 && !/[.!?:"”’。！？)]$/.test(last) && /^[\p{Ll}]/u.test(p)) merged[merged.length - 1] = last + ' ' + p; else merged.push(p); }
+  const huruf = (merged.filter(p => p.charCodeAt(0) !== 3).join('').match(/\p{L}/gu) || []).length;
   if (!huruf || huruf / Math.max(1, pdf.numPages) < 40) { const e = new Error('PDF ini kelihatannya scan (gambar), jadi teksnya tak terbaca. Coba versi EPUB atau TXT-nya.'); e.kode = 'scan'; throw e; }
-  return { title, paras: splitLong(merged) };
+  return { title, paras: splitLong(merged), imgFiles };
+}
+/* baris PDF yang isinya kode karakter acak (mis. !""# $%&'()# 01$(#): font tertanam tanpa peta teks. Huruf biasa jarang diselingi #$%&*+/<=>@ */
+function pdfRusak(l) {
+  const s = String(l || '').replace(/\s+/g, '');
+  if (s.length < 10) return false;
+  const aneh = (s.match(/[#$%&*+/<=>@\\^_{|}~]/g) || []).length;
+  return aneh / s.length > 0.08;
+}
+/* gambar ilustrasi satu halaman PDF: cari kotak tempat gambar dilukis (lacak matriks CTM dari daftar operator), render halaman, potong tiap kotak. Hasil: array Blob PNG */
+async function pdfGambarHalaman(page) {
+  const OPS = pdfjsLib.OPS, ol = await page.getOperatorList();
+  const isImg = new Set([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintJpegXObject].filter(x => x != null));
+  let ctm = [1, 0, 0, 1, 0, 0]; const st = []; const rects = [];
+  for (let k = 0; k < ol.fnArray.length; k++) {
+    const f = ol.fnArray[k], a = ol.argsArray[k];
+    if (f === OPS.save) st.push(ctm);
+    else if (f === OPS.restore) { if (st.length) ctm = st.pop(); }
+    else if (f === OPS.transform) ctm = pdfjsLib.Util.transform(ctm, a);
+    else if (f === OPS.paintFormXObjectBegin) { st.push(ctm); if (a && a[0]) ctm = pdfjsLib.Util.transform(ctm, a[0]); }
+    else if (f === OPS.paintFormXObjectEnd) { if (st.length) ctm = st.pop(); }
+    else if (isImg.has(f)) {
+      const xs = [0, 1, 0, 1].map((u, j) => ctm[0] * [0, 1, 0, 1][j] + ctm[2] * [0, 0, 1, 1][j] + ctm[4]);
+      const ys = [0, 1, 0, 1].map((u, j) => ctm[1] * [0, 1, 0, 1][j] + ctm[3] * [0, 0, 1, 1][j] + ctm[5]);
+      rects.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+    }
+  }
+  if (!rects.length) return [];
+  const v0 = page.getViewport({ scale: 1 }), scale = Math.min(2, 1400 / v0.width), vp = page.getViewport({ scale });
+  const out = [], seen = new Set();
+  const big = rects.map(r => vp.convertToViewportRectangle(r)).map(r => [Math.max(0, Math.min(r[0], r[2])), Math.max(0, Math.min(r[1], r[3])), Math.min(vp.width, Math.max(r[0], r[2])), Math.min(vp.height, Math.max(r[1], r[3]))])
+    .filter(r => r[2] - r[0] >= 80 && r[3] - r[1] >= 60);
+  if (!big.length) return [];
+  /* satu halaman = satu gambar (gabungan semua kotak): latar kertas, tekstur, dan ilustrasi sering berupa beberapa lapis gambar */
+  big.splice(0, big.length, [Math.min(...big.map(r => r[0])), Math.min(...big.map(r => r[1])), Math.max(...big.map(r => r[2])), Math.max(...big.map(r => r[3]))]);
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+  await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  for (const r of big) {
+    const key = r.map(Math.round).join(','); if (seen.has(key)) continue; seen.add(key);
+    const w = Math.round(r[2] - r[0]), h = Math.round(r[3] - r[1]);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(cv, Math.round(r[0]), Math.round(r[1]), w, h, 0, 0, w, h);
+    const blob = await new Promise(res => c.toBlob(res, 'image/png')); c.width = c.height = 0;
+    if (blob) out.push(blob);
+  }
+  cv.width = cv.height = 0;
+  return out;
 }
 
 /* ---------- terjemahan ---------- */
