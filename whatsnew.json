@@ -1,5 +1,29 @@
 [
   {
+    "n": 2078,
+    "judul": "[peta 207] Arti lain gagal: pesan jujur, tanpa 'batas layanan gratis'",
+    "poin": "Pesan gagal arti lain kini jujur: \"layanan sibuk\" atau \"lagi offline\".",
+    "tgl": "2026-11-29"
+  },
+  {
+    "n": 2076,
+    "judul": "Sheet Tamat: satu angka 'siap diulang', tombol Ulang sebut bahasanya",
+    "poin": "Layar Tamat sekarang cuma menampilkan satu angka \"siap diulang\", sama dengan Home.",
+    "tgl": "2026-11-29"
+  },
+  {
+    "n": 2074,
+    "judul": "[peta 206] Arti frasa tak ngawur: terjemah dengan konteks, petunjuk terpotong",
+    "poin": "Arti frasa panjang sekarang diterjemah bareng kalimatnya, jadi lebih masuk akal.",
+    "tgl": "2026-11-28"
+  },
+  {
+    "n": 2072,
+    "judul": "[peta 205] Arti lain frasa tak nyasar: hapus chip per kata, pesan jujur",
+    "poin": "Sorot frasa: chip \"Arti lain\" ngawur per kata sudah hilang.",
+    "tgl": "2026-11-28"
+  },
+  {
     "n": 2068,
     "judul": "[peta 200] Kartu Kata & ulang: kana ketuk-untuk-lihat kata Jepang",
     "poin": "Kata Jepang berkanji kini tampil kanji dulu; cara baca muncul setelah diketuk.",
@@ -153,30 +177,6 @@
     "n": 2003,
     "judul": "Reader halaman Tamat: isi layar tak kosong, tombol dekat jempol",
     "poin": "Kartu Tamat di halaman terakhir sekarang turun, dekat jempol.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2001,
-    "judul": "Catatan sesi Tamat: 'kata baru' dan 'tersimpan 0' tak lagi bertentangan",
-    "poin": "Layar Tamat tak lagi bilang \"kata baru\" dan \"0 disimpan\" sekaligus.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 1999,
-    "judul": "Sheet arti kata: tombol 'Ulang besok' yang jelas untuk kata sulit",
-    "poin": "Kartu arti kata sekarang punya tombol jelas: \"Ulang besok\".",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 1997,
-    "judul": "Home Target baca: jelaskan baca ulang buku Tamat tak dihitung",
-    "poin": "Home sekarang jelaskan: baca ulang buku Tamat tak dihitung untuk target.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 1995,
-    "judul": "Status buku 'Belum mulai' sama di sheet Tamat, Profil, Baca",
-    "poin": "Buku yang belum dibuka kini selalu disebut 'Belum dibuka' di semua layar.",
     "tgl": "2026-11-28"
   }
 ]
