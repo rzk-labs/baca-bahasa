@@ -875,7 +875,7 @@ const _viewBaca = viewBaca;
 viewBaca = async function () {
   await _viewBaca();
   const bar = $('.rbar'), b = book();
-  if (API && bar && b && !$('#rShare')) { const x = document.createElement('button'); x.className = 'icon rrt'; x.id = 'rShare'; x.type = 'button'; x.title = 'Bagikan cerita'; x.setAttribute('aria-label', 'Bagikan cerita'); x.innerHTML = '<span class="rrti" aria-hidden="true">↗</span><span class="rrtl">Bagikan</span>'; x.onclick = () => shareBook(b.id); bar.insertBefore(x, bar.querySelector('#set')); }
+  if (API && bar && b && !$('#rShare')) { const x = document.createElement('button'); x.className = 'icon rrt'; x.id = 'rShare'; x.hidden = true; /* pindah ke menu Lainnya (30 Nov) */ x.type = 'button'; x.title = 'Bagikan cerita'; x.setAttribute('aria-label', 'Bagikan cerita'); x.innerHTML = '<span class="rrti" aria-hidden="true">↗</span><span class="rrtl">Bagikan</span>'; x.onclick = () => shareBook(b.id); bar.insertBefore(x, bar.querySelector('#set')); }
 };
 setTab(db.tab || 'rak');
 openSharedFromUrl();

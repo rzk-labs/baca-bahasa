@@ -1731,3 +1731,13 @@ body:not(.reading) #view{padding-bottom:var(--view-gap-bawah)}
 .wfold>summary::-webkit-details-marker{display:none}
 .wfold>summary::after{content:"▾";font-size:14px;opacity:.7}
 .wfold[open]>summary::after{content:"▴"}
+
+/* header pembaca ringkas (30 Nov): tombol ikon saja, judul satu baris, bab ringkas 48/118, badge Ulang */
+.rbar .rrtl:not(#x){display:none}
+.rbar .rtitle:not(#x){flex-wrap:nowrap;flex-direction:row;overflow:hidden;padding:0;gap:4px}
+.rbar .rtitle b:not(#x){flex:0 1 auto;min-width:0;max-width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;line-clamp:unset;font-size:15px}
+.rbar .rtitle .rchap:not(#x){flex:none;margin:0;padding:0 6px;min-height:44px}
+.rbar .rchap .rcf:not(#x){display:none}.rbar .rchap .rcs:not(#x){display:inline}
+.rbar .rmkl:not(#x){display:none}
+.rdueb .rdn{position:absolute;top:2px;right:0;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:var(--ink);color:var(--cream);font:800 10px/16px Inter,sans-serif;text-align:center}
+#rShare[hidden]{display:none}
