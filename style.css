@@ -1679,6 +1679,10 @@ ol.steps3 li>img{flex:none;width:48px;height:48px}
 .rfoot #pv:disabled{opacity:.35}
 .rfoot .rmenu{display:inline-flex;align-items:center;gap:4px;min-width:44px;padding:0 10px}
 .rfoot .rmenu svg.i{width:16px;height:16px;flex:none}
+/* #2098: bookmark berlabel 'Tandai'; label disembunyikan di <=340px (ikon tetap, 44px) */
+.rfoot .rmark{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;padding:0 10px;font-size:13px;font-weight:700}
+.rfoot .rmark svg.i{width:16px;height:16px;flex:none}
+@media (max-width:340px){.rfoot .rmark span{display:none}.rfoot .rmark{padding:0}.rfoot .rmenu{padding:0 8px}}
 body.reading #toast{bottom:calc(env(safe-area-inset-bottom) + var(--rfoot-h,56px) + var(--space-4))}
 /* #1993: ruang bawah Home & Tamat supaya isi terakhir tak tertutup toast */
 body:not(.reading) #view{padding-bottom:var(--view-gap-bawah)}
