@@ -1472,6 +1472,10 @@ ol.steps3 li>img{flex:none;width:48px;height:48px}
 .cover .ct.cjk.ko{word-break:keep-all;overflow-wrap:anywhere}
 .cover .ct.cjk.sp{word-break:keep-all}
 .hero .cover .ct.cjk,.rk-bk .cover .ct.cjk{max-height:2.4em}
+/* #2094: judul Jepang tanpa spasi: patah di batas frasa, bukan di tengah kata; ellipsis di akhir */
+.cover .ct.cjk:not(.ko):not(.sp):not(.short){word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-height:3.6em}
+@supports (word-break:auto-phrase){.cover .ct.cjk:not(.ko):not(.sp):not(.short){word-break:auto-phrase}}
+.hero .cover .ct.cjk:not(.ko):not(.sp):not(.short),.rk-bk .cover .ct.cjk:not(.ko):not(.sp):not(.short){-webkit-line-clamp:2;max-height:2.4em}
 .hero .cover .em,.rk-bk .cover .em{font-size:26px}
 .hero .cover .ct,.rk-bk .cover .ct{-webkit-line-clamp:2;font-size:var(--fs-min)}
 @media (max-width:359px){.bk .cover .em{font-size:40px}}
