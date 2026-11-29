@@ -229,10 +229,10 @@ const readSecToday = () => Math.max(0, +((db.readSec || {})[today()]) || 0);
 const minToday = () => Math.floor(readSecToday() / 60);
 const goalDone = () => readSecToday() >= goalMin() * 60;
 const subMin = () => readSecToday() > 0 && minToday() < 1;
-const goalTodayText = () => goalDone() ? `Beres! ${goalMin()} menit hari ini` : subMin() ? `Baru ${Math.floor(readSecToday())} dtk, sisa ${goalMin()} menit` : `${Math.min(minToday(), goalMin())} dari ${goalMin()} menit`;
+const goalTodayText = () => goalDone() ? `Beres! ${goalMin()} menit hari ini` : goalLeft(); /* #2082: satu gaya dengan goalLeft */
 const goalHint = () => readSecToday() < 1 ? 'Gapapa, 1 halaman juga hitung' : subMin() ? 'Sudah kehitung, lanjut dikit lagi' : `Sisa ${goalMin() - minToday()} menit, yuk`;
 /* #1892: satu baris sisa jujur: 0 dtk = 'Target N menit'; <1 mnt = 'Sisa hampir N menit'; 1+ = 'Sisa N menit' (dibulatkan ke atas dari detik nyata) */
-const goalLeft = () => { const g = goalMin(), s = readSecToday(); return s < 1 ? `Target ${g} menit` : s < 60 ? `Baru ${Math.floor(s)} dtk, sisa ${g} menit` : `Sisa ${Math.ceil((g * 60 - s) / 60)} menit`; };
+const goalLeft = () => { const g = goalMin(), s = readSecToday(); return s < 1 ? `Target ${g} menit` : s < 60 ? `Baru ${Math.floor(s)} dtk dari ${g} menit` : `Sisa ${Math.ceil((g * 60 - s) / 60)} menit`; };
 /* #1855: cincin diisi halus per detik (detik/(g*60)); <60 dtk tampil '<1'. 0 dtk = kosong. Target/XP tetap per detik */
 const rereadNote = () => { const b = book() || db.books[0]; return !!(b && b.doneAt) && readSecToday() < 1; }; /* #1997 */
 const goalCardHtml =() => { const g = goalMin(), m = Math.min(minToday(), g), ok = goalDone(), p = ok ? 1 : m / g, n = subMin() ? '&lt;1' : m; let an = ''; if (ok) { try { if (localStorage.getItem('kepo_goal_anim') !== today()) { localStorage.setItem('kepo_goal_anim', today()); an = ' beres-anim'; } } catch (e) {} } return `<div class="eyebrow">Target baca</div><div class="goal-row${an}">${ringSmall(p,`<span class="gn">${n}</span><small>mnt</small>`)}</div><div class="lbl2" title="${goalHint()}" aria-label="${goalHint()}">${ok ? `<span class="goal-ok">${ico('check', 'ck')}Beres!</span>` : `<span>${rereadNote() ? 'Baca ulang tak dihitung. Mulai buku baru untuk isi target.' : goalLeft()}</span>`}</div>`; };
@@ -589,7 +589,7 @@ async function pagesOf(b) {
 /* bobot bab (b.units): SATU fungsi, dihitung sekali dari teks; buku lama dihitung saat Home dibuka (ensureUnits) */
 function calcUnits(b, pages) {
   if (b.uv === 2 && Array.isArray(b.units) && b.units.length === pages.length) return false;
-  b.uv = 2; b.units = pages.map(sec => Math.round(sec.reduce((a, p) => a + unitsOf(p.replace(/^[\u0001\u0002]/, ''), b.lang), 0) * 1000) / 1000); save();
+  b.uv = 2; b.units = pages.map(sec => Math.round(sec.reduce((a, p) => a + (imgOf(p) ? 0 : unitsOf(p.replace(/^[\u0001\u0002]/, ''), b.lang)), 0) * 1000) / 1000); save();
   return true;
 }
 const unitsBusy = {};
@@ -621,7 +621,7 @@ function makeSections(paras) {
 const isHead = raw => isHeadLine(raw);
 function secParas(sec, lang) {
   let k = 0;
-  return sec.map(raw => { const h = isHead(raw), p = raw.replace(/^\u0001/, ''); return { h, sents: sentences(p, lang).map(s => ({ s, i: tokens(s, lang).some(t => t.w) ? k++ : -1 })) }; });
+  return sec.map(raw => { const im = imgOf(raw); if (im) return { h: false, img: im, sents: [] }; const h = isHead(raw), p = raw.replace(/^\u0001/, ''); return { h, sents: sentences(p, lang).map(s => ({ s, i: tokens(s, lang).some(t => t.w) ? k++ : -1 })) }; });
 }
 const TABS = { rak: ['home', 'Home'], baca: ['book', 'Baca'], bicara: ['mic', 'Ngomong'], kata: ['cards', 'Kata'], sosial: ['chat', 'Sosial'] };
 $('#tabs').innerHTML = Object.entries(TABS).map(([k, [i, l]]) => `<button data-t="${k}">${ico(i)}<span>${l}</span></button>`).join('');
@@ -1090,7 +1090,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v813';
+const APP_VER = 'v816';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1557,8 +1557,11 @@ if ('launchQueue' in window) launchQueue.setConsumer(async lp => {
 })();
 /* file kembar: nama + ukuran sama dengan buku yang ada (buku lama tanpa src dilewati) */
 function cekKembar(f) {
-  const ada = db.books.find(b => b && b.src && b.src.name === f.name && b.src.size === f.size);
-  if (!ada) return importFile(f);
+  const sama = db.books.filter(b => b && b.src && b.src.name === f.name && b.src.size === f.size);
+  if (!sama.length) return importFile(f);
+  /* PDF yang dulu dibaca pembaca lama (tanpa pv) tidak dianggap kembar: impor ulang langsung, tanpa tanya 'sudah ada' */
+  const ada = /\.pdf$/i.test(f.name) ? sama.find(b => b.src.pv >= 2) : sama[0];
+  if (!ada) return importFile(f, true);
   openSheet(`<div class="sh-head"><h2>Buku ini sudah ada</h2>${closeBtn}</div><div class="mut sm">Buku ini sudah ada. Impor lagi?</div>
     <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="dupBuka">Buka yang lama</button><button class="btn ghost" id="dupLagi">Impor lagi</button></div>`, 'Buku sudah ada');
   $('#dupBuka').onclick = () => { closeSheet(); db.cur = ada.id; save(); setTab('baca'); };
@@ -1585,7 +1588,7 @@ async function importFile(f, paksa) {
         if (ps && ps.length === r.paras.length && ps.join('').length === len) return toast('Cerita ini sudah ada di rakmu', 8000, { label: 'Tetap tambah', fn: () => importFile(f, true) });
       }
     }
-    const lg = autoLang(r.paras.join(' ')); if (await addBook(r.title, r.paras, lg, { name: f.name, size: f.size }, r.cover, r.author))commitLang(lg);
+    const lg = autoLang(r.paras.filter(p => !imgOf(p)).join(' ')); if (await addBook(r.title, r.paras, lg, { name: f.name, size: f.size }, r.cover, r.author, r.imgs))commitLang(lg);
   }
   catch (err) {
     console.error(err);
@@ -1613,15 +1616,21 @@ function kartuScan() {
   $('#scTempel').onclick = () => { closeSheet(); const b = $('#paste'); if (b) b.click(); else { setTab('baca'); setTimeout(() => { const x = $('#paste'); if (x) x.click(); }, 150); } };
   $('#scCoba').onclick = () => { closeSheet(); const b = $('#sample') || $('[data-try]'); if (b) b.click(); else { setTab('home'); setTimeout(() => { const x = $('#sample') || $('[data-try]'); if (x) x.click(); }, 150); } };
 }
-async function addBook(title, paras, lang, src, cov, author) {
+async function addBook(title, paras, lang, src, cov, author, imgs) {
   const id = 'b' + Date.now().toString(36);
   try { await putText(id, paras); } catch (e) { e.simpan = true; throw e; }
+  /* gambar isi buku: gagal simpan = buku tetap masuk tanpa gambar (penanda dibuang), bukan impor gagal */
+  if (imgs && Object.keys(imgs).length) {
+    let ok = true;
+    try { for (const k of Object.keys(imgs)) await putImg(id, k, imgs[k]); } catch (e) { ok = false; }
+    if (!ok) { try { await delText(id); paras = paras.filter(p => !imgOf(p)); await putText(id, paras); } catch (e) { e.simpan = true; throw e; } }
+  }
   const bk = { id, title, lang, pos: 0, si: 0, total: 0, v: 2, cv: CH_VER, added: Date.now(), opened: Date.now() };
   const nw = perkiraanBaru(paras, lang); if (nw != null) bk.nw = nw;
   try { const kb = kesulitanBuku(makeSections(paras), lang); if (kb) bk.kb = kb; } catch (e) { }
   if (cov) { try { await putCover(id, cov); bk.cov = 1; COVERS[id] = cov; } catch (e) { } }
   if (author) bk.author = author;
-  if (src && src.name) bk.src = { name: src.name, size: src.size };
+  if (src && src.name) { bk.src = { name: src.name, size: src.size }; if (/\.pdf$/i.test(src.name)) bk.src.pv = 2; } /* pv=2: PDF dibaca dengan pembaca baru (tanpa teks acak, dengan gambar) */
   db.books.push(bk);
   const prevCur = db.cur;
   db.cur = id;
@@ -2003,6 +2012,7 @@ async function viewBaca() {
   }
   const rtlA = RTL_LANGS.includes(b.lang) ? ` dir="rtl" lang="${esc(b.lang)}"` : '';
   const html = sp.map(P => {
+    if (P.img) return `<figure class="bimg"><img data-g="${esc(P.img.k)}" alt="Gambar dari buku" width="${P.img.w}" height="${P.img.h}" style="--ar:${(P.img.w / P.img.h).toFixed(4)};max-width:${P.img.w}px" decoding="async"></figure>`;
     const ss = []; for (const x of P.sents) { const m = ss.length && x.i >= 0 && !RTL_LANGS.includes(b.lang) && x.s.match(NB_LEAD); if (m) { ss[ss.length - 1] = { ...ss[ss.length - 1], s: ss[ss.length - 1].s.replace(/(\s*)$/, m[0] + '$1') }; ss.push({ ...x, s: x.s.slice(m[0].length) }); } else ss.push(x); }
     const inner = ss.filter(x => x.s).map(({ s, i }) => i < 0 ? esc(s) : `<span class="s" data-s="${i}">${wordsHtml(s)}</span>`).join('');
     return P.h ? `<h2 class="ch"${rtlA}>${inner}</h2>` : `<p${rtlA}>${inner}</p>`;
@@ -2027,6 +2037,8 @@ async function viewBaca() {
         <button class="rmenu" id="rMenuBtn" type="button" aria-label="Menu baca: tampilkan atau sembunyikan bilah atas" title="Buka menu baca">${ico('sliders')}<span>Menu</span></button>
         <button class="pg" id="nx" aria-label="Halaman berikutnya">${ico('right')}</button></div>
     </div>`;
+  /* gambar isi buku: kotak sudah berukuran pasti (aspect-ratio), jadi isi gambar boleh datang belakangan tanpa menggeser halaman */
+  $$('#cols img[data-g]').forEach(im => { const bid = b.id; getImg(bid, im.dataset.g).then(u => { if (!im.isConnected) return; if (u) im.src = u; else im.closest('figure').classList.add('kosong'); }).catch(() => { if (im.isConnected) im.closest('figure').classList.add('kosong'); }); });
   tipN = 0; tipDone = false; nudgePg = new Set();
   if (guideOn(b)) { tipDone = true; guideMark(b); if ($('#gskip')) $('#gskip').onclick = () => guideEnd('skip'); }
   if (tipStepNow() > 0 && (!$('#toast').classList.contains('hide') || $('#nchip'))) { tipDone = true; const t = $('#tip'); if (t) t.remove(); } /* tak bareng toast/chip; dicoba lagi kunjungan berikut */
@@ -2330,13 +2342,14 @@ function layout() {
   const lhPx = parseFloat(getComputedStyle(cols).lineHeight) || (parseFloat(cols.style.fontSize) || 17) * (parseFloat(rd && rd.style.getPropertyValue('--reader-lh')) || 1.6);
   const CH = lhPx >= 10 && H > lhPx * 3 ? Math.floor(H / lhPx) * lhPx : H;
   Object.assign(cols.style, { height: CH + 'px', width: W + 'px', columnWidth: cw + 'px', columnGap: G + 'px', transition: 'none', transform: 'none' });
+  cols.style.setProperty('--ch', CH + 'px'); /* tinggi kolom: batas tinggi gambar supaya muat satu halaman */
   const total = Math.max(1, Math.round((cols.scrollWidth + G) / (cw + G)));
   RD.step = W + G; RD.n = Math.max(1, Math.ceil(total / per));
   /* cache halaman tiap kalimat/judul + sisa unit baca per halaman: dihitung sekali per layout, geser halaman cukup membaca array */
   RD.ss = [...cols.querySelectorAll('.s')].map(el => ({ el, pg: pageOf(el, cols) }));
   RD.hs = [...cols.querySelectorAll('h2.ch')].map(el => ({ el, pg: pageOf(el, cols) }));
   /* #1941: kolom kosong di ujung (sisa margin) bukan halaman: N = halaman terakhir yang berisi teks */
-  { const lp = Math.max(-1, ...RD.ss.map(y => y.pg), ...RD.hs.map(y => y.pg)); if (lp >= 0 && lp + 1 < RD.n) RD.n = lp + 1; }
+  { const lp = Math.max(-1, ...RD.ss.map(y => y.pg), ...RD.hs.map(y => y.pg), ...[...cols.querySelectorAll('figure.bimg')].map(el => pageOf(el, cols))); if (lp >= 0 && lp + 1 < RD.n) RD.n = lp + 1; }
   const suf = new Array(RD.ss.length + 1).fill(0);
   for (let i = RD.ss.length - 1; i >= 0; i--) suf[i] = suf[i + 1] + unitsOf(RD.ss[i].el.textContent, b.lang);
   RD.left = []; let j = RD.ss.length;

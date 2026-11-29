@@ -536,6 +536,10 @@ body.reading .lvlup.lvlbn{bottom:calc(env(safe-area-inset-bottom) + var(--space-
 .cols h2.ch[dir=rtl]{text-align:center}
 .flash .fw[dir=auto],.vitem .w1[dir=auto]{unicode-bidi:plaintext}
 .cols p{margin:0 0 .9em;orphans:2;widows:2}
+/* gambar isi buku: selebar kolom, tak melebihi tinggi satu halaman, tidak terpotong antar kolom */
+.cols figure.bimg{margin:.4em 0 1em;padding:0;break-inside:avoid;-webkit-column-break-inside:avoid;text-align:center}
+.cols figure.bimg img{display:block;margin:0 auto;height:auto;aspect-ratio:var(--ar,1.5);width:min(100%,calc((var(--ch,480px) - 3em) * var(--ar,1.5)));border-radius:6px;background:rgba(127,127,127,.12);-webkit-touch-callout:none;pointer-events:none}
+.cols figure.bimg.kosong{display:none}
 .cols h2.ch{font-family:var(--font-display);font-weight:800;font-size:1.3em;line-height:1.3;text-align:center;font-weight:700;margin:1.2em 0 1.1em;letter-spacing:-.01em;break-after:avoid}
 .cols h2.ch:first-child{margin-top:1.6em}
 .cols p,.cols h2.ch{transition:opacity var(--dur-color)}
