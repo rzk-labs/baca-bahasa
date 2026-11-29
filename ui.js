@@ -1810,7 +1810,9 @@ function finishBook(b) {
   /* #1877: satu ajakan utama berwarna; sisanya tautan teks */
   /* #1991: 2 aksi saja: 1 tombol utama + tautan 'Ke Home'. 'Baca ulang' ada di kartu buku Home/Profil */
   let actsHtml;
-  if (dueN) actsHtml = `<button class="pri full" id="fbdue">Ulang ${dueN > 9 ? '9+' : dueN} kata${esc(dueNote(b.lang))}</button>`;
+  const dueLangs = [...new Set(dueList().map(v => v.lang))], dueLn = dueLangs.length === 1 ? ' ' + (LANG_ID[dueLangs[0]] || (LANGS[dueLangs[0]] || [dueLangs[0]])[0]) : ''; /* #2092: angka pasti, teks 1 baris */
+  const dueLama = dueN > 0 && !ws.length && !pend && dueBuku === 0; /* kata siap diulang bukan dari buku ini */
+  if (dueN) actsHtml = `<button class="pri full" id="fbdue">Ulang ${dueN} kata${esc(dueLn)}</button>`;
   else if (nx1) actsHtml = acts[0].replace('__C__', 'pri');
   else actsHtml = '<button class="pri full" id="fbadd">Buku baru</button>';
   /* 'Besok': lencana berikutnya yang belum didapat (data BADGES yang sudah ada) */
@@ -1833,17 +1835,18 @@ function finishBook(b) {
   openSheet(`<div class="sh-head" style="justify-content:flex-end">${closeBtn}</div>
     <img class="tamat-art" src="img/aset/tamat-buku.svg" alt="" width="160" height="120" decoding="async">
     ${ring ? `<p class="mut sm" style="margin:0 0 6px">${esc(ring)}</p>` : ''}
-    <h2>${ws.length ? `${ws.length} kata disimpan dari "${esc(b.title)}"` : 'Tamat! Keren banget'}</h2>
+    <h2>${ws.length ? `${ws.length} kata disimpan dari "${esc(b.title)}"` : ulang ? 'Selesai baca ulang' : 'Tamat! Keren banget'}</h2>
     ${besok}
     ${pahamTxt ? `<p class="mut sm" id="fbpaham">${esc(pahamTxt)}</p>` : ''}
     ${ws.length ? list + (ws.length > 8 ? `<p class="mut sm">+${ws.length - 8} kata lainnya ada di tab Kata.</p>` : '') : (pend ? `<p class="mut">${pend} kata belum disimpan.</p><button class="sec full" id="fbsv">Simpan kata</button>` : total > 0 && !nPaham ? `<p class="mut" id="fbnone">${esc(txtBelumBaru(dueN))}</p>` : '<p class="mut">Kamu udah sampai akhir. Tinggal pilih mau lanjut ke mana.</p>')}
-    ${total > 0 || dueN ? `<p class="mut sm" id="fbcount" style="margin:6px 0 0">${total > 0 ? `<span>Tersimpan total: <b>${total}</b> kata</span>` : ''}${total > 0 && dueN ? '<br>' : ''}${dueN ? `<span>Siap diulang: <b>${dueN}</b> kata${dueBuku > 0 && dueBuku < dueN ? ` (${dueBuku} dari buku ini)` : ''}</span>` : ''}</p>` : ''}
+    ${total > 0 || dueN ? `<p class="mut sm" id="fbcount" style="margin:6px 0 0">${total > 0 ? `<span>Tersimpan total: <b>${total}</b> kata</span>` : ''}${total > 0 && dueN ? '<br>' : ''}${dueN ? `<span>Siap diulang: <b>${dueN}</b> kata${dueLama ? ' (dari simpanan lama)' : ''}${dueBuku > 0 && dueBuku < dueN ? ` (${dueBuku} dari buku ini)` : ''}</span>` : ''}</p>` : ''}
     <div class="fb-acts">${actsHtml}</div>
-    <div class="fb-sec fb-end"><button class="lnk" id="fbh">Ke Home</button></div>`, 'Tamat');
+    <div class="fb-acts fb-end2">${!ws.length && !pend ? '<button class="sec full" id="fbfind">Cari kata di buku ini</button>' : ''}<button class="sec full" id="fbh">Ke Home</button></div>`, 'Tamat');
   const sv = $('#fbsv'); if (sv) sv.onclick = () => { closeSheet(); setTimeout(() => sessRecap(b), 50); };
   $$('[data-nb]').forEach(el => el.onclick = () => { closeSheet(); db.cur = el.dataset.nb; save(); setTab('baca'); });
   const fa = $('#fbadd'); if (fa) fa.onclick = () => { closeSheet(); setTab('rak'); setTimeout(() => { const a = $('#addBtn'); if (a) a.click(); }, 50); };
   $('#fbh').onclick = () => { closeSheet(); setTab('rak'); };
+  const ff = $('#fbfind'); if (ff) ff.onclick = () => { closeSheet(); db.cur = b.id; save(); setTab('baca'); };
   const fd = $('#fbdue'); if (fd) fd.onclick = () => { closeSheet(); kataSeg = 'kartu'; setTab('kata'); };
 }
 /* ---------- Intip kata bab (#638): kartu 3-5 kata baru di awal bab ---------- */
