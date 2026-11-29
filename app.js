@@ -157,7 +157,11 @@ const pendingFeedback = () => allFeedback().then(a => a.filter(f => f.terkirim =
 const markFeedbackSent = id => idb.then(d => new Promise((res, rej) => { const tx = d.transaction('fb', 'readwrite'), st = tx.objectStore('fb'), q = st.get(id); q.onsuccess = () => { if (q.result) st.put({ ...q.result, terkirim: true }); }; tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); }));
 const putText = (id, paras) => idbOp('readwrite', s => s.put(paras, id));
 const getText = id => idbOp('readonly', s => s.get(id));
-const delText = id => idbOp('readwrite', s => { s.delete('c_' + id); s.delete('cu_' + id); s.delete('ao_' + id); return s.delete(id); });
+const delText = id => idbOp('readwrite', s => { s.delete('c_' + id); s.delete('cu_' + id); s.delete('ao_' + id); try { s.delete(IDBKeyRange.bound('gm_' + id + '_', 'gm_' + id + '_￿')); } catch (e) { } return s.delete(id); });
+/* gambar di dalam buku (EPUB): paragraf penanda '\u0003g<n>.<lebar>x<tinggi>' di daftar paragraf; gambarnya (data URL) di kunci 'gm_<idBuku>_g<n>' */
+const imgOf = raw => { const m = /^\u0003(g\d+)\.(\d+)x(\d+)$/.exec(raw); return m ? { k: m[1], w: +m[2], h: +m[3] } : null; };
+const putImg = (id, k, url) => idbOp('readwrite', s => s.put(url, 'gm_' + id + '_' + k));
+const getImg = (id, k) => idbOp('readonly', s => s.get('gm_' + id + '_' + k));
 /* arti offline per buku (#1367): kunci baru 'ao_<id>' di store 't' (data lama tak disentuh, tanpa migrasi). Isi: { v:1, sl, tl, m: { kata: hasil gtx } } */
 const AO_MAX = 1500;
 const AO = { id: '', sl: '', tl: '', m: new Map() };
@@ -192,6 +196,45 @@ async function kecilkanGambar(file) {
     if (!d.startsWith('data:image/')) throw new Error('gambar');
     return d;
   } finally { URL.revokeObjectURL(u); }
+}
+
+/* Kecilkan gambar isi buku untuk dibaca: sisi terpanjang maks 900px, WebP (cadangan JPEG). Mengembalikan {url, w, h} atau null (terlalu kecil/rusak). */
+async function kecilBaca(blob) {
+  const u = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('gambar')); i.src = u; });
+    const w0 = img.naturalWidth, h0 = img.naturalHeight;
+    if (!w0 || !h0 || w0 < 80 || h0 < 60) return null; /* hiasan/ikon/garis pemisah dilewati */
+    const enc = (maxSide, q) => {
+      const k = Math.min(1, maxSide / Math.max(w0, h0)), w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+      let d = c.toDataURL('image/webp', q); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', q);
+      c.width = c.height = 0; return { url: d, w, h };
+    };
+    let r = enc(900, 0.72); if (r.url.length > 230000) r = enc(720, 0.55);
+    return r.url.startsWith('data:image/') ? r : null;
+  } finally { URL.revokeObjectURL(u); }
+}
+const IMG_MAX_N = 150, IMG_MAX_BYTES = 14000000;
+/* ubah penanda mentah ('\u0003g<n>') dari parseEpub jadi penanda berukuran + isi gambar; yang gagal/terlalu kecil dibuang. Hasil {paras, imgs:{kunci:url}} */
+async function prepImgs(paras, files) {
+  const imgs = {}, out = []; let n = 0, bytes = 0;
+  for (const p of paras) {
+    const m = /^\u0003(g\d+)$/.exec(p);
+    if (!m) { out.push(p); continue; }
+    const f = files && files.get(m[1]);
+    if (!f || n >= IMG_MAX_N || bytes >= IMG_MAX_BYTES) continue;
+    try {
+      const ext = (String(f.name).match(/\.([a-z0-9]+)$/i) || [])[1] || '';
+      const mime = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' }[ext.toLowerCase()];
+      if (!mime) continue;
+      const buf = await f.async('arraybuffer'); if (buf.byteLength < 2000) continue;
+      const r = await kecilBaca(new Blob([buf], { type: mime })); if (!r) continue;
+      imgs[m[1]] = r.url; n++; bytes += r.url.length; out.push('\u0003' + m[1] + '.' + r.w + 'x' + r.h);
+    } catch (e) { }
+  }
+  return { paras: out, imgs };
 }
 
 /* ---------- teks: kalimat & kata ---------- */
@@ -230,6 +273,7 @@ function kesulitanBuku(secs, lang) {
   for (const sec of secs || []) {
     let n = 0, baru = 0;
     for (const raw of sec) {
+      if (imgOf(raw)) continue;
       for (const t of tokens(String(raw).replace(/^[\u0001\u0002]/, ''), lang)) {
         if (!t.w || /^[\p{N}\p{P}\s]+$/u.test(t.t) || isParticle(lang, t.t)) continue;
         n++; if (!known.has(norm(t.t))) baru++;
@@ -255,6 +299,7 @@ function perkiraanBaru(paras, lang) {
   if (!known.size) return null;
   let n = 0, baru = 0;
   for (const p of paras || []) {
+    if (imgOf(p)) continue;
     for (const t of tokens(p, lang)) {
       if (!t.w || /^[\p{N}\p{P}\s]+$/u.test(t.t) || isParticle(lang, t.t)) continue;
       n++; if (!known.has(norm(t.t))) baru++;
@@ -411,7 +456,7 @@ function isHeadLine(raw) {
 async function parseFile(file) {
   const name = file.name.replace(/\.[^.]+$/, '');
   const ext = (file.name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase();
-  if (ext === 'epub') return dgnBatas(parseEpub(await file.arrayBuffer(), name).then(r => { try { const gb = r.paras.slice(0, 40).some(p => /project gutenberg/i.test(p)); r.paras = gbParas(r.paras, gb); if (gb) r.paras = r.paras.map(noUnderscore); } catch (e) { } return r; }), PARSE_TIMEOUT);
+  if (ext === 'epub') return dgnBatas(parseEpub(await file.arrayBuffer(), name).then(async r => { try { const gb = r.paras.slice(0, 40).some(p => /project gutenberg/i.test(p)); r.paras = gbParas(r.paras, gb); if (gb) r.paras = r.paras.map(noUnderscore); } catch (e) { } try { const pi = await prepImgs(r.paras, r.imgFiles); r.paras = pi.paras; r.imgs = pi.imgs; } catch (e) { r.paras = r.paras.filter(p => p.charCodeAt(0) !== 3); } delete r.imgFiles; return r; }), PARSE_TIMEOUT);
   if (ext === 'pdf') return dgnBatas(parsePdf(await file.arrayBuffer(), name), PARSE_TIMEOUT);
   const g = gbTrim(decodeText(await file.arrayBuffer()));
   let paras = cleanParas(g.text);
@@ -461,7 +506,10 @@ async function parseEpub(buf, fallback) {
   const man = {}; for (const it of opf.getElementsByTagNameNS('*', 'item')) man[it.getAttribute('id')] = it.getAttribute('href');
   const resolve = h => { let raw = h.split('#')[0]; try { raw = decodeURIComponent(raw); } catch (e) { } const parts = (base + raw).split('/'); const o = []; for (const p of parts) { if (p === '..') o.pop(); else if (p !== '.') o.push(p); } return o.join('/'); };
   const paras = [];
-  let chLen = 0;
+  let chLen = 0, spineN = 0, imgN = 0;
+  const imgFiles = new Map();
+  /* jalur relatif sebuah berkas (mis. ../images/a.jpg) terhadap folder dokumen yang memuatnya */
+  const resolveFrom = (docPath, src) => { let raw = String(src).split('#')[0].split('?')[0]; try { raw = decodeURIComponent(raw); } catch (e) { } const parts = (docPath.replace(/[^/]*$/, '') + raw).split('/'); const o = []; for (const p of parts) { if (p === '..') o.pop(); else if (p !== '.' && p !== '') o.push(p); } return o.join('/'); };
   for (const ref of opf.getElementsByTagNameNS('*', 'itemref')) {
     const href = man[ref.getAttribute('idref')]; if (!href) continue;
     const f = zf(resolve(href)); if (!f) continue;
@@ -474,16 +522,30 @@ async function parseEpub(buf, fallback) {
     const add = t => { paras.push(t); chLen += t.length; };
     let blockLen = 0;
     const got = [];
-    blocks.forEach(b => { if (!b.querySelector('p')) { const t = b.textContent.replace(/\s+/g, ' ').trim(); if (t) { blockLen += t.length; got.push(/^H[1-4]$/.test(b.tagName) ? '\u0001' + t : t); } } });
+    /* gambar (<img>, <svg><image>) disisipkan sesuai urutan di dokumen; halaman sampul (hampir tanpa teks, 2 dokumen pertama) dilewati */
+    const docText = doc.body ? doc.body.textContent.replace(/\s+/g, '').length : 0;
+    const wantImg = !!doc.body && !(docText < 20 && spineN < 2);
+    spineN++;
+    const imgSrc = el => el.getAttribute('src') || el.getAttribute('href') || el.getAttribute('xlink:href') || '';
+    const nodes = doc.body ? doc.body.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,pre' + (wantImg ? ',img,image' : '')) : [];
+    nodes.forEach(b => {
+      if (b.matches('img,image')) {
+        const src = imgSrc(b); if (!src || /^data:|^https?:|^\/\//i.test(src)) return;
+        const imf = zf(resolveFrom(resolve(href), src)); if (!imf) return;
+        const key = 'g' + (++imgN); imgFiles.set(key, imf); got.push('\u0003' + key); return;
+      }
+      if (!b.querySelector('p')) { const t = b.textContent.replace(/\s+/g, ' ').trim(); if (t) { blockLen += t.length; got.push(/^H[1-4]$/.test(b.tagName) ? '\u0001' + t : t); } }
+    });
     const bodyLen = doc.body ? doc.body.textContent.replace(/\s+/g, '').length : 0;
-    if (doc.body && (!blocks.length || needBodyFallback(got.length, blockLen, bodyLen))) {
+    const gotText = got.filter(x => x.charCodeAt(0) !== 3).length;
+    if (doc.body && (!blocks.length || needBodyFallback(gotText, blockLen, bodyLen))) {
       doc.body.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
       cleanParas(doc.body.textContent).forEach(add);
     } else got.forEach(add);
   }
   for (let i = 0; i < paras.length; i++) paras[i] = normJa(paras[i]);
   let cover = null; try { cover = await epubCover(opf, zf, resolve); } catch (e) { }
-  return { title, paras: splitLong(paras), cover, author };
+  return { title, paras: splitLong(paras), cover, author, imgFiles };
 }
 // Ambil gambar cover EPUB, kecilkan (maks 300px, JPEG). Gagal = null (impor tetap jalan).
 async function epubCover(opf, zf, resolve) {
