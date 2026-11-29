@@ -1089,7 +1089,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v693';
+const APP_VER = 'v809';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -3070,7 +3070,7 @@ async function onWord(el, lastEl) {
   const slowMsg = (my, retry, off) => { if (my !== tok || $('#wtr') !== wtrEl) return; wtrEl.innerHTML = `<span class="loading">${off ? 'Lagi offline. Arti muncul begitu ada sinyal.' : 'Masih nyari artinya…'}</span> <button class="ghost wretry" id="wslow">Coba lagi</button>`; $('#wslow').onclick = () => { wtrEl.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nyari artinya"><i></i><i></i><i></i></span>'; retry(); }; };
   /* #1603: chip 'Lagi offline' di dalam sheet (bukan toast); hanya bila arti belum tersimpan */
   const offChip = on => { const o = $('#woff'); if (!o) return; o.hidden = !on; o.innerHTML = on ? `${ico('wifioff')}<span>Lagi offline. Arti baru butuh internet.</span>` : ''; };
-  const load = () => { const my = ++tok; if (trAc) trAc.abort(); if (navigator.onLine !== false || savedOf()) offChip(false); if (isNama(b, word)) { clearTimeout(slowT); showNama(); return Promise.resolve(); } trAc = new AbortController(); const sig = trAc.signal; const sv = savedOf(); if (sv) showSaved(sv); clearTimeout(slowT); if (!sv) { if (!navigator.onLine) slowMsg(my, load, true); else slowT = setTimeout(() => slowMsg(my, load), SLOW_MS); } return translate(qWord(), b.lang, db.my, sig).then(r => {
+  const load = () => { const my = ++tok; if (trAc) trAc.abort(); if (navigator.onLine !== false || savedOf()) offChip(false); if (isNama(b, word)) { clearTimeout(slowT); showNama(); return Promise.resolve(); } trAc = new AbortController(); const sig = trAc.signal; const sv = savedOf(); if (sv) showSaved(sv); clearTimeout(slowT); if (!sv) { if (!navigator.onLine) slowMsg(my, load, true); else slowT = setTimeout(() => slowMsg(my, load), SLOW_MS); } return translate(qWord(), b.lang, db.my, sig, false, lo !== hi && !NOSPACE.has(b.lang) ? sent : undefined).then(r => {
     if (my !== tok || !$('#wtr')) return;
     clearTimeout(slowT); offChip(false);
     tr = r; gagalTandai(b.lang, word, false); setTx('#wpart', partNote());
@@ -3095,6 +3095,7 @@ async function onWord(el, lastEl) {
       const chip = (t, i) => { const on = norm(t) === cur; return `<button class="wchip${on ? ' on' : ''}" type="button" data-i="${i}" dir="auto"${on ? ' aria-pressed="true"' : ''}${i >= 6 && !on ? ' hidden' : ''}>${on ? '<span aria-hidden="true">✓ </span>' : ''}${esc(t)}</button>`; };
       if (kind.st === 'muat') body = '<div class="wchips" role="status" aria-label="Lagi memuat arti lain"><span class="wchip wskel"></span><span class="wchip wskel"></span><span class="wchip wskel"></span></div>';
       else if (kind.st === 'gagal') body = '<div class="wchips-msg"><span class="mut sm">Arti lain belum bisa dimuat</span> <button class="ghost wretry" type="button" id="wacoba">Coba lagi</button></div>';
+      else if (kind.phrase && (kind.st === 'satu' || kind.st === 'kosong')) body = `<div class="wchips-msg"><span class="mut sm">Frasa ini cuma punya satu arti.</span>${kind.pk && kind.pk.length ? ' <button class="ghost wretry" type="button" id="wpk">' + (kind.pkOpen ? 'Sembunyikan arti per kata' : 'Lihat arti per kata') + '</button>' : ''}</div>${kind.pkOpen && kind.pk && kind.pk.length ? `<div class="wchips-h">Per kata (bukan arti frasa)</div><ul class="mut sm" style="margin:0 0 6px;padding-left:18px">${kind.pk.map(x => `<li><span dir="auto" lang="${esc(b.lang)}">${esc(x.w)}</span> → <span dir="auto">${esc(x.t)}</span></li>`).join('')}</ul>` : ''}`;
       else if (kind.st === 'satu') body = '<div class="wchips-msg"><span class="mut sm">Belum ada arti lain untuk kata ini</span></div>';
       else if (kind.st === 'kosong') body = '<div class="wchips-msg"><span class="mut sm">Belum ada arti lain untuk kata ini</span> <button class="ghost wretry" type="button" id="wakosong">Terjemahkan ulang</button></div>';
       else {
@@ -3102,19 +3103,22 @@ async function onWord(el, lastEl) {
         body = `<div class="wchips" role="group" aria-label="Arti lain">${flat.map(chip).join('')}${flat.length > 6 ? `<button class="wchip wmore" type="button" id="wmore">Lihat semua (${flat.length})</button>` : ''}</div>`;
       }
       const exs = kind.st === 'ada' ? (Array.isArray(kind.ex) ? kind.ex : []).filter(t => typeof t === 'string' && t).slice(0, 3).map(t => `<div class="semua-ex" dir="auto" lang="${esc(b.lang)}">${esc(t).replace(/‹/g, '<b>').replace(/›/g, '</b>')}<small>contoh otomatis</small></div>`).join('') : '';
-      el.innerHTML = `${H}${body}${exs ? `<div class="wchips-h">Frasa &amp; contoh</div>${exs}` : ''}<div class="mut sm">${kind.st === 'ada' && kind.src ? esc(kind.src) : ''}Terjemahan mesin, bisa keliru.</div>`;
+      const cut = (() => { if (lo === hi || NOSPACE.has(b.lang) || b.lang !== 'en') return ''; const ws2 = qWord().toLowerCase().split(/\s+/).map(x => x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')), CJ = new Set(['and', 'or', 'but', 'the', 'of', 'to']), f = ws2[0], l = ws2[ws2.length - 1]; return CJ.has(l) ? l : CJ.has(f) ? f : ''; })();
+      const cutH = cut ? `<div class="wcut" role="note">Frasa terpotong? Coba hapus "${esc(cut)}"</div>` : '';
+      el.innerHTML = `${cutH}${H}${body}${exs ? `<div class="wchips-h">Frasa &amp; contoh</div>${exs}` : ''}<div class="mut sm">${kind.st === 'ada' && kind.src ? esc(kind.src) : ''}Terjemahan mesin, bisa keliru.</div>${r.fbErr ? `<div class="mut sm">Pakai layanan cadangan (Google gagal: ${esc(r.fbErr)}).</div>` : ''}`;
       el.querySelectorAll('.wchip[data-i]').forEach(x => x.onclick = () => { const t = flat[+x.dataset.i]; if (t) pickArti(t); });
       const m = $('#wmore'); if (m) m.onclick = () => { el.querySelectorAll('.wchip[hidden]').forEach(x => x.hidden = false); m.remove(); keepVisible('.w.sel'); };
+      const pkb = $('#wpk'); if (pkb) pkb.onclick = () => { kind.pkOpen = !kind.pkOpen; paintDict(); keepVisible('.w.sel'); };
       const rc = $('#wacoba'); if (rc) rc.onclick = () => fillAlt(false);
       const rk = $('#wakosong'); if (rk) rk.onclick = () => fillAlt(true);
     };
     repaintDict = paintDict;
-    /* frasa 2+ kata tanpa daftar: arti per kata sebagai chip pengganti */
+    /* #2072: frasa 2+ kata: arti per kata BUKAN chip 'Arti lain'; hanya daftar berlabel di balik tautan */
     const perKata = async (q0, sig2) => {
       const parts = [...new Set(q0.split(/\s+/).filter(Boolean))].slice(0, 4); if (parts.length < 2 || NOSPACE.has(b.lang)) return [];
       const got = await Promise.all(parts.map(p => { const c = cachedTr(p, b.lang, db.my); return c ? Promise.resolve(c) : translate(p, b.lang, db.my, sig2).catch(() => null); }));
       const out = [], seen = new Set();
-      got.forEach(g => { const t = g && typeof g.text === 'string' ? g.text.trim() : ''; if (t && !seen.has(norm(t))) { seen.add(norm(t)); out.push(t); } });
+      got.forEach((g, i) => { const t = g && typeof g.text === 'string' ? g.text.trim() : ''; if (t && !seen.has(norm(t))) { seen.add(norm(t)); out.push({ w: parts[i], t }); } });
       return out;
     };
     /* #1906: tiap jalur berakhir ada/gagal/kosong; batas keras 8 detik untuk seluruh isian (termasuk perKata); isian baru membatalkan yang lama */
@@ -3143,7 +3147,7 @@ async function onWord(el, lastEl) {
           const ex = await lim(altExtra(q0, b.lang, db.my, r.base, ac.signal)); if (!ok()) return;
           const eg = altArti(ex.groups, txt);
           if (altFlat(eg).length) { kind.dd = eg; kind.st = 'ada'; kind.ph = []; kind.src = ex.src === 'base' ? 'Dari kata dasar: ' + ex.base + '. ' : ''; }
-          else { const ph = await lim(perKata(q0, ac.signal)); if (!ok()) return; if (ph.length) { kind.ph = ph; kind.st = 'ada'; kind.src = ''; } else kind.st = hadDict ? 'satu' : 'kosong'; }
+          else { const ph = await lim(perKata(q0, ac.signal)); if (!ok()) return; if (ph.length) { kind.pk = ph; kind.phrase = true; kind.st = 'satu'; kind.src = ''; } else kind.st = hadDict ? 'satu' : 'kosong'; }
         }
       } catch (e) { if (!ok()) return; kind.st = 'gagal'; }
       finally { clearTimeout(tm); sig.removeEventListener('abort', onAb); if (altAc === ac) altAc = null; }
@@ -3152,7 +3156,7 @@ async function onWord(el, lastEl) {
     paintDict();
     /* arti lain kosong: ambil ulang sekali di latar; hasilnya selalu salah satu kondisi tetap */
     if (!alt.length) {
-      if (r.off || (b.lang === 'ja' && db.my === 'id')) perKata(qWord(), sig).then(ph => { if (my !== tok || !$('#wdict')) return; if (ph.length) { kind.ph = ph; kind.st = 'ada'; paintDict(); } else if (navigator.onLine !== false) fillAlt(false); else { kind.st = 'kosong'; paintDict(); } }).catch(() => { if (my === tok && $('#wdict')) { kind.st = 'kosong'; paintDict(); } });
+      if (r.off || (b.lang === 'ja' && db.my === 'id')) perKata(qWord(), sig).then(ph => { if (my !== tok || !$('#wdict')) return; if (ph.length) { kind.pk = ph; kind.phrase = true; kind.st = 'satu'; paintDict(); } else if (navigator.onLine !== false) fillAlt(false); else { kind.st = 'kosong'; paintDict(); } }).catch(() => { if (my === tok && $('#wdict')) { kind.st = 'kosong'; paintDict(); } });
       else fillAlt(false);
     }
     setTimeout(() => { if (my === tok && $('#wfreq')) { try { showFreq(word, b); } catch (e) {} keepVisible('.w.sel'); } }, 0);
@@ -3352,7 +3356,17 @@ function paintHafal(lang, w, on) {
 function paintSaved(lang, w, on) {
   const b = book(); if (!b || b.lang !== lang) return;
   const k = String(w || '').trim().toLowerCase();
-  $$('.cols .w').forEach(x => { if (x.textContent.trim().toLowerCase() === k) { const baru = on && !x.classList.contains('saved'); x.classList.toggle('saved', on); if (baru) { x.classList.remove('saved-new'); void x.offsetWidth; x.classList.add('saved-new'); x.addEventListener('animationend', () => x.classList.remove('saved-new'), { once: true }); } if (on) x.classList.remove('kenal'); else x.classList.remove('hafal'); } });
+  const mark = x => { const baru = on && !x.classList.contains('saved'); x.classList.toggle('saved', on); if (baru) { x.classList.remove('saved-new'); void x.offsetWidth; x.classList.add('saved-new'); x.addEventListener('animationend', () => x.classList.remove('saved-new'), { once: true }); } if (on) x.classList.remove('kenal'); else x.classList.remove('hafal'); };
+  /* frasa (2-5 kata): tandai deretan kata berurutan di halaman, sama seperti saat halaman dirender ulang */
+  if (/\s/.test(k) && !['ja', 'zh-CN', 'zh-TW', 'th'].includes(lang)) {
+    const pw = tokens(k, lang).filter(t => t.w).map(t => t.t.toLowerCase());
+    if (pw.length >= 2 && pw.length <= 5) {
+      const els = [...$$('.cols .w')], tx = els.map(x => x.textContent.trim().toLowerCase());
+      for (let i = 0; i + pw.length <= els.length; i++) if (pw.every((x, j) => tx[i + j] === x)) for (let j = 0; j < pw.length; j++) mark(els[i + j]);
+    }
+    return;
+  }
+  $$('.cols .w').forEach(x => { if (x.textContent.trim().toLowerCase() === k) mark(x); });
 }
 let lastSentLook = '';
 function showSentence(word, sent, sIdx, sEl) {

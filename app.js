@@ -674,8 +674,27 @@ async function fetchTimeout(url, ms = 8000, ext) {
   const onAb = () => ac.abort(); if (ext) { if (ext.aborted) ac.abort(); else ext.addEventListener('abort', onAb); }
   try { return await fetch(url, { signal: ac.signal }); } finally { clearTimeout(t); if (ext) ext.removeEventListener('abort', onAb); }
 }
+/* Google gtx: host utama dulu, lalu clients5 (punya CORS juga) bila gagal/ditolak; bawa galat terakhir */
+let GTX_ERR = '', GTX_FAIL_AT = 0;
+async function gtxGet(qs, signal) {
+  let err;
+  /* 2 putaran (jeda 0,7 dtk): Google sering menolak sesaat (Safari menyebutnya "Load failed") lalu normal lagi */
+  for (let round = 0; round < 2; round++) {
+    if (round) await new Promise(res => setTimeout(res, 700));
+    if (signal && signal.aborted) throw new Error('dibatalkan');
+    for (const h of ['translate.googleapis.com/translate_a/single', 'clients5.google.com/translate_a/single']) {
+      try {
+        const r = await fetchTimeout('https://' + h + '?' + qs.replace(/^client=gtx/, h.startsWith('clients5') ? 'client=dict-chrome-ex' : 'client=gtx'), 8000, signal);
+        if (r.ok) { GTX_FAIL_AT = 0; return r; } err = new Error('gtx ' + r.status);
+      } catch (e) { if (signal && signal.aborted) throw e; err = e; }
+    }
+  }
+  GTX_ERR = String((err && (err.message || err.name)) || 'galat').slice(0, 40);
+  GTX_FAIL_AT = Date.now(); /* prafetch diam 90 dtk supaya ketukan kata tidak ikut kena batas */
+  throw err;
+}
 async function gtxFetch(q, sl, tl, signal) {
-  const r = await fetchTimeout(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=rm&dt=ex&dt=at&q=${encodeURIComponent(q)}`, 8000, signal);
+  const r = await gtxGet(`client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=rm&dt=ex&dt=at&q=${encodeURIComponent(q)}`, signal);
   if (!r.ok) throw new Error('gtx ' + r.status);
   const j = await r.json().catch(() => null);
   if (!Array.isArray(j) || !Array.isArray(j[0])) throw new Error('Balasan terjemahan aneh');
@@ -690,7 +709,7 @@ async function gtxFetch(q, sl, tl, signal) {
     const bs = bd.map(d => baseOf(q, d[3])).find(Boolean); if (bs) out.base = bs;
   } catch (e) { }
   out.ex = exOf(j);
-  out.alt = altOf(j); /* arti lain ikut permintaan yang sama (#1906); field tambahan, format lama tak berubah */
+  out.alt = altOf(j, q); /* arti lain ikut permintaan yang sama (#1906); field tambahan, format lama tak berubah */
   return out;
 }
 /* contoh kalimat (dt=ex): maks 3, teks polos, kata kunci diapit ‹…›; balasan aneh = daftar kosong */
@@ -721,13 +740,23 @@ function simpanSemua(v, d) {
 }
 /* arti lain (tombol 'Arti ini salah?'): alternatif gtx (dt=bd + dt=at); lempar galat bila layanan gagal, balasan aneh = daftar kosong */
 async function altFetch(q, sl, tl, signal) {
-  const r = await fetchTimeout(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=at&q=${encodeURIComponent(q)}`, 8000, signal);
+  const r = await gtxGet(`client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=at&q=${encodeURIComponent(q)}`, signal);
   if (!r.ok) throw new Error('gtx ' + r.status);
   const j = await r.json().catch(() => null);
-  return altOf(j);
+  return altOf(j, q);
+}
+/* saring arti alternatif ngawur (memori terjemahan publik): sisa HTML/entitas, angka asing, kalimat utuh untuk kata/frasa pendek */
+function altBersih(t, q) {
+  t = String(t || '').trim(); q = String(q || '').trim();
+  if (!t || /[<>]|&[#a-z0-9]+;/i.test(t)) return '';
+  if (/\d/.test(t) && !/\d/.test(q)) return '';
+  const nw = x => x.split(/\s+/).filter(Boolean).length;
+  if (nw(q) <= 2 && nw(t) > nw(q) + 1) return ''; /* kata/frasa pendek: arti lain tak boleh jadi kalimat */
+  if (nw(q) <= 4 && nw(t) > Math.max(nw(q) * 2, nw(q) + 2)) return '';
+  return nw(q) <= 4 ? t.replace(/[.!?]+$/, '') : t; /* titik akhir bawaan memori terjemahan dibuang, bukan ditolak */
 }
 /* arti lain dari balasan gtx (dt=bd + dt=at): [{pos, terms}] maks 15 per jenis; item aneh dilewati, balasan aneh = kosong */
-function altOf(j) {
+function altOf(j, q) {
   const out = [];
   if (!Array.isArray(j)) return out;
   try {
@@ -740,7 +769,7 @@ function altOf(j) {
   try {
     if (Array.isArray(j[5])) {
       const terms = [];
-      j[5].forEach(s => Array.isArray(s) && Array.isArray(s[2]) && s[2].forEach(x => Array.isArray(x) && typeof x[0] === 'string' && x[0] && terms.push(x[0])));
+      j[5].forEach(s => Array.isArray(s) && Array.isArray(s[2]) && s[2].forEach(x => Array.isArray(x) && typeof x[0] === 'string' && x[0] && altBersih(x[0], q) && terms.push(altBersih(x[0], q))));
       if (terms.length) out.push({ pos: '', terms: terms.slice(0, 15) });
     }
   } catch (e) { }
@@ -748,7 +777,7 @@ function altOf(j) {
 }
 /* terjemahan polos (dt=t); lempar galat bila layanan gagal */
 async function gtxText(q, sl, tl, signal) {
-  const r = await fetchTimeout(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(q)}`, 8000, signal);
+  const r = await gtxGet(`client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(q)}`, signal);
   if (!r.ok) throw new Error('gtx ' + r.status);
   const j = await r.json().catch(() => null);
   return Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(x => Array.isArray(x) && typeof x[0] === 'string' ? x[0] : '').join('').trim() : '';
@@ -773,12 +802,13 @@ async function altExtra(q, sl, tl, base, signal) {
       if (terms.length) return { groups: [{ pos: '', terms }], src: 'pivot' };
     } catch (e) { if (signal && signal.aborted) throw e; fails++; }
   }
+  if (q.trim().split(/\s+/).length >= 2) return { groups: [], src: '' }; /* frasa: memori terjemahan publik terlalu sering nyasar */
   tries++;
   try {
     const r = await fetchTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${sl}|${tl}`, 8000, signal);
     const j = await r.json();
     const seen = new Set(), terms = [];
-    (Array.isArray(j.matches) ? j.matches : []).forEach(m => { const t = m && typeof m.translation === 'string' ? m.translation.trim() : ''; const k = nz(t); if (t && k && t.length <= 60 && !/MYMEMORY WARNING|INVALID/i.test(t) && !seen.has(k)) { seen.add(k); terms.push(t); } });
+    (Array.isArray(j.matches) ? j.matches : []).forEach(m => { const t = m && typeof m.translation === 'string' ? altBersih(m.translation, q) : ''; const k = nz(t); if (t && k && t.length <= 60 && !/MYMEMORY WARNING|INVALID/i.test(t) && !seen.has(k)) { seen.add(k); terms.push(t); } });
     if (terms.length) return { groups: [{ pos: '', terms: terms.slice(0, 6) }], src: 'mm' };
   } catch (e) { if (signal && signal.aborted) throw e; fails++; }
   if (fails >= tries) throw new Error('semua jalur gagal');
@@ -794,7 +824,7 @@ async function altFill(q, sl, tl, signal) {
 }
 /* prafetch kalimat halaman aktif (#458): senyap, satu permintaan sekali jalan, tanpa MyMemory; ketukan pengguna selalu didahulukan */
 const PF = { ac: null, q: [], sl: '', tl: '', gen: 0, fails: 0, t: 0, dirty: false, busy: false };
-function pfOk() { return !db.plain && navigator.onLine !== false && !(navigator.connection && navigator.connection.saveData) && !document.hidden; }
+function pfOk() { return !db.plain && Date.now() - GTX_FAIL_AT > 90000 && navigator.onLine !== false && !(navigator.connection && navigator.connection.saveData) && !document.hidden; }
 function pfFlush() { if (PF.dirty) { PF.dirty = false; trPersist(); } }
 function pfPause() { clearTimeout(PF.t); PF.t = 0; PF.gen++; if (PF.ac) { PF.ac.abort(); PF.ac = null; } PF.busy = false; }
 function pfStop() { pfPause(); PF.q = []; pfFlush(); }
@@ -1009,7 +1039,19 @@ async function jaLookup(q, sl) {
   if (sl !== 'ja') return null;
   try { return jaFind(await jaLoad(), q); } catch (e) { return null; }
 }
-async function translate(q, sl, tl, signal, fresh) {
+/* #2074: frasa 3+ kata diterjemah bersama kalimat penuh (frasa dibungkus [ ]), ambil bagian frasa; gagal/aneh = '' (pakai terjemahan polos) */
+async function ctxPart(q, sent, sl, tl, signal) {
+  try {
+    if (!sent || sent.length > 300 || q.length > 120 || q.trim().split(/\s+/).length < 3 || /[\[\]]/.test(sent)) return '';
+    const i = sent.indexOf(q); if (i < 0) return '';
+    const t = await gtxText(sent.slice(0, i) + '[' + q + ']' + sent.slice(i + q.length), sl, tl, signal);
+    if (t.split('[').length !== 2 || t.split(']').length !== 2) return '';
+    const m = t.match(/\[([^\[\]]+)\]/);
+    const p = m ? m[1].replace(/\s+/g, ' ').trim() : '';
+    return p && p.length <= q.length * 4 + 20 ? p : '';
+  } catch (e) { if (signal && signal.aborted) throw e; return ''; }
+}
+async function translate(q, sl, tl, signal, fresh, ctx) {
   pfPause();
   const k = sl + '|' + tl + '|' + q;
   const o = await jaLookup(q, sl);
@@ -1021,7 +1063,7 @@ async function translate(q, sl, tl, signal, fresh) {
     if (o.base) out.base = o.base;
     return out;
   }
-  if (!fresh && trCache.has(k) && ('baca' in trCache.get(k) || !NONLATIN.test(q))) { const v = trCache.get(k); trCache.delete(k); trCache.set(k, v); return mix(v); }
+  if (!fresh && trCache.has(k) && ('baca' in trCache.get(k) || !NONLATIN.test(q)) && (!ctx || trCache.get(k).cx)) { const v = trCache.get(k); trCache.delete(k); trCache.set(k, v); return mix(v); }
   { const a = !fresh && aoGet(sl, tl, q); if (a && a.text) return mix(a); } /* arti unduhan offline (#1367): tanpa jaringan */
   const stale = trCache.get(k);
   if (stale && stale.text && navigator.onLine === false) return mix(stale);
@@ -1035,10 +1077,11 @@ async function translate(q, sl, tl, signal, fresh) {
       const j = await r.json();
       const t = j.responseData?.translatedText;
       if (j.responseStatus !== 200 || !t || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID|YOU USED ALL/i.test(t)) throw new Error('mymemory ' + j.responseStatus);
-      out = { text: t, dict: [], baca: '' }; fb = true;
+      out = { text: t, dict: [], baca: '', fbErr: GTX_ERR || 'tak diketahui' }; fb = true;
     } catch (e2) { if (stale && stale.text) return mix(stale); throw new Error('Sinyal lemah, arti belum kebuka. Coba lagi ya.'); }
   }
   if (!out.text) throw new Error('Terjemahan kosong');
+  if (ctx && !fb) { const cp = await ctxPart(q, ctx, sl, tl, signal); if (cp) out = { ...out, text: cp }; out.cx = 1; } /* #2074 */
   /* hasil cadangan (MyMemory) hanya untuk tampilan saat itu: tak disimpan, arti lama tak tertimpa */
   if (fb) return mix(stale && stale.text ? stale : out);
   trCache.delete(k); trCache.set(k, out); trPersist();
