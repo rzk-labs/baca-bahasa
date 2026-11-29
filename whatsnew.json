@@ -1,5 +1,11 @@
 [
   {
+    "n": 2076,
+    "judul": "Sheet Tamat: satu angka 'siap diulang', tombol Ulang sebut bahasanya",
+    "poin": "Layar Tamat sekarang cuma menampilkan satu angka \"siap diulang\", sama dengan Home.",
+    "tgl": "2026-11-29"
+  },
+  {
     "n": 2074,
     "judul": "[peta 206] Arti frasa tak ngawur: terjemah dengan konteks, petunjuk terpotong",
     "poin": "Arti frasa panjang sekarang diterjemah bareng kalimatnya, jadi lebih masuk akal.",
@@ -171,12 +177,6 @@
     "n": 2001,
     "judul": "Catatan sesi Tamat: 'kata baru' dan 'tersimpan 0' tak lagi bertentangan",
     "poin": "Layar Tamat tak lagi bilang \"kata baru\" dan \"0 disimpan\" sekaligus.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 1999,
-    "judul": "Sheet arti kata: tombol 'Ulang besok' yang jelas untuk kata sulit",
-    "poin": "Kartu arti kata sekarang punya tombol jelas: \"Ulang besok\".",
     "tgl": "2026-11-28"
   }
 ]
