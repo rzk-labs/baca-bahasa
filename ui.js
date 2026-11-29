@@ -1090,7 +1090,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v814';
+const APP_VER = 'v815';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1557,8 +1557,11 @@ if ('launchQueue' in window) launchQueue.setConsumer(async lp => {
 })();
 /* file kembar: nama + ukuran sama dengan buku yang ada (buku lama tanpa src dilewati) */
 function cekKembar(f) {
-  const ada = db.books.find(b => b && b.src && b.src.name === f.name && b.src.size === f.size);
-  if (!ada) return importFile(f);
+  const sama = db.books.filter(b => b && b.src && b.src.name === f.name && b.src.size === f.size);
+  if (!sama.length) return importFile(f);
+  /* PDF yang dulu dibaca pembaca lama (tanpa pv) tidak dianggap kembar: impor ulang langsung, tanpa tanya 'sudah ada' */
+  const ada = /\.pdf$/i.test(f.name) ? sama.find(b => b.src.pv >= 2) : sama[0];
+  if (!ada) return importFile(f, true);
   openSheet(`<div class="sh-head"><h2>Buku ini sudah ada</h2>${closeBtn}</div><div class="mut sm">Buku ini sudah ada. Impor lagi?</div>
     <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="dupBuka">Buka yang lama</button><button class="btn ghost" id="dupLagi">Impor lagi</button></div>`, 'Buku sudah ada');
   $('#dupBuka').onclick = () => { closeSheet(); db.cur = ada.id; save(); setTab('baca'); };
@@ -1627,7 +1630,7 @@ async function addBook(title, paras, lang, src, cov, author, imgs) {
   try { const kb = kesulitanBuku(makeSections(paras), lang); if (kb) bk.kb = kb; } catch (e) { }
   if (cov) { try { await putCover(id, cov); bk.cov = 1; COVERS[id] = cov; } catch (e) { } }
   if (author) bk.author = author;
-  if (src && src.name) bk.src = { name: src.name, size: src.size };
+  if (src && src.name) { bk.src = { name: src.name, size: src.size }; if (/\.pdf$/i.test(src.name)) bk.src.pv = 2; } /* pv=2: PDF dibaca dengan pembaca baru (tanpa teks acak, dengan gambar) */
   db.books.push(bk);
   const prevCur = db.cur;
   db.cur = id;
