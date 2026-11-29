@@ -1417,6 +1417,7 @@ ol.steps3 li>img{flex:none;width:48px;height:48px}
 @media (prefers-reduced-motion:reduce){.wchip.wskel{animation:none;opacity:.7}}
 .wchip.wmore{background:var(--ink);color:#E9F056}
 #wdict .semua-ex b{background:#E9F056;color:var(--ink);border-radius:4px;padding:0 2px}
+.semua-id{font-weight:600;margin-top:2px}.semua-id:empty{display:none}
 #wdict{max-height:40vh;overflow-y:auto}
 /* #1363 Tandai & lanjut */
 /* #1923 tombol 'Tandai sulit' (ikon) di sheet arti kata, sejajar Simpan */

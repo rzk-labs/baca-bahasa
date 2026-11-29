@@ -782,6 +782,16 @@ async function gtxText(q, sl, tl, signal) {
   const j = await r.json().catch(() => null);
   return Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(x => Array.isArray(x) && typeof x[0] === 'string' ? x[0] : '').join('').trim() : '';
 }
+/* terjemahan contoh kalimat/frasa (tampilan saja, tak disimpan); memo per sesi, gagal = '' tanpa galat */
+const EX_TR = new Map();
+async function exTr(t, sl, tl, signal) {
+  const q = String(t || '').replace(/[‹›]/g, '').trim();
+  if (!q || sl === tl || q.length > 200) return '';
+  const k = sl + '|' + tl + '|' + q;
+  if (EX_TR.has(k)) return EX_TR.get(k);
+  try { const r = await gtxText(q, sl, tl, signal); if (r && r.toLowerCase() !== q.toLowerCase()) { EX_TR.set(k, r); return r; } } catch (e) { }
+  return '';
+}
 /* arti lain jalur tambahan (#1975): kata dasar -> pivot Inggris -> matches MyMemory.
    Hasil {groups, src}; groups kosong bila tak ada. Melempar galat hanya bila semua jalur gagal. */
 async function altExtra(q, sl, tl, base, signal) {
