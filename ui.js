@@ -285,12 +285,13 @@ function nextBadge() {
   BADGES.forEach(([id, em, name, desc]) => { if (badgeShown(id)) return; const pr = badgeProgress(id), r = pr ? pr.now / pr.need : 0; if (!best || r > best.r) best = { id, em, name, desc, pr, r }; });
   if (!best) return null;
   const rem = best.pr ? best.pr.need - best.pr.now : 0;
-  return { ...best, txt: rem > 0 && BADGE_UNIT[best.id] ? `${rem} ${BADGE_UNIT[best.id]} lagi` : best.desc };
+  const vb = { kepo1: 'simpan', kolektor: 'simpan', koleksi50: 'simpan', koleksi100: 'simpan', kutubuku: 'balik', berani: 'selesaikan', perfect: 'raih', boss: 'kalahin', otak: 'hafal' }[best.id];
+  return { ...best, txt: rem > 0 && BADGE_UNIT[best.id] ? `${vb ? vb + ' ' : ''}${rem} ${BADGE_UNIT[best.id]} lagi` : best.desc };
 }
 function nextBadgeHtml() {
   if (!db.books || !db.books.length) return '';
   const n = nextBadge(); if (!n) return '';
-  return `<button type="button" class="nb-line" id="nbLine" aria-haspopup="dialog" aria-label="Lencana berikutnya: ${esc(n.name)}, ${esc(n.txt)}. Ketuk untuk lihat semua lencana">${ico(n.em)}<span><b>${esc(n.name)}</b> · ${esc(n.txt)}</span><span class="nb-go" aria-hidden="true">→</span></button>`;
+  return `<button type="button" class="nb-line" id="nbLine" aria-haspopup="dialog" aria-label="Lencana berikutnya: Lencana ${esc(n.name)}, ${esc(n.txt)}. Ketuk untuk lihat semua lencana">${ico(n.em)}<span class="nb-t"><b class="nb-n">Lencana ${esc(n.name)}</b><span class="nb-r"> · ${esc(n.txt)}</span></span><span class="nb-go" aria-hidden="true">→</span></button>`;
 }
 function badgeListSheet() {
   openSheet(`<div class="sh-head"><h2>Lencana</h2>${closeBtn}</div><ul class="rules">${BADGES.map(([id, , name, desc]) => { const on = badgeShown(id), pr = on ? null : badgeProgress(id); return `<li><b>${esc(name)}</b>${on ? ' · sudah kebuka' : ` · ${esc(BADGE_HOW[id] || desc)}${pr && pr.need > 1 ? ` (${pr.now}/${pr.need})` : ''}`}</li>`; }).join('')}</ul>`, 'Lencana');
