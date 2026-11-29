@@ -536,6 +536,10 @@ body.reading .lvlup.lvlbn{bottom:calc(env(safe-area-inset-bottom) + var(--space-
 .cols h2.ch[dir=rtl]{text-align:center}
 .flash .fw[dir=auto],.vitem .w1[dir=auto]{unicode-bidi:plaintext}
 .cols p{margin:0 0 .9em;orphans:2;widows:2}
+/* gambar isi buku: selebar kolom, tak melebihi tinggi satu halaman, tidak terpotong antar kolom */
+.cols figure.bimg{margin:.4em 0 1em;padding:0;break-inside:avoid;-webkit-column-break-inside:avoid;text-align:center}
+.cols figure.bimg img{display:block;margin:0 auto;height:auto;aspect-ratio:var(--ar,1.5);width:min(100%,calc((var(--ch,480px) - 3em) * var(--ar,1.5)));border-radius:6px;background:rgba(127,127,127,.12);-webkit-touch-callout:none;pointer-events:none}
+.cols figure.bimg.kosong{display:none}
 .cols h2.ch{font-family:var(--font-display);font-weight:800;font-size:1.3em;line-height:1.3;text-align:center;font-weight:700;margin:1.2em 0 1.1em;letter-spacing:-.01em;break-after:avoid}
 .cols h2.ch:first-child{margin-top:1.6em}
 .cols p,.cols h2.ch{transition:opacity var(--dur-color)}
@@ -1417,10 +1421,11 @@ ol.steps3 li>img{flex:none;width:48px;height:48px}
 @media (prefers-reduced-motion:reduce){.wchip.wskel{animation:none;opacity:.7}}
 .wchip.wmore{background:var(--ink);color:#E9F056}
 #wdict .semua-ex b{background:#E9F056;color:var(--ink);border-radius:4px;padding:0 2px}
+.semua-id{font-weight:600;margin-top:2px}.semua-id:empty{display:none}
 #wdict{max-height:40vh;overflow-y:auto}
 /* #1363 Tandai & lanjut */
 /* #1923 tombol 'Tandai sulit' (ikon) di sheet arti kata, sejajar Simpan */
-.wact>#wsave{flex:1 1 0;min-width:96px;white-space:nowrap}
+.wact>#wsave{flex:1 1 auto;min-width:max-content;padding-left:18px;padding-right:18px;white-space:nowrap}
 .wact>button#whard:not(#x){flex:1 1 128px;min-width:0;min-height:52px;padding:0 12px;white-space:nowrap;border-radius:var(--radius-full)}
 .wact>button#whard[hidden]{display:none}
 .wact>button#wtanda:not(#x){flex:1 1 100%;min-height:48px}.wact>button#wtanda[hidden]{display:none}
@@ -1667,7 +1672,12 @@ ol.steps3 li>img{flex:none;width:48px;height:48px}
 .rmid{min-width:3.5em}
 .rmid #pgn{flex-shrink:0;min-width:3.5em;text-overflow:clip}
 .rfoot{min-height:56px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.rfoot #pv{flex:none;width:48px;min-width:48px;min-height:48px}
+/* #2080: panah bulat 44px & tombol Menu berikon */
+.rfoot #pv,.rfoot #nx:not(.fin){flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:var(--radius-full);border:1px solid var(--color-border);background:transparent;color:var(--color-text);display:inline-flex;align-items:center;justify-content:center}
+.reader.chrome .rfoot #pv,.reader.chrome .rfoot #nx:not(.fin){background:var(--color-surface)}
+.rfoot #pv:disabled{opacity:.35}
+.rfoot .rmenu{display:inline-flex;align-items:center;gap:4px;min-width:44px;padding:0 10px}
+.rfoot .rmenu svg.i{width:16px;height:16px;flex:none}
 body.reading #toast{bottom:calc(env(safe-area-inset-bottom) + var(--rfoot-h,56px) + var(--space-4))}
 /* #1993: ruang bawah Home & Tamat supaya isi terakhir tak tertutup toast */
 body:not(.reading) #view{padding-bottom:var(--view-gap-bawah)}

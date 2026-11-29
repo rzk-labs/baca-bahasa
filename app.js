@@ -157,7 +157,11 @@ const pendingFeedback = () => allFeedback().then(a => a.filter(f => f.terkirim =
 const markFeedbackSent = id => idb.then(d => new Promise((res, rej) => { const tx = d.transaction('fb', 'readwrite'), st = tx.objectStore('fb'), q = st.get(id); q.onsuccess = () => { if (q.result) st.put({ ...q.result, terkirim: true }); }; tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); }));
 const putText = (id, paras) => idbOp('readwrite', s => s.put(paras, id));
 const getText = id => idbOp('readonly', s => s.get(id));
-const delText = id => idbOp('readwrite', s => { s.delete('c_' + id); s.delete('cu_' + id); s.delete('ao_' + id); return s.delete(id); });
+const delText = id => idbOp('readwrite', s => { s.delete('c_' + id); s.delete('cu_' + id); s.delete('ao_' + id); try { s.delete(IDBKeyRange.bound('gm_' + id + '_', 'gm_' + id + '_￿')); } catch (e) { } return s.delete(id); });
+/* gambar di dalam buku (EPUB): paragraf penanda '\u0003g<n>.<lebar>x<tinggi>' di daftar paragraf; gambarnya (data URL) di kunci 'gm_<idBuku>_g<n>' */
+const imgOf = raw => { const m = /^\u0003(g\d+)\.(\d+)x(\d+)$/.exec(raw); return m ? { k: m[1], w: +m[2], h: +m[3] } : null; };
+const putImg = (id, k, url) => idbOp('readwrite', s => s.put(url, 'gm_' + id + '_' + k));
+const getImg = (id, k) => idbOp('readonly', s => s.get('gm_' + id + '_' + k));
 /* arti offline per buku (#1367): kunci baru 'ao_<id>' di store 't' (data lama tak disentuh, tanpa migrasi). Isi: { v:1, sl, tl, m: { kata: hasil gtx } } */
 const AO_MAX = 1500;
 const AO = { id: '', sl: '', tl: '', m: new Map() };
@@ -192,6 +196,45 @@ async function kecilkanGambar(file) {
     if (!d.startsWith('data:image/')) throw new Error('gambar');
     return d;
   } finally { URL.revokeObjectURL(u); }
+}
+
+/* Kecilkan gambar isi buku untuk dibaca: sisi terpanjang maks 900px, WebP (cadangan JPEG). Mengembalikan {url, w, h} atau null (terlalu kecil/rusak). */
+async function kecilBaca(blob) {
+  const u = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('gambar')); i.src = u; });
+    const w0 = img.naturalWidth, h0 = img.naturalHeight;
+    if (!w0 || !h0 || w0 < 80 || h0 < 60) return null; /* hiasan/ikon/garis pemisah dilewati */
+    const enc = (maxSide, q) => {
+      const k = Math.min(1, maxSide / Math.max(w0, h0)), w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+      let d = c.toDataURL('image/webp', q); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', q);
+      c.width = c.height = 0; return { url: d, w, h };
+    };
+    let r = enc(900, 0.72); if (r.url.length > 230000) r = enc(720, 0.55);
+    return r.url.startsWith('data:image/') ? r : null;
+  } finally { URL.revokeObjectURL(u); }
+}
+const IMG_MAX_N = 150, IMG_MAX_BYTES = 14000000;
+/* ubah penanda mentah ('\u0003g<n>') dari parseEpub jadi penanda berukuran + isi gambar; yang gagal/terlalu kecil dibuang. Hasil {paras, imgs:{kunci:url}} */
+async function prepImgs(paras, files) {
+  const imgs = {}, out = []; let n = 0, bytes = 0;
+  for (const p of paras) {
+    const m = /^\u0003(g\d+)$/.exec(p);
+    if (!m) { out.push(p); continue; }
+    const f = files && files.get(m[1]);
+    if (!f || n >= IMG_MAX_N || bytes >= IMG_MAX_BYTES) continue;
+    try {
+      const ext = (String(f.name).match(/\.([a-z0-9]+)$/i) || [])[1] || '';
+      const mime = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' }[ext.toLowerCase()];
+      if (!mime) continue;
+      const buf = await f.async('arraybuffer'); if (buf.byteLength < 2000) continue;
+      const r = await kecilBaca(new Blob([buf], { type: mime })); if (!r) continue;
+      imgs[m[1]] = r.url; n++; bytes += r.url.length; out.push('\u0003' + m[1] + '.' + r.w + 'x' + r.h);
+    } catch (e) { }
+  }
+  return { paras: out, imgs };
 }
 
 /* ---------- teks: kalimat & kata ---------- */
@@ -230,6 +273,7 @@ function kesulitanBuku(secs, lang) {
   for (const sec of secs || []) {
     let n = 0, baru = 0;
     for (const raw of sec) {
+      if (imgOf(raw)) continue;
       for (const t of tokens(String(raw).replace(/^[\u0001\u0002]/, ''), lang)) {
         if (!t.w || /^[\p{N}\p{P}\s]+$/u.test(t.t) || isParticle(lang, t.t)) continue;
         n++; if (!known.has(norm(t.t))) baru++;
@@ -255,6 +299,7 @@ function perkiraanBaru(paras, lang) {
   if (!known.size) return null;
   let n = 0, baru = 0;
   for (const p of paras || []) {
+    if (imgOf(p)) continue;
     for (const t of tokens(p, lang)) {
       if (!t.w || /^[\p{N}\p{P}\s]+$/u.test(t.t) || isParticle(lang, t.t)) continue;
       n++; if (!known.has(norm(t.t))) baru++;
@@ -411,8 +456,8 @@ function isHeadLine(raw) {
 async function parseFile(file) {
   const name = file.name.replace(/\.[^.]+$/, '');
   const ext = (file.name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase();
-  if (ext === 'epub') return dgnBatas(parseEpub(await file.arrayBuffer(), name).then(r => { try { const gb = r.paras.slice(0, 40).some(p => /project gutenberg/i.test(p)); r.paras = gbParas(r.paras, gb); if (gb) r.paras = r.paras.map(noUnderscore); } catch (e) { } return r; }), PARSE_TIMEOUT);
-  if (ext === 'pdf') return dgnBatas(parsePdf(await file.arrayBuffer(), name), PARSE_TIMEOUT);
+  if (ext === 'epub') return dgnBatas(parseEpub(await file.arrayBuffer(), name).then(async r => { try { const gb = r.paras.slice(0, 40).some(p => /project gutenberg/i.test(p)); r.paras = gbParas(r.paras, gb); if (gb) r.paras = r.paras.map(noUnderscore); } catch (e) { } try { const pi = await prepImgs(r.paras, r.imgFiles); r.paras = pi.paras; r.imgs = pi.imgs; } catch (e) { r.paras = r.paras.filter(p => p.charCodeAt(0) !== 3); } delete r.imgFiles; return r; }), PARSE_TIMEOUT);
+  if (ext === 'pdf') return dgnBatas(parsePdf(await file.arrayBuffer(), name).then(async r => { try { const pi = await prepImgs(r.paras, r.imgFiles); r.paras = pi.paras; r.imgs = pi.imgs; } catch (e) { r.paras = r.paras.filter(p => p.charCodeAt(0) !== 3); } delete r.imgFiles; return r; }), PARSE_TIMEOUT);
   const g = gbTrim(decodeText(await file.arrayBuffer()));
   let paras = cleanParas(g.text);
   try { paras = gbParas(paras, g.found); if (g.found) paras = paras.map(noUnderscore); } catch (e) { }
@@ -461,7 +506,10 @@ async function parseEpub(buf, fallback) {
   const man = {}; for (const it of opf.getElementsByTagNameNS('*', 'item')) man[it.getAttribute('id')] = it.getAttribute('href');
   const resolve = h => { let raw = h.split('#')[0]; try { raw = decodeURIComponent(raw); } catch (e) { } const parts = (base + raw).split('/'); const o = []; for (const p of parts) { if (p === '..') o.pop(); else if (p !== '.') o.push(p); } return o.join('/'); };
   const paras = [];
-  let chLen = 0;
+  let chLen = 0, spineN = 0, imgN = 0;
+  const imgFiles = new Map();
+  /* jalur relatif sebuah berkas (mis. ../images/a.jpg) terhadap folder dokumen yang memuatnya */
+  const resolveFrom = (docPath, src) => { let raw = String(src).split('#')[0].split('?')[0]; try { raw = decodeURIComponent(raw); } catch (e) { } const parts = (docPath.replace(/[^/]*$/, '') + raw).split('/'); const o = []; for (const p of parts) { if (p === '..') o.pop(); else if (p !== '.' && p !== '') o.push(p); } return o.join('/'); };
   for (const ref of opf.getElementsByTagNameNS('*', 'itemref')) {
     const href = man[ref.getAttribute('idref')]; if (!href) continue;
     const f = zf(resolve(href)); if (!f) continue;
@@ -474,16 +522,30 @@ async function parseEpub(buf, fallback) {
     const add = t => { paras.push(t); chLen += t.length; };
     let blockLen = 0;
     const got = [];
-    blocks.forEach(b => { if (!b.querySelector('p')) { const t = b.textContent.replace(/\s+/g, ' ').trim(); if (t) { blockLen += t.length; got.push(/^H[1-4]$/.test(b.tagName) ? '\u0001' + t : t); } } });
+    /* gambar (<img>, <svg><image>) disisipkan sesuai urutan di dokumen; halaman sampul (hampir tanpa teks, 2 dokumen pertama) dilewati */
+    const docText = doc.body ? doc.body.textContent.replace(/\s+/g, '').length : 0;
+    const wantImg = !!doc.body && !(docText < 20 && spineN < 2);
+    spineN++;
+    const imgSrc = el => el.getAttribute('src') || el.getAttribute('href') || el.getAttribute('xlink:href') || '';
+    const nodes = doc.body ? doc.body.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,blockquote,pre' + (wantImg ? ',img,image' : '')) : [];
+    nodes.forEach(b => {
+      if (b.matches('img,image')) {
+        const src = imgSrc(b); if (!src || /^data:|^https?:|^\/\//i.test(src)) return;
+        const imf = zf(resolveFrom(resolve(href), src)); if (!imf) return;
+        const key = 'g' + (++imgN); imgFiles.set(key, imf); got.push('\u0003' + key); return;
+      }
+      if (!b.querySelector('p')) { const t = b.textContent.replace(/\s+/g, ' ').trim(); if (t) { blockLen += t.length; got.push(/^H[1-4]$/.test(b.tagName) ? '\u0001' + t : t); } }
+    });
     const bodyLen = doc.body ? doc.body.textContent.replace(/\s+/g, '').length : 0;
-    if (doc.body && (!blocks.length || needBodyFallback(got.length, blockLen, bodyLen))) {
+    const gotText = got.filter(x => x.charCodeAt(0) !== 3).length;
+    if (doc.body && (!blocks.length || needBodyFallback(gotText, blockLen, bodyLen))) {
       doc.body.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
       cleanParas(doc.body.textContent).forEach(add);
     } else got.forEach(add);
   }
   for (let i = 0; i < paras.length; i++) paras[i] = normJa(paras[i]);
   let cover = null; try { cover = await epubCover(opf, zf, resolve); } catch (e) { }
-  return { title, paras: splitLong(paras), cover, author };
+  return { title, paras: splitLong(paras), cover, author, imgFiles };
 }
 // Ambil gambar cover EPUB, kecilkan (maks 300px, JPEG). Gagal = null (impor tetap jalan).
 async function epubCover(opf, zf, resolve) {
@@ -511,13 +573,18 @@ async function parsePdf(buf, title) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = V + 'pdf.worker.min.js';
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
   const LIG = { 'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi', 'ﬄ': 'ffl', 'ﬅ': 'st', 'ﬆ': 'st' };
-  const pages = [];
+  const pages = [], pageImgs = [], imgFiles = new Map();
+  let imgN = 0;
   for (let i = 1; i <= pdf.numPages; i++) {
-    const tc = await (await pdf.getPage(i)).getTextContent();
+    const page = await pdf.getPage(i);
+    const tc = await page.getTextContent();
     const pl = []; let line = '';
     for (const it of tc.items) { line += String(it.str || '').replace(/[ﬀ-ﬆ]/g, c => LIG[c] || c); if (it.hasEOL) { pl.push(line.trim()); line = ''; } }
     if (line.trim()) pl.push(line.trim());
-    pages.push(pl);
+    pages.push(pl.map(l => pdfRusak(l) ? '' : l)); /* baris berisi kode karakter acak (font tanpa peta teks) dibuang */
+    const keys = [];
+    try { for (const blob of await pdfGambarHalaman(page)) { if (imgN >= IMG_MAX_N) break; const key = 'g' + (++imgN); imgFiles.set(key, { name: key + '.png', async: () => blob.arrayBuffer() }); keys.push('\u0003' + key); } } catch (e) { }
+    pageImgs.push(keys);
     if (i % 10 === 0 && typeof imporStatus === 'function') imporStatus(`Membaca PDF… halaman ${i}/${pdf.numPages}`);
   }
   // header/footer/nomor halaman: pola baris pertama & terakhir (angka jadi #) yang berulang di banyak halaman dibuang
@@ -527,14 +594,15 @@ async function parsePdf(buf, title) {
   for (const pl of pages) for (const p of new Set(edge(pl).map(k => pola(pl[k])))) hitung.set(p, (hitung.get(p) || 0) + 1);
   const ulang = new Set([...hitung].filter(([p, n]) => p.length > 1 && n >= 3 && n >= pages.length * 0.4).map(x => x[0]));
   const lines = [];
-  for (const pl of pages) { const ed = new Set(edge(pl).filter(k => ulang.has(pola(pl[k])))); pl.forEach((l, k) => { if (!ed.has(k)) lines.push(l); }); lines.push(''); }
+  pages.forEach((pl, pi) => { for (const m of pageImgs[pi]) { lines.push(''); lines.push(m); } lines.push(''); const ed = new Set(edge(pl).filter(k => ulang.has(pola(pl[k])))); pl.forEach((l, k) => { if (!ed.has(k)) lines.push(l); }); lines.push(''); });
   // gabungkan baris jadi paragraf: putus kalau baris kosong atau baris pendek berakhir tanda titik
-  const lens = lines.filter(Boolean).map(l => l.length).sort((a, b) => a - b);
+  const lens = lines.filter(l => l && l.charCodeAt(0) !== 3).map(l => l.length).sort((a, b) => a - b);
   const typical = lens[Math.floor(lens.length * 0.8)] || 60;
   const AWALAN = /(?:^|[^\p{L}])(self|well|non|ex|anti|co|semi|half|all|cross|post|pre|vice)-$/iu;
   const paras = []; let cur = '';
   for (const l of lines) {
     if (!l) { if (cur) { paras.push(cur); cur = ''; } continue; }
+    if (l.charCodeAt(0) === 3) { if (cur) { paras.push(cur); cur = ''; } paras.push(l); continue; } // penanda gambar
     if (/^\d+$/.test(l)) continue; // nomor halaman
     if (!cur) cur = l;
     else if (/\p{L}-$/u.test(cur) && /^\p{Ll}/u.test(l) && !AWALAN.test(cur)) cur = cur.slice(0, -1) + l; // kata terpotong: sambung
@@ -545,10 +613,56 @@ async function parsePdf(buf, title) {
   if (cur) paras.push(cur);
   // paragraf yang terpotong pergantian halaman: sambung kalau tidak diakhiri tanda baca
   const merged = [];
-  for (const p of paras) { const last = merged[merged.length - 1]; if (last && !/[.!?:"”’。！？)]$/.test(last) && /^[\p{Ll}]/u.test(p)) merged[merged.length - 1] = last + ' ' + p; else merged.push(p); }
-  const huruf = (merged.join('').match(/\p{L}/gu) || []).length;
+  for (const p of paras) { const last = merged[merged.length - 1]; if (last && last.charCodeAt(0) !== 3 && p.charCodeAt(0) !== 3 && !/[.!?:"”’。！？)]$/.test(last) && /^[\p{Ll}]/u.test(p)) merged[merged.length - 1] = last + ' ' + p; else merged.push(p); }
+  const huruf = (merged.filter(p => p.charCodeAt(0) !== 3).join('').match(/\p{L}/gu) || []).length;
   if (!huruf || huruf / Math.max(1, pdf.numPages) < 40) { const e = new Error('PDF ini kelihatannya scan (gambar), jadi teksnya tak terbaca. Coba versi EPUB atau TXT-nya.'); e.kode = 'scan'; throw e; }
-  return { title, paras: splitLong(merged) };
+  return { title, paras: splitLong(merged), imgFiles };
+}
+/* baris PDF yang isinya kode karakter acak (mis. !""# $%&'()# 01$(#): font tertanam tanpa peta teks. Huruf biasa jarang diselingi #$%&*+/<=>@ */
+function pdfRusak(l) {
+  const s = String(l || '').replace(/\s+/g, '');
+  if (s.length < 10) return false;
+  const aneh = (s.match(/[#$%&*+/<=>@\\^_{|}~]/g) || []).length;
+  return aneh / s.length > 0.08;
+}
+/* gambar ilustrasi satu halaman PDF: cari kotak tempat gambar dilukis (lacak matriks CTM dari daftar operator), render halaman, potong tiap kotak. Hasil: array Blob PNG */
+async function pdfGambarHalaman(page) {
+  const OPS = pdfjsLib.OPS, ol = await page.getOperatorList();
+  const isImg = new Set([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintJpegXObject].filter(x => x != null));
+  let ctm = [1, 0, 0, 1, 0, 0]; const st = []; const rects = [];
+  for (let k = 0; k < ol.fnArray.length; k++) {
+    const f = ol.fnArray[k], a = ol.argsArray[k];
+    if (f === OPS.save) st.push(ctm);
+    else if (f === OPS.restore) { if (st.length) ctm = st.pop(); }
+    else if (f === OPS.transform) ctm = pdfjsLib.Util.transform(ctm, a);
+    else if (f === OPS.paintFormXObjectBegin) { st.push(ctm); if (a && a[0]) ctm = pdfjsLib.Util.transform(ctm, a[0]); }
+    else if (f === OPS.paintFormXObjectEnd) { if (st.length) ctm = st.pop(); }
+    else if (isImg.has(f)) {
+      const xs = [0, 1, 0, 1].map((u, j) => ctm[0] * [0, 1, 0, 1][j] + ctm[2] * [0, 0, 1, 1][j] + ctm[4]);
+      const ys = [0, 1, 0, 1].map((u, j) => ctm[1] * [0, 1, 0, 1][j] + ctm[3] * [0, 0, 1, 1][j] + ctm[5]);
+      rects.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+    }
+  }
+  if (!rects.length) return [];
+  const v0 = page.getViewport({ scale: 1 }), scale = Math.min(2, 1400 / v0.width), vp = page.getViewport({ scale });
+  const out = [], seen = new Set();
+  const big = rects.map(r => vp.convertToViewportRectangle(r)).map(r => [Math.max(0, Math.min(r[0], r[2])), Math.max(0, Math.min(r[1], r[3])), Math.min(vp.width, Math.max(r[0], r[2])), Math.min(vp.height, Math.max(r[1], r[3]))])
+    .filter(r => r[2] - r[0] >= 80 && r[3] - r[1] >= 60);
+  if (!big.length) return [];
+  /* satu halaman = satu gambar (gabungan semua kotak): latar kertas, tekstur, dan ilustrasi sering berupa beberapa lapis gambar */
+  big.splice(0, big.length, [Math.min(...big.map(r => r[0])), Math.min(...big.map(r => r[1])), Math.max(...big.map(r => r[2])), Math.max(...big.map(r => r[3]))]);
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+  await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  for (const r of big) {
+    const key = r.map(Math.round).join(','); if (seen.has(key)) continue; seen.add(key);
+    const w = Math.round(r[2] - r[0]), h = Math.round(r[3] - r[1]);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(cv, Math.round(r[0]), Math.round(r[1]), w, h, 0, 0, w, h);
+    const blob = await new Promise(res => c.toBlob(res, 'image/png')); c.width = c.height = 0;
+    if (blob) out.push(blob);
+  }
+  cv.width = cv.height = 0;
+  return out;
 }
 
 /* ---------- terjemahan ---------- */
@@ -674,8 +788,27 @@ async function fetchTimeout(url, ms = 8000, ext) {
   const onAb = () => ac.abort(); if (ext) { if (ext.aborted) ac.abort(); else ext.addEventListener('abort', onAb); }
   try { return await fetch(url, { signal: ac.signal }); } finally { clearTimeout(t); if (ext) ext.removeEventListener('abort', onAb); }
 }
+/* Google gtx: host utama dulu, lalu clients5 (punya CORS juga) bila gagal/ditolak; bawa galat terakhir */
+let GTX_ERR = '', GTX_FAIL_AT = 0;
+async function gtxGet(qs, signal) {
+  let err;
+  /* 2 putaran (jeda 0,7 dtk): Google sering menolak sesaat (Safari menyebutnya "Load failed") lalu normal lagi */
+  for (let round = 0; round < 2; round++) {
+    if (round) await new Promise(res => setTimeout(res, 700));
+    if (signal && signal.aborted) throw new Error('dibatalkan');
+    for (const h of ['translate.googleapis.com/translate_a/single', 'clients5.google.com/translate_a/single']) {
+      try {
+        const r = await fetchTimeout('https://' + h + '?' + qs.replace(/^client=gtx/, h.startsWith('clients5') ? 'client=dict-chrome-ex' : 'client=gtx'), 8000, signal);
+        if (r.ok) { GTX_FAIL_AT = 0; return r; } err = new Error('gtx ' + r.status);
+      } catch (e) { if (signal && signal.aborted) throw e; err = e; }
+    }
+  }
+  GTX_ERR = String((err && (err.message || err.name)) || 'galat').slice(0, 40);
+  GTX_FAIL_AT = Date.now(); /* prafetch diam 90 dtk supaya ketukan kata tidak ikut kena batas */
+  throw err;
+}
 async function gtxFetch(q, sl, tl, signal) {
-  const r = await fetchTimeout(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=rm&dt=ex&dt=at&q=${encodeURIComponent(q)}`, 8000, signal);
+  const r = await gtxGet(`client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=rm&dt=ex&dt=at&q=${encodeURIComponent(q)}`, signal);
   if (!r.ok) throw new Error('gtx ' + r.status);
   const j = await r.json().catch(() => null);
   if (!Array.isArray(j) || !Array.isArray(j[0])) throw new Error('Balasan terjemahan aneh');
@@ -690,7 +823,7 @@ async function gtxFetch(q, sl, tl, signal) {
     const bs = bd.map(d => baseOf(q, d[3])).find(Boolean); if (bs) out.base = bs;
   } catch (e) { }
   out.ex = exOf(j);
-  out.alt = altOf(j); /* arti lain ikut permintaan yang sama (#1906); field tambahan, format lama tak berubah */
+  out.alt = altOf(j, q); /* arti lain ikut permintaan yang sama (#1906); field tambahan, format lama tak berubah */
   return out;
 }
 /* contoh kalimat (dt=ex): maks 3, teks polos, kata kunci diapit ‹…›; balasan aneh = daftar kosong */
@@ -721,13 +854,23 @@ function simpanSemua(v, d) {
 }
 /* arti lain (tombol 'Arti ini salah?'): alternatif gtx (dt=bd + dt=at); lempar galat bila layanan gagal, balasan aneh = daftar kosong */
 async function altFetch(q, sl, tl, signal) {
-  const r = await fetchTimeout(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=at&q=${encodeURIComponent(q)}`, 8000, signal);
+  const r = await gtxGet(`client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=bd&dt=at&q=${encodeURIComponent(q)}`, signal);
   if (!r.ok) throw new Error('gtx ' + r.status);
   const j = await r.json().catch(() => null);
-  return altOf(j);
+  return altOf(j, q);
+}
+/* saring arti alternatif ngawur (memori terjemahan publik): sisa HTML/entitas, angka asing, kalimat utuh untuk kata/frasa pendek */
+function altBersih(t, q) {
+  t = String(t || '').trim(); q = String(q || '').trim();
+  if (!t || /[<>]|&[#a-z0-9]+;/i.test(t)) return '';
+  if (/\d/.test(t) && !/\d/.test(q)) return '';
+  const nw = x => x.split(/\s+/).filter(Boolean).length;
+  if (nw(q) <= 2 && nw(t) > nw(q) + 1) return ''; /* kata/frasa pendek: arti lain tak boleh jadi kalimat */
+  if (nw(q) <= 4 && nw(t) > Math.max(nw(q) * 2, nw(q) + 2)) return '';
+  return nw(q) <= 4 ? t.replace(/[.!?]+$/, '') : t; /* titik akhir bawaan memori terjemahan dibuang, bukan ditolak */
 }
 /* arti lain dari balasan gtx (dt=bd + dt=at): [{pos, terms}] maks 15 per jenis; item aneh dilewati, balasan aneh = kosong */
-function altOf(j) {
+function altOf(j, q) {
   const out = [];
   if (!Array.isArray(j)) return out;
   try {
@@ -740,7 +883,7 @@ function altOf(j) {
   try {
     if (Array.isArray(j[5])) {
       const terms = [];
-      j[5].forEach(s => Array.isArray(s) && Array.isArray(s[2]) && s[2].forEach(x => Array.isArray(x) && typeof x[0] === 'string' && x[0] && terms.push(x[0])));
+      j[5].forEach(s => Array.isArray(s) && Array.isArray(s[2]) && s[2].forEach(x => Array.isArray(x) && typeof x[0] === 'string' && x[0] && altBersih(x[0], q) && terms.push(altBersih(x[0], q))));
       if (terms.length) out.push({ pos: '', terms: terms.slice(0, 15) });
     }
   } catch (e) { }
@@ -748,10 +891,20 @@ function altOf(j) {
 }
 /* terjemahan polos (dt=t); lempar galat bila layanan gagal */
 async function gtxText(q, sl, tl, signal) {
-  const r = await fetchTimeout(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(q)}`, 8000, signal);
+  const r = await gtxGet(`client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(q)}`, signal);
   if (!r.ok) throw new Error('gtx ' + r.status);
   const j = await r.json().catch(() => null);
   return Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(x => Array.isArray(x) && typeof x[0] === 'string' ? x[0] : '').join('').trim() : '';
+}
+/* terjemahan contoh kalimat/frasa (tampilan saja, tak disimpan); memo per sesi, gagal = '' tanpa galat */
+const EX_TR = new Map();
+async function exTr(t, sl, tl, signal) {
+  const q = String(t || '').replace(/[‹›]/g, '').trim();
+  if (!q || sl === tl || q.length > 200) return '';
+  const k = sl + '|' + tl + '|' + q;
+  if (EX_TR.has(k)) return EX_TR.get(k);
+  try { const r = await gtxText(q, sl, tl, signal); if (r && r.toLowerCase() !== q.toLowerCase()) { EX_TR.set(k, r); return r; } } catch (e) { }
+  return '';
 }
 /* arti lain jalur tambahan (#1975): kata dasar -> pivot Inggris -> matches MyMemory.
    Hasil {groups, src}; groups kosong bila tak ada. Melempar galat hanya bila semua jalur gagal. */
@@ -773,12 +926,13 @@ async function altExtra(q, sl, tl, base, signal) {
       if (terms.length) return { groups: [{ pos: '', terms }], src: 'pivot' };
     } catch (e) { if (signal && signal.aborted) throw e; fails++; }
   }
+  if (q.trim().split(/\s+/).length >= 2) return { groups: [], src: '' }; /* frasa: memori terjemahan publik terlalu sering nyasar */
   tries++;
   try {
     const r = await fetchTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${sl}|${tl}`, 8000, signal);
     const j = await r.json();
     const seen = new Set(), terms = [];
-    (Array.isArray(j.matches) ? j.matches : []).forEach(m => { const t = m && typeof m.translation === 'string' ? m.translation.trim() : ''; const k = nz(t); if (t && k && t.length <= 60 && !/MYMEMORY WARNING|INVALID/i.test(t) && !seen.has(k)) { seen.add(k); terms.push(t); } });
+    (Array.isArray(j.matches) ? j.matches : []).forEach(m => { const t = m && typeof m.translation === 'string' ? altBersih(m.translation, q) : ''; const k = nz(t); if (t && k && t.length <= 60 && !/MYMEMORY WARNING|INVALID/i.test(t) && !seen.has(k)) { seen.add(k); terms.push(t); } });
     if (terms.length) return { groups: [{ pos: '', terms: terms.slice(0, 6) }], src: 'mm' };
   } catch (e) { if (signal && signal.aborted) throw e; fails++; }
   if (fails >= tries) throw new Error('semua jalur gagal');
@@ -794,7 +948,7 @@ async function altFill(q, sl, tl, signal) {
 }
 /* prafetch kalimat halaman aktif (#458): senyap, satu permintaan sekali jalan, tanpa MyMemory; ketukan pengguna selalu didahulukan */
 const PF = { ac: null, q: [], sl: '', tl: '', gen: 0, fails: 0, t: 0, dirty: false, busy: false };
-function pfOk() { return !db.plain && navigator.onLine !== false && !(navigator.connection && navigator.connection.saveData) && !document.hidden; }
+function pfOk() { return !db.plain && Date.now() - GTX_FAIL_AT > 90000 && navigator.onLine !== false && !(navigator.connection && navigator.connection.saveData) && !document.hidden; }
 function pfFlush() { if (PF.dirty) { PF.dirty = false; trPersist(); } }
 function pfPause() { clearTimeout(PF.t); PF.t = 0; PF.gen++; if (PF.ac) { PF.ac.abort(); PF.ac = null; } PF.busy = false; }
 function pfStop() { pfPause(); PF.q = []; pfFlush(); }
@@ -1047,7 +1201,7 @@ async function translate(q, sl, tl, signal, fresh, ctx) {
       const j = await r.json();
       const t = j.responseData?.translatedText;
       if (j.responseStatus !== 200 || !t || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID|YOU USED ALL/i.test(t)) throw new Error('mymemory ' + j.responseStatus);
-      out = { text: t, dict: [], baca: '' }; fb = true;
+      out = { text: t, dict: [], baca: '', fbErr: GTX_ERR || 'tak diketahui' }; fb = true;
     } catch (e2) { if (stale && stale.text) return mix(stale); throw new Error('Sinyal lemah, arti belum kebuka. Coba lagi ya.'); }
   }
   if (!out.text) throw new Error('Terjemahan kosong');
