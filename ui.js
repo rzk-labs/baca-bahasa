@@ -1782,7 +1782,7 @@ function nextBooks(b) {
 }
 function finishBook(b) {
   const ulang = !!b.doneAt;
-  if (!ulang) { b.doneAt = Date.now(); award(10, 'done'); }
+  if (!ulang) { b.doneAt = Date.now(); markDay(); award(10, 'done'); } /* #2103: tamat pertama kali selalu menghitung hari ini (streak); baca ulang tidak (#1743) */
   b.pct = 100; /* Tamat = 100% di Home, profil, catatan sesi */
   save();
   const tk = b.id + ':' + SESS.t;
