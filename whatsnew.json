@@ -1,5 +1,47 @@
 [
   {
+    "n": 2088,
+    "judul": "Profil & Home: ajakan 'Simpan kata pertamamu' + kartu Level tak loncat",
+    "poin": "Profil: kalau belum ada kata tersimpan tapi buku tamat, muncul ajakan \"Simpan kata pertamamu\".",
+    "tgl": "2026-11-30"
+  },
+  {
+    "n": 2086,
+    "judul": "Reader: tip 'Mau cara baca?' tak menutupi halaman akhir",
+    "poin": "Tip \"Mau cara baca?\" kini muncul hanya di halaman awal buku.",
+    "tgl": "2026-11-29"
+  },
+  {
+    "n": 2084,
+    "judul": "Home HP: kartu 'Simpan 1 kata dulu' tak terpotong bar menu",
+    "poin": "Kartu \"Simpan 1 kata dulu\" di Home HP kini punya ruang di atas bar menu.",
+    "tgl": "2026-11-29"
+  },
+  {
+    "n": 2080,
+    "judul": "Bar bawah reader: panah bulat 44px, 'Menu' jelas, label 'Akhir' lengkap",
+    "poin": "Tombol panah di bawah layar baca sekarang bulat dan mudah ditekan.",
+    "tgl": "2026-11-29"
+  },
+  {
+    "n": 2082,
+    "judul": "Target baca Home: teks 'Baru 39 dtk, sisa 5 menit' dibuat jelas",
+    "poin": "Teks Target baca di Home sekarang jelas: \"Baru 39 dtk dari 5 menit\".",
+    "tgl": "2026-11-29"
+  },
+  {
+    "n": 2078,
+    "judul": "[peta 207] Arti lain gagal: pesan jujur, tanpa 'batas layanan gratis'",
+    "poin": "Pesan gagal arti lain kini jujur: \"layanan sibuk\" atau \"lagi offline\".",
+    "tgl": "2026-11-29"
+  },
+  {
+    "n": 2076,
+    "judul": "Sheet Tamat: satu angka 'siap diulang', tombol Ulang sebut bahasanya",
+    "poin": "Layar Tamat sekarang cuma menampilkan satu angka \"siap diulang\", sama dengan Home.",
+    "tgl": "2026-11-29"
+  },
+  {
     "n": 2074,
     "judul": "[peta 206] Arti frasa tak ngawur: terjemah dengan konteks, petunjuk terpotong",
     "poin": "Arti frasa panjang sekarang diterjemah bareng kalimatnya, jadi lebih masuk akal.",
@@ -135,48 +177,6 @@
     "n": 2016,
     "judul": "Home: 'siap diulang' hanya hitung kata yang sudah ada arti",
     "poin": "Angka \"siap diulang\" sekarang cuma hitung kata yang sudah ada artinya.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2014,
-    "judul": "[peta 198] Arti lain: cadangan tetap dicoba bila layanan utama gagal",
-    "poin": "Arti lain kini tetap dicari lewat jalur cadangan, walau layanan utama menolak.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2010,
-    "judul": "Profil: 'Hampir tercapai' hanya untuk lencana yang sudah >50%",
-    "poin": "\"Hampir tercapai\" di Profil kini hanya muncul untuk lencana yang sudah separuh jalan.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2007,
-    "judul": "Tombol buku berikutnya: nama & judul sama di reader dan sheet Tamat",
-    "poin": "Tombol pindah ke buku lain sekarang bernama sama di Home, reader, dan layar Tamat.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2005,
-    "judul": "Home: 'Lencana berikutnya' tak lagi terpotong titik-titik",
-    "poin": "Info lencana berikutnya di Home sekarang singkat: \"Nama · 5 kata lagi\".",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2003,
-    "judul": "Reader halaman Tamat: isi layar tak kosong, tombol dekat jempol",
-    "poin": "Kartu Tamat di halaman terakhir sekarang turun, dekat jempol.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2001,
-    "judul": "Catatan sesi Tamat: 'kata baru' dan 'tersimpan 0' tak lagi bertentangan",
-    "poin": "Layar Tamat tak lagi bilang \"kata baru\" dan \"0 disimpan\" sekaligus.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 1999,
-    "judul": "Sheet arti kata: tombol 'Ulang besok' yang jelas untuk kata sulit",
-    "poin": "Kartu arti kata sekarang punya tombol jelas: \"Ulang besok\".",
     "tgl": "2026-11-28"
   }
 ]
