@@ -1,5 +1,11 @@
 [
   {
+    "n": 2090,
+    "judul": "Kartu Streak: 'Rekor baru, naik dari 4 hari' tak menyesatkan lagi",
+    "poin": "Kartu Streak tidak lagi menulis \"naik dari 4 hari\" yang bikin bingung.",
+    "tgl": "2026-11-30"
+  },
+  {
     "n": 2088,
     "judul": "Profil & Home: ajakan 'Simpan kata pertamamu' + kartu Level tak loncat",
     "poin": "Profil: kalau belum ada kata tersimpan tapi buku tamat, muncul ajakan \"Simpan kata pertamamu\".",
@@ -171,12 +177,6 @@
     "n": 2018,
     "judul": "[peta 189] Home kosong: hapus tombol 'Cerita contoh' kembar",
     "poin": "Layar awal tanpa buku tak lagi punya tombol cerita contoh kembar.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2016,
-    "judul": "Home: 'siap diulang' hanya hitung kata yang sudah ada arti",
-    "poin": "Angka \"siap diulang\" sekarang cuma hitung kata yang sudah ada artinya.",
     "tgl": "2026-11-28"
   }
 ]
