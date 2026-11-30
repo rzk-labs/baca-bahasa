@@ -10,6 +10,37 @@ const BK_USER_MAX = 80 * 1024 * 1024; // maks semua buku satu akun (terkompresi)
 const OWNER_USERS = ['chikoisme']; // akun pemilik: Super Premium, AI tanpa batas
 const AI_JATAH = 5;               // jatah "Jelaskan kalimat (AI)" gratis per hari per akun/perangkat
 
+import { createRemoteJWKSet, jwtVerify, SignJWT, importPKCS8 } from 'jose';
+// Login Apple/Google: app kirim ID token (JWT); server cek tanda tangan, penerbit, audiens (env APPLE_AUD / GOOGLE_AUD, dipisah koma), nonce.
+const SSO = {
+  apple: { iss: ['https://appleid.apple.com'], jwks: createRemoteJWKSet(new URL('https://appleid.apple.com/auth/keys')), aud: 'APPLE_AUD', col: 'apple_sub' },
+  google: { iss: ['https://accounts.google.com', 'accounts.google.com'], jwks: createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs')), aud: 'GOOGLE_AUD', col: 'google_sub' },
+};
+async function ssoSub(env, provider, idToken, nonce) {
+  const c = SSO[provider]; if (!c || typeof idToken !== 'string' || idToken.length > 4096) throw new Error('Penyedia login tidak dikenal.');
+  const aud = String(env[c.aud] || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (!aud.length) throw new Error('Login ' + provider + ' belum diaktifkan di server.');
+  const { payload } = await jwtVerify(idToken, c.jwks, { issuer: c.iss, audience: aud });
+  if (!payload.sub) throw new Error('Token tidak valid.');
+  if (!nonce) throw new Error('Nonce wajib.');
+  // nonce asli dikirim klien; Apple menyimpan SHA-256-nya, Google menyimpan apa adanya
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(String(nonce))))].map(x => x.toString(16).padStart(2, '0')).join('');
+  if (payload.nonce !== nonce && payload.nonce !== h) throw new Error('Token tidak cocok (nonce).');
+  return String(payload.sub);
+}
+
+// Apple REST: client_secret = JWT ES256 dari kunci Sign in with Apple (secret APPLE_P8, APPLE_KEY_ID, APPLE_TEAM_ID). Dipakai menukar authorizationCode -> refresh_token dan mencabutnya saat akun dihapus.
+async function appleSecret(env) {
+  if (!env.APPLE_P8 || !env.APPLE_KEY_ID || !env.APPLE_TEAM_ID) return null;
+  const key = await importPKCS8(env.APPLE_P8, 'ES256'), now = Math.floor(Date.now() / 1000);
+  return new SignJWT({}).setProtectedHeader({ alg: 'ES256', kid: env.APPLE_KEY_ID }).setIssuer(env.APPLE_TEAM_ID).setIssuedAt(now).setExpirationTime(now + 600).setAudience('https://appleid.apple.com').setSubject(String(env.APPLE_AUD).split(',')[0].trim()).sign(key);
+}
+async function appleForm(path, env, extra) {
+  const cs = await appleSecret(env); if (!cs) return null;
+  const f = new URLSearchParams({ client_id: String(env.APPLE_AUD).split(',')[0].trim(), client_secret: cs, ...extra });
+  const r = await fetch('https://appleid.apple.com/auth/' + path, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: f });
+  return { ok: r.ok, json: await r.json().catch(() => ({})) };
+}
 const enc = new TextEncoder();
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const rand = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return a; };
@@ -114,6 +145,7 @@ export default {
       // Hapus akun permanen (wajib App Store 5.1.1v): semua data milik akun di server
       if (p === '/me' && req.method === 'DELETE') {
         const u = await authUser(req, env); if (!u) return err(req, 'Sesi habis, masuk lagi ya.', 401);
+        if (u.apple_rt) { try { await appleForm('revoke', env, { token: u.apple_rt, token_type_hint: 'refresh_token' }); } catch (e) { } } // cabut izin Apple (wajib 5.1.1(v))
         const id = u.id, q = sql => env.DB.prepare(sql).bind(id);
         await env.DB.batch([
           env.DB.prepare('DELETE FROM post_likes WHERE user_id = ? OR post_id IN (SELECT id FROM posts WHERE user_id = ?)').bind(id, id),
@@ -134,6 +166,38 @@ export default {
         const u = await env.DB.prepare('SELECT * FROM users WHERE username = ?').bind(String(username).trim().toLowerCase()).first();
         if (!u || (await hashPass(String(password), u.salt)) !== u.pass_hash) return err(req, 'Username atau password salah.', 401);
         return json(req, { token: await newSession(env, u.id), user: pub(u), data: u.data ? JSON.parse(u.data) : null });
+      }
+      // Masuk/daftar dengan Apple atau Google: { provider, idToken, nonce, nick? }
+      if (p === '/login/sso' && req.method === 'POST') {
+        const b = await body(req);
+        let sub; try { sub = await ssoSub(env, b.provider, b.idToken, b.nonce); } catch (e) { return err(req, 'Login ' + (b.provider || '') + ' gagal: ' + (e.code === 'ERR_JWT_EXPIRED' ? 'token kedaluwarsa, coba lagi.' : e.message), 401); }
+        const col = SSO[b.provider].col, now = Date.now();
+        let u = await env.DB.prepare('SELECT * FROM users WHERE ' + col + ' = ?').bind(sub).first(), baru = false;
+        if (!u) {
+          const nk = String(b.nick || '').trim().slice(0, 24) || 'Kepoer';
+          for (let i = 0; i < 5 && !u; i++) {
+            const un = 'kepo_' + [...rand(4)].map(x => x.toString(16).padStart(2, '0')).join('');
+            try {
+              const r = await env.DB.prepare('INSERT INTO users (username, nick, pass_hash, salt, created_at, updated_at, week, social, ' + col + ') VALUES (?,?,?,?,?,?,?,1,?)').bind(un, nk, b64(rand(32)), b64(rand(16)), now, now, isoWeek(), sub).run();
+              u = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(r.meta.last_row_id).first(); baru = true;
+            } catch (e) { u = await env.DB.prepare('SELECT * FROM users WHERE ' + col + ' = ?').bind(sub).first(); } // username bentrok: ulang; sub sudah ada (balapan): pakai itu
+          }
+          if (!u) return err(req, 'Gagal membuat akun. Coba lagi.', 500);
+        }
+        if (b.provider === 'apple' && typeof b.code === 'string' && b.code.length < 2000) { // simpan refresh token Apple untuk dicabut saat hapus akun
+          try { const t = await appleForm('token', env, { grant_type: 'authorization_code', code: b.code }); if (t && t.ok && t.json.refresh_token) await env.DB.prepare('UPDATE users SET apple_rt = ? WHERE id = ?').bind(t.json.refresh_token, u.id).run(); } catch (e) { }
+        }
+        return json(req, { token: await newSession(env, u.id), user: pub(u), data: u.data ? JSON.parse(u.data) : null, baru });
+      }
+      // Tautkan Apple/Google ke akun username yang sedang masuk
+      if (p === '/me/tautkan' && req.method === 'POST') {
+        const u = await authUser(req, env); if (!u) return err(req, 'Sesi habis, masuk lagi ya.', 401);
+        const b = await body(req);
+        let sub; try { sub = await ssoSub(env, b.provider, b.idToken, b.nonce); } catch (e) { return err(req, 'Tautkan gagal: ' + e.message, 401); }
+        const col = SSO[b.provider].col, ada = await env.DB.prepare('SELECT id FROM users WHERE ' + col + ' = ?').bind(sub).first();
+        if (ada && ada.id !== u.id) return err(req, 'Akun ' + b.provider + ' ini sudah terhubung ke akun Keepo lain.', 409);
+        await env.DB.prepare('UPDATE users SET ' + col + ' = ? WHERE id = ?').bind(sub, u.id).run();
+        return json(req, { ok: true });
       }
       if (p === '/logout' && req.method === 'POST') {
         const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
