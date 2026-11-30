@@ -277,7 +277,7 @@ const pushSync = force => runSync({ force: !!force, noRefresh: true });
 /* Masuk dengan Apple/Google: hanya di app iOS (jembatan native "keepoAuth" di KeepoApp.swift). Native mengembalikan ID token lewat window.__keepoAuth. */
 const hasNativeSso = () => !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.keepoAuth);
 let ssoWait = null;
-window.__keepoAuth = (provider, idToken, nick, error) => { const w = ssoWait; ssoWait = null; if (!w || w.provider !== provider) return; if (idToken) w.ok({ idToken, nick: nick || '' }); else w.no(new Error(error || 'Dibatalkan.')); };
+window.__keepoAuth = (provider, idToken, nick, error, code) => { const w = ssoWait; ssoWait = null; if (!w || w.provider !== provider) return; if (idToken) w.ok({ idToken, nick: nick || '', code: code || '' }); else w.no(new Error(error || 'Dibatalkan.')); };
 function ssoToken(provider) {
   const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
   return new Promise((ok, no) => {
@@ -288,7 +288,7 @@ function ssoToken(provider) {
 }
 async function ssoLogin(provider) {
   const t = await ssoToken(provider);
-  const res = await api('/login/sso', { method: 'POST', body: { provider, idToken: t.idToken, nonce: t.nonce, nick: t.nick } });
+  const res = await api('/login/sso', { method: 'POST', body: { provider, idToken: t.idToken, nonce: t.nonce, nick: t.nick, code: t.code } });
   await afterLogin(res);
   if (res.baru) { sfx('win'); confetti(50); }
 }
