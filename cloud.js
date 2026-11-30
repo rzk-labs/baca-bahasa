@@ -214,7 +214,7 @@ async function unGzB64(s) {
   return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 }
 async function uploadBook(b) {
-  const paras = await getText(b.id); if (!Array.isArray(paras) || !paras.length) return false;
+  const paras = (await getText(b.id) || []).filter(p => !imgOf(p)); if (!Array.isArray(paras) || !paras.length) return false; /* gambar buku tak ikut cadangan */
   const data = await gzB64(JSON.stringify(paras)), key = await bookKey(b), n = Math.ceil(data.length / BKC);
   const meta = { title: b.title, lang: b.lang, added: b.added || Date.now() };
   for (let i = 0; i < n; i++) await api(`/books/${key}?i=${i}&n=${n}`, { method: 'PUT', body: { data: data.slice(i * BKC, (i + 1) * BKC), size: data.length, meta } });
@@ -274,6 +274,29 @@ async function runSync(opt = {}) {
   try { return await syncCur; } finally { syncCur = null; }
 }
 const pushSync = force => runSync({ force: !!force, noRefresh: true });
+/* Masuk dengan Apple/Google: hanya di app iOS (jembatan native "keepoAuth" di KeepoApp.swift). Native mengembalikan ID token lewat window.__keepoAuth. */
+const hasNativeSso = () => !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.keepoAuth);
+let ssoWait = null;
+window.__keepoAuth = (provider, idToken, nick, error, code) => { const w = ssoWait; ssoWait = null; if (!w || w.provider !== provider) return; if (idToken) w.ok({ idToken, nick: nick || '', code: code || '' }); else w.no(new Error(error || 'Dibatalkan.')); };
+function ssoToken(provider) {
+  const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
+  return new Promise((ok, no) => {
+    ssoWait = { provider, ok: r => ok({ ...r, nonce }), no };
+    setTimeout(() => { if (ssoWait && ssoWait.provider === provider) { ssoWait = null; no(new Error('Kelamaan menjawab. Coba lagi ya.')); } }, 180000);
+    window.webkit.messageHandlers.keepoAuth.postMessage({ provider, nonce });
+  });
+}
+async function ssoLogin(provider) {
+  const t = await ssoToken(provider);
+  const res = await api('/login/sso', { method: 'POST', body: { provider, idToken: t.idToken, nonce: t.nonce, nick: t.nick, code: t.code } });
+  await afterLogin(res);
+  if (res.baru) { sfx('win'); confetti(50); }
+}
+async function ssoLink(provider) {
+  const t = await ssoToken(provider);
+  await api('/me/tautkan', { method: 'POST', body: { provider, idToken: t.idToken, nonce: t.nonce } });
+  toast(provider === 'apple' ? 'Apple terhubung ke akunmu' : 'Google terhubung ke akunmu');
+}
 async function afterLogin(res) {
   delete db.keluar;
   db.acct = { token: res.token, username: res.user.username, nick: res.user.nick, hidden: !!res.user.hidden, publik: !!res.user.publik, hideTitles: !!res.user.hideTitles, premium: !!res.user.premium };
@@ -493,6 +516,7 @@ function openAccount(mode) {
   const draw = () => {
     openSheet(`<div class="sh-head"><h2>${m === 'masuk' ? 'Masuk' : 'Bikin akun'}</h2>${closeBtn}</div>
       <div class="hello-sub">${spot('happy')}<div class="mut sm">${m === 'masuk' ? 'Lanjutin progres kamu di HP mana aja.' : 'Simpan XP & streak, ikut leaderboard, dan bagikan cerita ke teman.'}</div></div>
+      ${hasNativeSso() ? `<div class="row" style="flex-direction:column;gap:10px;margin-top:14px"><button class="pri" type="button" id="aApple" style="background:#000;color:#fff"> Lanjut dengan Apple</button>${(window.__keepoSso || {}).google ? '<button class="sec" type="button" id="aGoogle">Lanjut dengan Google</button>' : ''}</div><div class="mut sm" style="text-align:center;margin-top:10px">atau pakai username</div>` : ''}
       <div class="seg" id="aMode"><button data-v="masuk" class="${m === 'masuk' ? 'on' : ''}">Masuk</button><button data-v="daftar" class="${m === 'daftar' ? 'on' : ''}">Daftar</button></div>
       <form id="aForm" autocomplete="on">
         <label class="eyebrow" style="display:block;margin-top:14px">Username<input id="aU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="huruf kecil, angka, _" required></label>
@@ -502,6 +526,7 @@ function openAccount(mode) {
         <div class="row"><button class="pri" type="submit" id="aGo">${m === 'masuk' ? 'Masuk' : 'Daftar & masuk'}</button></div>
       </form>
       <div class="set-row"><div class="mut sm">Mau lihat Sosial & peringkat dulu tanpa akun?</div><div class="row"><button class="sec" type="button" id="aDemo">Coba mode demo</button></div></div>`);
+    for (const [id, pv] of [['#aApple', 'apple'], ['#aGoogle', 'google']]) { const b = $(id); if (b) b.onclick = async () => { b.disabled = true; try { await ssoLogin(pv); } catch (e) { if (!/Dibatalkan/.test(e.message)) toast(e.message, 5000); b.disabled = false; } }; }
     $('#aDemo').onclick = () => startDemo().catch(e => toast(e.message));
     $$('#aMode button').forEach(b => b.onclick = () => { m = b.dataset.v; draw(); });
     const clearErr = () => { const el = $('#aErr'); if (el) { el.hidden = true; $('#aErrT').textContent = ''; } };
@@ -670,7 +695,7 @@ async function openProfile(username) {
     const rdMap = new Map(); /* satu entri per judul+bahasa, progres terbesar (data asli tak diubah) */
     (p.reading || []).forEach(r => { const k = titleKey(r.t), o = rdMap.get(k); if (!o || r.pct > o.pct) rdMap.set(k, r); });
     const rd = [...rdMap.values()], rdNow = rd.filter(r => r.pct < 100), rdDone = rd.filter(r => r.pct >= 100); /* 100 = Tamat, sama seperti kartu Home */
-    $('#pfBody').innerHTML = `<div class="acct-card"><div class="avatar big">${esc(initial(p.nick))}</div><div><b>${esc(p.nick)}</b>${p.premium ? ' <span class="prem-badge">★ Premium</span>' : ''}<div class="mut sm">@${esc(p.username)} · Level ${p.self ? level(db.xp) : p.level}${p.self ? (p.publik ? ' · publik' : ' · privat') : ''}</div>${p.self ? `<div class="mut sm">${countedVocab(null).length} kata tersimpan${rdDone.length ? ` · ${rdDone.length} buku tamat` : ''}</div>` : ''}</div></div>
+    $('#pfBody').innerHTML = `<div class="acct-card"><div class="avatar big">${esc(initial(p.nick))}</div><div><b>${esc(p.nick)}</b>${p.premium ? ' <span class="prem-badge">★ Premium</span>' : ''}<div class="mut sm">@${esc(p.username)} · Level ${p.self ? level(db.xp) : p.level}${p.self ? (p.publik ? ' · publik' : ' · privat') : ''}</div>${p.self ? `<div class="mut sm">${countedVocab(null).length || !rdDone.length ? `${countedVocab(null).length} kata tersimpan` : `<button type="button" class="pf-first" id="pfFirst">Simpan kata pertamamu</button>`}${rdDone.length ? ` · ${rdDone.length} buku tamat` : ''}</div>` : ''}</div></div>
       <div class="fr-stats"><div><b>${p.streak}</b><span>hari berturut</span></div>${zero ? '' : `<div title="Total kata yang kamu simpan dalam 7 hari terakhir, bukan hanya sesi ini" aria-label="${p.kata7} kata disimpan 7 hari. Total kata yang kamu simpan dalam 7 hari terakhir, bukan hanya sesi ini" role="group"><b>${p.kata7}</b><span><i class="nw">kata</i> <i class="nw">7 hari</i></span></div>`}<div><b>${p.pengikut}</b><span>pengikut</span></div><div><b>${p.mengikuti}</b><span>mengikuti</span></div></div>
       ${zero && !(rdDone.length && !rdNow.length) ? `<div class="mut sm" style="margin-top:10px">${NUDGE_TXT}</div>` : ''}
       ${p.self ? '' : `<div class="eyebrow" style="margin:14px 0 6px">Sedang dibaca</div>${rdNow.length ? rdNow.map(bacaBaris).join('') : `<div class="mut sm">${rdDone.length ? 'Sudah selesai semua.' : 'Belum ada buku yang dibuka.'}</div>`}`}
@@ -683,6 +708,7 @@ async function openProfile(username) {
       ${p.aktif && !p.self ? `<div class="mut sm" style="margin-top:8px">Aktif ${lalu(p.aktif)}</div>` : ''}
       ${p.self ? '' : `<div class="row" style="margin-top:14px"><button class="${p.diikuti ? 'sec' : 'pri'}" id="pfFol">${p.diikuti ? 'Berhenti ikuti' : 'Ikuti'}</button></div>`}`;
     if (p.self) wireRak();
+    const pff = $('#pfFirst'); if (pff) pff.onclick = () => { const bk = (db.books || []).find(x => x && x.id === db.cur) || rakList()[0]; if (bk) db.cur = bk.id; save(); setTab('baca'); };
     if (p.self) $$('#pfBody .badge.off, #pfBody .near-row').forEach(b => { const go = () => toast('🔒 ' + b.querySelector('b').textContent + ': ' + b.dataset.how, 4200); b.onclick = go; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
     const f = $('#pfFol'); if (f) f.onclick = async () => { f.disabled = true; try { await api('/ikuti/' + encodeURIComponent(p.username), { method: p.diikuti ? 'DELETE' : 'POST' }); toast(p.diikuti ? `Berhenti mengikuti ${p.nick}.` : `Kamu mengikuti ${p.nick}.`); openProfile(p.username); if ($('#frHome')) homeFriends(); } catch (e) { toast(e.message); f.disabled = false; } };
   } catch (e) { $('#pfBody').textContent = e.message; }
@@ -731,7 +757,7 @@ async function homeFyp() {
     const b = db.books.find(x => x.id === $('#fypB').value), btn = $('#fypGo'); btn.disabled = true;
     try {
       let share = null;
-      if (b && $('#fypS').checked) { const paras = await getText(b.id); const r = await api('/share', { method: 'POST', body: { title: b.title, lang: b.lang, paras } }); share = r.id; }
+      if (b && $('#fypS').checked) { const paras = (await getText(b.id) || []).filter(p => !imgOf(p)); const r = await api('/share', { method: 'POST', body: { title: b.title, lang: b.lang, paras } }); share = r.id; }
       await api('/posts', { method: 'POST', body: { text: t, book: b ? b.title : null, lang: b ? b.lang : null, share } });
       toast('Status terkirim.'); homeFyp();
     } catch (e) { toast(e.message); btn.disabled = false; }
@@ -770,7 +796,7 @@ async function shareBook(id) {
   $('#shGo').onclick = async () => {
     const bt = $('#shGo'); bt.disabled = true; bt.textContent = 'Lagi upload…';
     try {
-      const paras = await getText(b.id);
+      const paras = (await getText(b.id) || []).filter(p => !imgOf(p));
       const r = await api('/share', { method: 'POST', body: { title: b.title, lang: b.lang, paras } });
       const link = location.origin + location.pathname + '?share=' + r.id;
       bt.remove();
@@ -850,7 +876,7 @@ const _viewBaca = viewBaca;
 viewBaca = async function () {
   await _viewBaca();
   const bar = $('.rbar'), b = book();
-  if (API && bar && b && !$('#rShare')) { const x = document.createElement('button'); x.className = 'icon rrt'; x.id = 'rShare'; x.type = 'button'; x.title = 'Bagikan cerita'; x.setAttribute('aria-label', 'Bagikan cerita'); x.innerHTML = '<span class="rrti" aria-hidden="true">↗</span><span class="rrtl">Bagikan</span>'; x.onclick = () => shareBook(b.id); bar.insertBefore(x, bar.querySelector('#set')); }
+  if (API && bar && b && !$('#rShare')) { const x = document.createElement('button'); x.className = 'icon rrt'; x.id = 'rShare'; x.hidden = true; /* pindah ke menu Lainnya (30 Nov) */ x.type = 'button'; x.title = 'Bagikan cerita'; x.setAttribute('aria-label', 'Bagikan cerita'); x.innerHTML = '<span class="rrti" aria-hidden="true">↗</span><span class="rrtl">Bagikan</span>'; x.onclick = () => shareBook(b.id); bar.insertBefore(x, bar.querySelector('#set')); }
 };
 setTab(db.tab || 'rak');
 openSharedFromUrl();
