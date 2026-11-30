@@ -1,5 +1,11 @@
 [
   {
+    "n": 2092,
+    "judul": "Sheet Tamat: angka 'Ulang' asli, 'Ke Home' tombol, sapaan baca ulang",
+    "poin": "Sheet Tamat sekarang menampilkan jumlah kata pasti, bukan \"9+\".",
+    "tgl": "2026-11-30"
+  },
+  {
     "n": 2090,
     "judul": "Kartu Streak: 'Rekor baru, naik dari 4 hari' tak menyesatkan lagi",
     "poin": "Kartu Streak tidak lagi menulis \"naik dari 4 hari\" yang bikin bingung.",
@@ -171,12 +177,6 @@
     "n": 2020,
     "judul": "Kotak offline: judul 'Baca tanpa internet', tombol 'Unduh arti'",
     "poin": "Kotak offline sekarang berjudul \"Baca tanpa internet\", tombolnya \"Unduh arti\".",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2018,
-    "judul": "[peta 189] Home kosong: hapus tombol 'Cerita contoh' kembar",
-    "poin": "Layar awal tanpa buku tak lagi punya tombol cerita contoh kembar.",
     "tgl": "2026-11-28"
   }
 ]
