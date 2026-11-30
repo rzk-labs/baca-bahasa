@@ -1,5 +1,11 @@
 [
   {
+    "n": 2088,
+    "judul": "Profil & Home: ajakan 'Simpan kata pertamamu' + kartu Level tak loncat",
+    "poin": "Profil: kalau belum ada kata tersimpan tapi buku tamat, muncul ajakan \"Simpan kata pertamamu\".",
+    "tgl": "2026-11-30"
+  },
+  {
     "n": 2086,
     "judul": "Reader: tip 'Mau cara baca?' tak menutupi halaman akhir",
     "poin": "Tip \"Mau cara baca?\" kini muncul hanya di halaman awal buku.",
@@ -171,12 +177,6 @@
     "n": 2016,
     "judul": "Home: 'siap diulang' hanya hitung kata yang sudah ada arti",
     "poin": "Angka \"siap diulang\" sekarang cuma hitung kata yang sudah ada artinya.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2014,
-    "judul": "[peta 198] Arti lain: cadangan tetap dicoba bila layanan utama gagal",
-    "poin": "Arti lain kini tetap dicari lewat jalur cadangan, walau layanan utama menolak.",
     "tgl": "2026-11-28"
   }
 ]
