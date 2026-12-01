@@ -1,5 +1,35 @@
 [
   {
+    "n": 2100,
+    "judul": "Home & akhir buku: 'Buku baru' langsung tawarkan cerita contoh",
+    "poin": "Semua buku tamat? Tombolnya sekarang \"Coba cerita contoh\", langsung pilih bahasa.",
+    "tgl": "2026-12-01"
+  },
+  {
+    "n": 2096,
+    "judul": "Home: baris 'Kolektor · 9 kata lagi' jelas jadi lencana + syaratnya",
+    "poin": "Baris di Home sekarang jelas: \"Lencana Kolektor · simpan 9 kata lagi\".",
+    "tgl": "2026-12-01"
+  },
+  {
+    "n": 2092,
+    "judul": "Sheet Tamat: angka 'Ulang' asli, 'Ke Home' tombol, sapaan baca ulang",
+    "poin": "Sheet Tamat sekarang menampilkan jumlah kata pasti, bukan \"9+\".",
+    "tgl": "2026-11-30"
+  },
+  {
+    "n": 2090,
+    "judul": "Kartu Streak: 'Rekor baru, naik dari 4 hari' tak menyesatkan lagi",
+    "poin": "Kartu Streak tidak lagi menulis \"naik dari 4 hari\" yang bikin bingung.",
+    "tgl": "2026-11-30"
+  },
+  {
+    "n": 2088,
+    "judul": "Profil & Home: ajakan 'Simpan kata pertamamu' + kartu Level tak loncat",
+    "poin": "Profil: kalau belum ada kata tersimpan tapi buku tamat, muncul ajakan \"Simpan kata pertamamu\".",
+    "tgl": "2026-11-30"
+  },
+  {
     "n": 2086,
     "judul": "Reader: tip 'Mau cara baca?' tak menutupi halaman akhir",
     "poin": "Tip \"Mau cara baca?\" kini muncul hanya di halaman awal buku.",
@@ -147,36 +177,6 @@
     "n": 2047,
     "judul": "Rancangan: label level HSK di cerita contoh Mandarin",
     "poin": "Cerita contoh Mandarin akan diberi label level, jadi pemula tahu cocok atau tidak.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2026,
-    "judul": "Rancangan: pintasan 'Ulang yang sulit' dari Home",
-    "poin": "Rancangan tombol \"Ulang yang sulit\" di Home sudah ditulis, lengkap dengan gambaran layar.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2020,
-    "judul": "Kotak offline: judul 'Baca tanpa internet', tombol 'Unduh arti'",
-    "poin": "Kotak offline sekarang berjudul \"Baca tanpa internet\", tombolnya \"Unduh arti\".",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2018,
-    "judul": "[peta 189] Home kosong: hapus tombol 'Cerita contoh' kembar",
-    "poin": "Layar awal tanpa buku tak lagi punya tombol cerita contoh kembar.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2016,
-    "judul": "Home: 'siap diulang' hanya hitung kata yang sudah ada arti",
-    "poin": "Angka \"siap diulang\" sekarang cuma hitung kata yang sudah ada artinya.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2014,
-    "judul": "[peta 198] Arti lain: cadangan tetap dicoba bila layanan utama gagal",
-    "poin": "Arti lain kini tetap dicari lewat jalur cadangan, walau layanan utama menolak.",
     "tgl": "2026-11-28"
   }
 ]
