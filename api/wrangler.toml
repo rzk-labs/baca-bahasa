@@ -10,3 +10,7 @@ database_id = "efa6834d-e976-4465-9282-f25d8bdd7566"
 # Workers AI (gratis dalam jatah harian Cloudflare) untuk POST /jelaskan
 [ai]
 binding = "AI"
+
+[vars]
+APPLE_AUD = "com.rzklabs.keepo"
+GOOGLE_AUD = ""   # isi dengan OAuth Client ID iOS Google (xxx.apps.googleusercontent.com)
