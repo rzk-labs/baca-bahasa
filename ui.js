@@ -148,7 +148,7 @@ const isZhSample = b => !!b && b.lang === 'zh-CN' && (b.title === SAMPLES['zh-CN
 const FLAG = { en: '🇬🇧', ja: '🇯🇵', ko: '🇰🇷', 'zh-CN': '🇨🇳', fr: '🇫🇷', de: '🇩🇪', es: '🇪🇸', it: '🇮🇹', nl: '🇳🇱', pt: '🇵🇹', ru: '🇷🇺', ar: '🇸🇦', th: '🇹🇭', hi: '🇮🇳', tr: '🇹🇷', id: '🇮🇩' };
 const langName = l => (FLAG[l] || '') + ' ' + (LANG_ID[l] || (LANGS[l] || [l])[0]);
 /* #1987: satu nama tombol pindah buku di Home, reader, sheet Tamat */
-const nextBkLabel = (from, to) => !to ? 'Buku baru' : `Mulai buku ${from && to.lang === from.lang ? 'berikutnya' : (LANG_ID[to.lang] || (LANGS[to.lang] || [to.lang])[0])}`;
+const nextBkLabel = (from, to) => !to ? 'Coba cerita contoh' : `Mulai buku ${from && to.lang === from.lang ? 'berikutnya' : (LANG_ID[to.lang] || (LANGS[to.lang] || [to.lang])[0])}`;
 /* #2007: judul singkat buku tujuan (maks 18 karakter, dipotong di batas kata) */
 const nextBkShort = to => { const t = splitTitle(to && to.title).main || String((to && to.title) || ''); const ch = [...t]; if (ch.length <= 18) return t; const cut = ch.slice(0, 18).join(''); const sp = cut.lastIndexOf(' '); return (sp >= 8 ? cut.slice(0, sp) : cut).replace(/[\s,.:;\-–—]+$/, '') + '…'; };
 const nextBkCjk = to => /^(ja|zh)/i.test((to && to.lang) || '') ? ' cjk' : '';
@@ -1092,7 +1092,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v828';
+const APP_VER = 'v830';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1328,6 +1328,20 @@ async function ensureKb(b) {
     if (k) { b.kb = k; save(); const s = document.querySelector(`.kbslot[data-kb="${b.id}"]`); if (s) s.outerHTML = kbHtml(b); }
   } catch (e) { } finally { delete kbBusy[b.id]; }
 }
+const startSample = async l => {
+  const S = (!db.books.length && SAMPLES_SHORT[l]) || SAMPLES[l], ex = db.books.find(b => b.lang === l && b.title === S.title);
+  if (ex) { ex.opened = Date.now(); db.cur = ex.id; save(); setTab('baca'); return; }
+  try { await addBook(S.title, cleanParas(S.text), l); } catch (e) { console.error(e); toast(MSG_SIMPAN_GAGAL, 5000); }
+};
+/* #2100: sheet 'Cerita contoh' bisa dibuka dari mana saja (menu tambah, Home tamat, kartu akhir reader) */
+function openSampleSheet() {
+  openSheet(`<div class="sh-head"><h2>Cerita contoh</h2>${closeBtn}</div><div class="mut sm">Pilih bahasa ceritanya</div>
+    <div class="sample-pick">${Object.keys(SAMPLES).map(l => `<button class="sec" data-sl="${l}"><span class="em">${FLAG[l]}</span>${LANG_ID[l]}<span class="mut sm">${esc(SAMPLES[l].title.replace(' (contoh)', ''))}</span>${l === 'zh-CN' ? `<span class="hsk-lbl" role="img" aria-label="${HSK_ARIA}">Contoh · HSK 1-3</span>` : ''}</button>`).join('')}</div>`, 'Cerita contoh');
+  $$('[data-sl]').forEach(el => el.onclick = () => {
+    closeSheet();
+    startSample(el.dataset.sl);
+  });
+}
 function viewRak() {
   if (!Array.isArray(db.books)) db.books = [];
   const list = db.books.filter(b => b && typeof b === 'object' && b.id != null).sort((a, b) => (b.opened || 0) - (a.opened || 0));
@@ -1366,7 +1380,7 @@ function viewRak() {
     $('#view').innerHTML = `
     ${lanjutCard(cur)}
     <div class="bento" style="margin-top:4px">
-      <div class="tile t-pink wide${pctOf(cur) >= 100 ? ' hero-done' : ''}" id="hero">${pctOf(cur) >= 100 ? `<div class="hd-row"><div class="inf"><div class="t">${heroTitle(cur.title)}</div><div class="sm">Tamat · ${langName(cur.lang)}</div></div></div><div class="hero-act">${other ? (() => { const lb = nextBkLabel(cur, other); /* #1929/#1987: beda bahasa = sebut bahasanya */ /* #1969: label pendek, judul jadi baris kecil */ return `<button class="pri nx-bk" id="hNext" aria-label="${lb}: ${esc(other.title)}"><span class="nx-v">${lb}</span><span class="nx-t${nextBkCjk(other)}" lang="${esc(other.lang)}">${esc(nextBkShort(other))}</span></button>`; })() : '<button class="pri" id="hNext">Buku baru</button>'}</div><div class="hd-re"><button type="button" class="lnk" id="hRead" aria-label="Baca ulang, tanpa XP">Baca ulang (tanpa XP)</button></div></div>` : `<div class="hero">${cover(cur)}<div class="inf"><div class="eyebrow">Lanjut baca · ${bookStatus(cur).label}</div><div class="t">${heroTitle(cur.title)}</div><div class="sm">${langName(cur.lang)}</div><div class="sm hero-pos" id="heroPos">${heroPos(cur)}</div>${lastMark(cur) ? `<button class="hero-mk" id="hMark" aria-label="Buka buku dari penanda yang terakhir dibuat">${ico('bm')} Dari penanda terakhir</button>` : ''}<div class="bar" style="margin-top:12px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bookStatus(cur).pct}" aria-label="Progres buku ${bookStatus(cur).pct} persen"><i style="width:${bookStatus(cur).pct}%"></i></div></div></div>
+      <div class="tile t-pink wide${pctOf(cur) >= 100 ? ' hero-done' : ''}" id="hero">${pctOf(cur) >= 100 ? `<div class="hd-row"><div class="inf"><div class="t">${heroTitle(cur.title)}</div><div class="sm">Tamat · ${langName(cur.lang)}</div></div></div><div class="hero-act">${other ? (() => { const lb = nextBkLabel(cur, other); /* #1929/#1987: beda bahasa = sebut bahasanya */ /* #1969: label pendek, judul jadi baris kecil */ return `<button class="pri nx-bk" id="hNext" aria-label="${lb}: ${esc(other.title)}"><span class="nx-v">${lb}</span><span class="nx-t${nextBkCjk(other)}" lang="${esc(other.lang)}">${esc(nextBkShort(other))}</span></button>`; })() : '<button class="pri" id="hNext">Coba cerita contoh</button>'}</div><div class="hd-re">${other ? '' : '<button type="button" class="lnk" id="hOwn">Tambah buku sendiri</button>'}<button type="button" class="lnk" id="hRead" aria-label="Baca ulang, tanpa XP">Baca ulang (tanpa XP)</button></div></div>` : `<div class="hero">${cover(cur)}<div class="inf"><div class="eyebrow">Lanjut baca · ${bookStatus(cur).label}</div><div class="t">${heroTitle(cur.title)}</div><div class="sm">${langName(cur.lang)}</div><div class="sm hero-pos" id="heroPos">${heroPos(cur)}</div>${lastMark(cur) ? `<button class="hero-mk" id="hMark" aria-label="Buka buku dari penanda yang terakhir dibuat">${ico('bm')} Dari penanda terakhir</button>` : ''}<div class="bar" style="margin-top:12px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bookStatus(cur).pct}" aria-label="Progres buku ${bookStatus(cur).pct} persen"><i style="width:${bookStatus(cur).pct}%"></i></div></div></div>
         <div class="hero-act"><button class="pri" id="hRead">Gas baca →</button>${other ? `<button class="sec nx-bk" id="hOther" aria-label="${nextBkLabel(cur, other)}: ${esc(other.title)}"><span class="nx-v">${nextBkLabel(cur, other)}</span><span class="nx-t${nextBkCjk(other)}" lang="${esc(other.lang)}">${esc(nextBkShort(other))}</span></button>` : ''}</div></div>`}
     </div>
     <div class="mut sm" style="margin:14px 0 4px">${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
@@ -1398,7 +1412,8 @@ function viewRak() {
     const fn = $('#fwNudge'); if (fn) fn.onclick = () => open('baca');
     const xd = $('#xtraDone'); if (xd) xd.onclick = () => open('baca'); /* #1561: 'Cukup hari ini' tak buntu; lanjut baca (semua tamat = tab Baca) */
     const xb = $('#xtraBtn'); if (xb) xb.onclick = () => { const p = extraPick(); if (!p.length) return; db.q3k = (+db.q3k || 0) + 1; extraRoundUse(); save(); quickPend = p; quickExtra = true; quickLogged = false; kataSeg = 'kartu'; sfx('pop'); setTab('kata'); }; /* #1442: satu tombol ulang; latihan ekstra tak ubah jadwal (api/ tak diubah) */
-    const nn = $('#hNext'); if (nn) nn.onclick = e => { e.stopPropagation(); if (other) { db.cur = other.id; save(); setTab('baca'); } else $('#addBtn').click(); };
+    const nn = $('#hNext'); if (nn) nn.onclick = e => { e.stopPropagation(); if (other) { db.cur = other.id; save(); setTab('baca'); } else openSampleSheet(); };
+    const hw = $('#hOwn'); if (hw) hw.onclick = e => { e.stopPropagation(); $('#addBtn').click(); };
     const q1 = $('#q1Go'); if (q1) q1.onclick = () => { const p = quickPick(); if (!p.length) { toast('Belum ada kata. Simpan dulu dari bacaan.'); return; } quickPend = p; quickExtra = false; quickLogged = false; kataSeg = 'kartu'; sfx('pop'); setTab('kata'); }; /* #1771: Ulang 1-2 kata */
     const q3l = $('#q3Lock'); if (q3l) q3l.onclick = () => { if (pctOf(cur) >= 100) { if (nn) nn.click(); } else open('baca'); }; /* #1499: kartu terkunci = tombol 'Buka bacaan' (lanjut buku aktif) */
     const dl = $('#dueList'); if (dl) dl.onclick = () => { kataSeg = 'simpan'; csvF = 'all'; hskF = 0; hskUnk = false; hardF = false; dueF = true; kataQ = ''; setTab('kata'); };
@@ -1436,20 +1451,8 @@ function viewRak() {
   $$('[data-try]').forEach(el => el.addEventListener('click', () => { db.lastLang = el.dataset.try; const b = $('#bl'); if (b) b.value = db.lastLang; }));
   $('#up').onclick = () => $('#file').click();
   const ct = $('#cta'); if (ct) ct.onclick = () => $('#file').click();
-  const startSample = async l => {
-    const S = (!db.books.length && SAMPLES_SHORT[l]) || SAMPLES[l], ex = db.books.find(b => b.lang === l && b.title === S.title);
-    if (ex) { ex.opened = Date.now(); db.cur = ex.id; save(); setTab('baca'); return; }
-    try { await addBook(S.title, cleanParas(S.text), l); } catch (e) { console.error(e); toast(MSG_SIMPAN_GAGAL, 5000); }
-  };
   $$('[data-try]').forEach(el => el.onclick = () => startSample(el.dataset.try));
-  const smp = $('#sample'); if (smp) smp.onclick = () => { /* #2018: Home kosong tak punya tombol ini; pakai chip Coba 1 cerita */
-    openSheet(`<div class="sh-head"><h2>Cerita contoh</h2>${closeBtn}</div><div class="mut sm">Pilih bahasa ceritanya</div>
-      <div class="sample-pick">${Object.keys(SAMPLES).map(l => `<button class="sec" data-sl="${l}"><span class="em">${FLAG[l]}</span>${LANG_ID[l]}<span class="mut sm">${esc(SAMPLES[l].title.replace(' (contoh)', ''))}</span>${l === 'zh-CN' ? `<span class="hsk-lbl" role="img" aria-label="${HSK_ARIA}">Contoh · HSK 1-3</span>` : ''}</button>`).join('')}</div>`, 'Cerita contoh');
-    $$('[data-sl]').forEach(el => el.onclick = () => {
-      closeSheet();
-      startSample(el.dataset.sl);
-    });
-  };
+  const smp = $('#sample'); if (smp) smp.onclick = openSampleSheet; /* #2018: Home kosong tak punya tombol ini; pakai chip Coba 1 cerita */
   $('#paste').onclick = () => {
     openSheet(`<div class="sh-head"><h2>Tempel teks</h2>${closeBtn}</div><div class="mut sm">Bahasa: <b>${langName(db.lastLang)}</b> · ganti di pilihan Bahasa cerita</div>
       <label class="eyebrow" style="display:block;margin-top:16px">Judul<input id="pt" placeholder="Contoh: Lirik favorit, cerpen, artikel"></label>
@@ -2636,11 +2639,12 @@ function endCard(b, last) {
   if (tamatSeen === b.id + ':' + SESS.t) return; /* #1560: sheet Tamat sudah muncul/ditutup di buku ini → satu aksi 'Buku baru' saja (di sheet) */
   const nx = nextBooks(b)[0];
   const c = document.createElement('div'); c.id = 'endcard'; c.className = 'endcard'; c.setAttribute('role', 'note');
-  c.innerHTML = `<p class="ec-end" id="ecend" hidden>Tamat. Sampai sini dulu.</p>${nx ? `<button class="sec nx-bk" id="ecn" aria-label="${nextBkLabel(b, nx)}: ${esc(nx.title)}" title="${esc(nx.title)}"><span class="nx-v">${nextBkLabel(b, nx)}</span><span class="nx-t${nextBkCjk(nx)}" lang="${esc(nx.lang)}">${esc(nextBkShort(nx))}</span></button>` : `<button class="sec" id="ecn">${nextBkLabel(b, nx)}</button>`}<button class="lnk" id="ecr" aria-label="Baca ulang, tanpa XP">Baca ulang (tanpa XP)</button>`;
+  c.innerHTML = `<p class="ec-end" id="ecend" hidden>Tamat. Sampai sini dulu.</p>${nx ? `<button class="sec nx-bk" id="ecn" aria-label="${nextBkLabel(b, nx)}: ${esc(nx.title)}" title="${esc(nx.title)}"><span class="nx-v">${nextBkLabel(b, nx)}</span><span class="nx-t${nextBkCjk(nx)}" lang="${esc(nx.lang)}">${esc(nextBkShort(nx))}</span></button>` : `<button class="sec" id="ecn">${nextBkLabel(b, nx)}</button>`}${nx ? '' : '<button class="lnk" id="eco">Tambah buku sendiri</button>'}<button class="lnk" id="ecr" aria-label="Baca ulang, tanpa XP">Baca ulang (tanpa XP)</button>`;
   c.onclick = c.onpointerdown = c.ontouchstart = e => e.stopPropagation();
   vp.append(c);
   $('#ecr').onclick = () => { restartBook(b); viewBaca(); };
-  $('#ecn').onclick = () => { if (nx) { db.cur = nx.id; save(); setTab('baca'); } else { setTab('rak'); setTimeout(() => { const a = $('#addBtn'); if (a) a.click(); }, 50); } };
+  $('#ecn').onclick = () => { if (nx) { db.cur = nx.id; save(); setTab('baca'); } else { setTab('rak'); setTimeout(openSampleSheet, 50); } };
+  const eo = $('#eco'); if (eo) eo.onclick = () => { setTab('rak'); setTimeout(() => { const a = $('#addBtn'); if (a) a.click(); }, 50); };
   /* tampil hanya bila ruang kosong di bawah SEMUA teks halaman aktif cukup; jangan pernah menimpa teks */
   /* #1509: ukur di posisi AKHIR geseran (transform masih beranimasi saat showPage/closeSheet) supaya kartu tak menimpa teks */
   let bottom = 0; const vr = vp.getBoundingClientRect();
