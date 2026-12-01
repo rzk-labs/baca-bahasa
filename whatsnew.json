@@ -1,5 +1,11 @@
 [
   {
+    "n": 2096,
+    "judul": "Home: baris 'Kolektor · 9 kata lagi' jelas jadi lencana + syaratnya",
+    "poin": "Baris di Home sekarang jelas: \"Lencana Kolektor · simpan 9 kata lagi\".",
+    "tgl": "2026-12-01"
+  },
+  {
     "n": 2092,
     "judul": "Sheet Tamat: angka 'Ulang' asli, 'Ke Home' tombol, sapaan baca ulang",
     "poin": "Sheet Tamat sekarang menampilkan jumlah kata pasti, bukan \"9+\".",
@@ -171,12 +177,6 @@
     "n": 2026,
     "judul": "Rancangan: pintasan 'Ulang yang sulit' dari Home",
     "poin": "Rancangan tombol \"Ulang yang sulit\" di Home sudah ditulis, lengkap dengan gambaran layar.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2020,
-    "judul": "Kotak offline: judul 'Baca tanpa internet', tombol 'Unduh arti'",
-    "poin": "Kotak offline sekarang berjudul \"Baca tanpa internet\", tombolnya \"Unduh arti\".",
     "tgl": "2026-11-28"
   }
 ]
