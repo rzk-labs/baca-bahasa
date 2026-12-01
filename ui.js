@@ -1,5 +1,5 @@
 'use strict';
-/* jeda sebelum 'Masih nyari artinya…' + Coba lagi (arti kata & kalimat); permintaan tetap jalan */
+/* jeda sebelum 'Masih mencari artinya…' + Coba lagi (arti kata & kalimat); permintaan tetap jalan */
 const SLOW_MS = 3000;
 /* #1836: arti yang baru tiba memudar masuk halus (kelas .arrive; animasinya diulang tiap panggilan) */
 const arriveFx = e => { e.classList.remove('arrive'); void e.offsetWidth; e.classList.add('arrive'); };
@@ -186,14 +186,14 @@ const statusPct = p => { p = Math.max(0, Math.min(100, +p || 0)); return p >= 10
 const bookStatus = b => statusPct(pctOf(b));
 const bookPct = pctOf; /* SATU pintu persen buku untuk semua layar (jangan baca b.pct langsung) */
 const progress = p => { $('#prog').innerHTML = p == null ? '' : `<i style="width:${p}%"></i>`; };
-const SCORE = p => p >= PASS ? ['g', 'Mantap!', 'Pengucapanmu udah jelas banget.', 'cheer'] : p >= 60 ? ['m', 'Dikit lagi!', 'Udah deket. Perhatiin bunyinya ya.', 'wow'] : ['b', 'Gas latihan!', 'Santai, kita latih pelan-pelan.', 'sad'];
+const SCORE = p => p >= PASS ? ['g', 'Mantap!', 'Pengucapanmu sudah jelas banget.', 'cheer'] : p >= 60 ? ['m', 'Hampir!', 'Sudah dekat. Perhatikan bunyinya ya.', 'wow'] : ['b', 'Gas latihan!', 'Santai, kita latih pelan-pelan.', 'sad'];
 const chip = (p, txt) => `<span class="chip ${SCORE(p)[0]}">${txt ? esc(txt) + ' · ' : ''}${p}%</span>`;
 function micError(e) {
   const m = String(e && e.message || e);
-  if (m === 'nosupport') return 'Browser ini belum bisa dengerin suara. Pakai Safari di iPhone atau Chrome ya.';
-  if (/not-allowed|service-not-allowed/.test(m)) return 'Mic belum diizinin. Buka pengaturan browser → izinkan mikrofon.';
+  if (m === 'nosupport') return 'Browser ini belum bisa mendengarkan suara. Pakai Safari di iPhone atau Chrome ya.';
+  if (/not-allowed|service-not-allowed/.test(m)) return 'Mikrofon belum diizinkan. Buka pengaturan browser, lalu izinkan mikrofon.';
   if (/network/.test(m)) return 'Koneksi putus. Penilaian ngomong butuh internet.';
-  if (/audio-capture/.test(m)) return 'Mic nggak ketemu. Cek mikrofon HP/laptop kamu.';
+  if (/audio-capture/.test(m)) return 'Mikrofon tidak ditemukan. Cek mikrofon HP/laptop kamu.';
   return 'Belum bisa dinilai, bukan salah kamu kok. Coba lagi ya.';
 }
 
@@ -230,7 +230,7 @@ const minToday = () => Math.floor(readSecToday() / 60);
 const goalDone = () => readSecToday() >= goalMin() * 60;
 const subMin = () => readSecToday() > 0 && minToday() < 1;
 const goalTodayText = () => goalDone() ? `Beres! ${goalMin()} menit hari ini` : goalLeft(); /* #2082: satu gaya dengan goalLeft */
-const goalHint = () => readSecToday() < 1 ? 'Gapapa, 1 halaman juga hitung' : subMin() ? 'Sudah kehitung, lanjut dikit lagi' : `Sisa ${goalMin() - minToday()} menit, yuk`;
+const goalHint = () => readSecToday() < 1 ? 'Gapapa, 1 halaman juga hitung' : subMin() ? 'Sudah terhitung, lanjut sedikit lagi' : `Sisa ${goalMin() - minToday()} menit, yuk`;
 /* #1892: satu baris sisa jujur: 0 dtk = 'Target N menit'; <1 mnt = 'Sisa hampir N menit'; 1+ = 'Sisa N menit' (dibulatkan ke atas dari detik nyata) */
 const goalLeft = () => { const g = goalMin(), s = readSecToday(); return s < 1 ? `Target ${g} menit` : s < 60 ? `Baru ${Math.floor(s)} dtk dari ${g} menit` : `Sisa ${Math.ceil((g * 60 - s) / 60)} menit`; };
 /* #1855: cincin diisi halus per detik (detik/(g*60)); <60 dtk tampil '<1'. 0 dtk = kosong. Target/XP tetap per detik */
@@ -293,7 +293,7 @@ function nextBadgeHtml() {
   return `<button type="button" class="nb-line" id="nbLine" aria-haspopup="dialog" aria-label="Lencana berikutnya: ${esc(n.name)}, ${esc(n.txt)}. Ketuk untuk lihat semua lencana">${ico(n.em)}<span><b>${esc(n.name)}</b> · ${esc(n.txt)}</span><span class="nb-go" aria-hidden="true">→</span></button>`;
 }
 function badgeListSheet() {
-  openSheet(`<div class="sh-head"><h2>Lencana</h2>${closeBtn}</div><ul class="rules">${BADGES.map(([id, , name, desc]) => { const on = badgeShown(id), pr = on ? null : badgeProgress(id); return `<li><b>${esc(name)}</b>${on ? ' · sudah kebuka' : ` · ${esc(BADGE_HOW[id] || desc)}${pr && pr.need > 1 ? ` (${pr.now}/${pr.need})` : ''}`}</li>`; }).join('')}</ul>`, 'Lencana');
+  openSheet(`<div class="sh-head"><h2>Lencana</h2>${closeBtn}</div><ul class="rules">${BADGES.map(([id, , name, desc]) => { const on = badgeShown(id), pr = on ? null : badgeProgress(id); return `<li><b>${esc(name)}</b>${on ? ' · sudah terbuka' : ` · ${esc(BADGE_HOW[id] || desc)}${pr && pr.need > 1 ? ` (${pr.now}/${pr.need})` : ''}`}</li>`; }).join('')}</ul>`, 'Lencana');
 }
 let badgeQ = Promise.resolve();
 /* Saat membaca, toast/perayaan ditunda; keluar e-reader atau tamat bab -> tampil berurutan (1 per 2 dtk) */
@@ -384,7 +384,7 @@ function refreshPills() { const s = $('#pStreak'), x = $('#pXp'); if (typeof bkS
 
 /* ---------- kerangka ---------- */
 let toastT;
-const MSG_SIMPAN_GAGAL = 'Gagal nyimpen bukunya, coba lagi ya. Kalau terus gagal, hapus buku lama dulu.';
+const MSG_SIMPAN_GAGAL = 'Gagal menyimpan bukunya, coba lagi ya. Kalau terus gagal, hapus buku lama dulu.';
 let lastErrToast = 0, verBaruSiap = false;
 const chipVerBaru = () => '<div class="mut sm" id="muChip" role="status"' + (verBaruSiap ? '' : ' hidden') + ' style="display:inline-block;margin:6px 0;padding:4px 10px;border-radius:999px;background:#E9F056;color:#351E28;font-weight:600">Versi baru siap</div>';
 function globalErr(ev) {
@@ -709,7 +709,7 @@ function guestBanner() {
   if (db.acct || !db.keluar || typeof API === 'undefined' || !API) return;
   const v = $('#view'); if (!v) return;
   const d = document.createElement('div'); d.className = 'guest-card';
-  d.innerHTML = '<div><b>Kamu lagi tamu</b><div class="mut sm">Belum masuk akun. Progres hanya di HP ini.</div></div><button class="pri" id="gMasuk" type="button">Masuk</button>';
+  d.innerHTML = '<div><b>Kamu masuk sebagai tamu</b><div class="mut sm">Belum masuk akun. Progres hanya di HP ini.</div></div><button class="pri" id="gMasuk" type="button">Masuk</button>';
   v.insertBefore(d, v.firstChild); $('#gMasuk').onclick = () => openAccount('masuk');
 }
 $$('#tabs button').forEach(b => b.onclick = () => { vib(5); sfx('pop'); setTab(b.dataset.t); });
@@ -737,7 +737,7 @@ function a2hsShow() {
   const st = db.stat || {};
   return (+st.page || 0) >= 1 || (Array.isArray(db.vocab) && db.vocab.length >= 1);
 }
-const a2hsHtml = () => `<div class="a2hs" id="a2hs" role="region" aria-label="Pasang Keepo di Layar Utama"><img class="a2hs-pic" src="img/aset/kosong-aman.svg" alt="" width="56" height="56" decoding="async"><div class="a2hs-tx"><b>Biar nggak lupa balik</b><span>Pasang Keepo di Layar Utama, 3 ketukan.</span><div class="a2hs-act"><button type="button" class="pri" id="a2hsHow">Cara pasang</button><button type="button" class="lnk" id="a2hsX">Nanti</button></div></div></div>`;
+const a2hsHtml = () => `<div class="a2hs" id="a2hs" role="region" aria-label="Pasang Keepo di Layar Utama"><img class="a2hs-pic" src="img/aset/kosong-aman.svg" alt="" width="56" height="56" decoding="async"><div class="a2hs-tx"><b>Biar tidak lupa balik</b><span>Pasang Keepo di Layar Utama, 3 ketukan.</span><div class="a2hs-act"><button type="button" class="pri" id="a2hsHow">Cara pasang</button><button type="button" class="lnk" id="a2hsX">Nanti</button></div></div></div>`;
 function cadNote() {
   try {
     if (!dataRisk() || isReading()) return;
@@ -963,7 +963,7 @@ function openSettings() {
     <div class="set-row"><div class="eyebrow">Tema</div><div class="swatch" id="thm">${th.map(([k, l]) => `<button data-v="${k}" class="${db.theme === k ? 'on' : ''}" style="background:${sw[k]};color:${ink[k]}"><span>Aa</span><small>${l}</small></button>`).join('')}</div></div>
     <div class="set-row"><div class="eyebrow">Ukuran huruf baca</div><div class="stepper"><button id="fsm" aria-label="Perkecil huruf">A−</button><b id="fsv">${readFs(b && b.lang)} px</b><button id="fsp" aria-label="Perbesar huruf">A+</button></div></div>
     ${b ? `<div class="set-row"><div class="eyebrow">Bahasa cerita ini</div><select id="blang">${langOpts(b.lang)}</select></div>` : ''}
-    <div class="set-row"><div class="eyebrow">Artiin ke</div><select id="mylang">${langOpts(db.my)}</select></div>
+    <div class="set-row"><div class="eyebrow">Terjemahkan ke</div><select id="mylang">${langOpts(db.my)}</select></div>
     ${b && ['ja', 'ko', 'zh-CN'].includes(b.lang) ? `<div class="set-row"><div class="eyebrow">Cara baca di atas kata</div><div class="seg" id="rts">${[[0, 'Mati'], [1, 'Pernah kuketuk'], [2, 'Semua tersimpan']].map(([k, l]) => `<button data-v="${k}" class="${rtOf(b.lang) === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>` : ''}
     </div>
     <div class="set-grp"><div class="set-gt">Target baca harian</div>
@@ -993,7 +993,7 @@ function openSettings() {
     <div class="set-row"><div class="eyebrow">Ketuk tepi ganti halaman</div><div class="seg" id="tes"><button data-v="1" class="${db.tapEdge === false ? '' : 'on'}">Nyala</button><button data-v="0" class="${db.tapEdge === false ? 'on' : ''}">Mati</button></div><div class="set-hint">Mati = ketuk layar cuma buka/tutup menu. Geser & tombol panah tetap jalan.</div></div>
     <div class="set-row"><div class="eyebrow">Layar tetap menyala saat baca</div><div class="seg" id="wks"><button data-v="1" class="${db.wake === false ? '' : 'on'}">Nyala</button><button data-v="0" class="${db.wake === false ? 'on' : ''}">Mati</button></div><div class="set-hint">Layar tidak mati sendiri saat kamu baca. Matikan kalau boros baterai.</div></div>
     <div class="lan-sub">Suara &amp; kartu ulang</div>
-    ${'speechSynthesis' in window ? `<div class="set-row"><div class="eyebrow">Laju suara</div><div class="seg" id="trs"><button data-v="normal" class="${db.ttsRate === 'slow' ? '' : 'on'}">${ico('vol')} Normal</button><button data-v="slow" class="${db.ttsRate === 'slow' ? 'on' : ''}">${ico('vol')} Lambat</button></div><div class="set-hint">Lambat bikin suara lebih pelan, enak buat nangkep tiap kata.</div></div><div class="set-row"><div class="eyebrow">Lanjut otomatis</div><div class="seg" id="las"><button data-v="1" class="${db.lisAuto ? 'on' : ''}">Nyala</button><button data-v="0" class="${db.lisAuto ? '' : 'on'}">Mati</button></div><div class="set-hint">Dengar halaman lanjut sendiri ke halaman berikutnya. Berhenti di akhir bab. Di iPhone, suara berhenti saat layar mati. Biarkan layar menyala.</div></div>` : ''}
+    ${'speechSynthesis' in window ? `<div class="set-row"><div class="eyebrow">Laju suara</div><div class="seg" id="trs"><button data-v="normal" class="${db.ttsRate === 'slow' ? '' : 'on'}">${ico('vol')} Normal</button><button data-v="slow" class="${db.ttsRate === 'slow' ? 'on' : ''}">${ico('vol')} Lambat</button></div><div class="set-hint">Lambat bikin suara lebih pelan, enak buat menangkap tiap kata.</div></div><div class="set-row"><div class="eyebrow">Lanjut otomatis</div><div class="seg" id="las"><button data-v="1" class="${db.lisAuto ? 'on' : ''}">Nyala</button><button data-v="0" class="${db.lisAuto ? '' : 'on'}">Mati</button></div><div class="set-hint">Dengar halaman lanjut sendiri ke halaman berikutnya. Berhenti di akhir bab. Di iPhone, suara berhenti saat layar mati. Biarkan layar menyala.</div></div>` : ''}
     <div class="set-row"><div class="eyebrow">Bunyikan kata otomatis di kartu ulang</div><div class="seg" id="aspk"><button data-v="1" class="${db.autoSpeak ? 'on' : ''}">Nyala</button><button data-v="0" class="${db.autoSpeak ? '' : 'on'}">Mati</button></div><div class="set-hint">Kata dibacakan saat kartu muncul.</div></div>
     <div class="set-row"><div class="eyebrow">Efek suara</div><div class="seg" id="sfxs"><button data-v="1" class="${db.sfx ? 'on' : ''}">${ico('vol')} Nyala</button><button data-v="0" class="${db.sfx ? '' : 'on'}">${ico('mute')} Mati</button></div></div>
     ${b && 'speechSynthesis' in window ? voiceRow(b.lang) : ''}
@@ -1091,7 +1091,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v826';
+const APP_VER = 'v828';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1337,7 +1337,7 @@ function viewRak() {
   const try1Html = () => `<div class="try1"><div class="eyebrow">Coba 1 cerita · 3 kalimat</div><div class="try1-row">${Object.keys(SAMPLES).sort((a, b) => (b === 'zh-CN') - (a === 'zh-CN')).map(l => `<button class="pri" data-try="${l}" aria-label="Coba 1 cerita ${LANG_ID[l]}${l === 'zh-CN' ? '. ' + HSK_ARIA : ''}"><span class="em">${FLAG[l]}</span><span>${LANG_ID[l]}</span>${l === 'zh-CN' ? '<small class="hsk-lbl" aria-hidden="true">Contoh · HSK 1-3</small>' : ''}</button>`).join('')}</div></div>`; /* #1933: tombol utama Home kosong */
   const addCard = (noUp) => `<div class="card">
       ${db.books.length ? `<button class="langsum ghost" id="langTog" aria-expanded="false">Cerita ${langName(db.lastLang)} → ${langName(db.my)} <u>Ganti bahasa</u></button>` : ''}
-      <div class="langs" id="langs" hidden><label>Bahasa cerita<select id="bl">${langOpts(db.lastLang)}</select></label><label>Artiin ke<select id="ml">${langOpts(db.my)}</select></label></div>
+      <div class="langs" id="langs" hidden><label>Bahasa cerita<select id="bl">${langOpts(db.lastLang)}</select></label><label>Terjemahkan ke<select id="ml">${langOpts(db.my)}</select></label></div>
       <div class="add-grid${noUp ? ' one' : ''}">${noUp ? '' : `<button class="main" id="up"><span class="em">${ico('upload')}</span>Tambah cerita</button>`}<button id="paste"><span class="em">${ico('clip')}</span>Tempel teks</button>${noUp ? '' : `<button id="sample"><span class="em">${ico('sparkle')}</span>Cerita contoh</button>`}</div>
       ${noUp ? '' : '<div class="mut sm center" style="margin-top:10px">TXT · EPUB · PDF (yang ada teksnya)</div>'}
     </div>`;
@@ -1358,7 +1358,7 @@ function viewRak() {
       <div class="eyebrow hero-own">Punya bacaan sendiri?</div>
       <button class="sec hero-up" id="up"><span class="em">${ico('upload')}</span>Tambah cerita</button>
       <div class="mut sm hero-fmt">TXT · EPUB · PDF. Kata yang sering kamu ketuk otomatis masuk ulangan.</div>
-      <ol class="steps3"><li><img src="img/aset/langkah-tambah.svg" alt="" width="48" height="48" decoding="async"><b>1</b>Tambah cerita favoritmu</li><li><img src="img/aset/langkah-ketuk.svg" alt="" width="48" height="48" decoding="async"><b>2</b>Ketuk kata yang bikin bingung</li><li><img src="img/aset/langkah-ngomong.svg" alt="" width="48" height="48" decoding="async"><b>3</b>Ucapkan kalimatnya, dapat skor & XP</li></ol>
+      <ol class="steps3"><li><img src="img/aset/langkah-tambah.svg" alt="" width="48" height="48" decoding="async"><b>1</b>Tambah cerita favoritmu</li><li><img src="img/aset/langkah-ketuk.svg" alt="" width="48" height="48" decoding="async"><b>2</b>Ketuk kata yang membingungkan</li><li><img src="img/aset/langkah-ngomong.svg" alt="" width="48" height="48" decoding="async"><b>3</b>Ucapkan kalimatnya, dapat skor & XP</li></ol>
       <div class="sec-h"><h2>Atau mulai dengan</h2></div>${addCard(true)}
       <img class="hero-pic" src="img/hero-home.webp" srcset="img/hero-home-640.webp 640w, img/hero-home.webp 960w" sizes="(max-width:600px) 92vw, 560px" width="960" height="720" alt="Buku terbuka dengan satu kata disorot stabilo dan kartu arti muncul di halaman" decoding="async">`;
   } else {
@@ -1483,7 +1483,7 @@ function menuCerita(id) {
     try {
       const url = await kecilkanGambar(file);
       await putCoverU(id, url); b.covU = 1; COVERS[id] = url; save(); closeSheet(); setTab(db.tab); toast('Sampul diganti');
-    } catch (e) { toast('Gambar ini nggak bisa dipakai. Coba foto lain.', 4500); }
+    } catch (e) { toast('Gambar ini tidak bisa dipakai. Coba foto lain.', 4500); }
   };
   if ($('#mcHapusS')) $('#mcHapusS').onclick = async () => {
     try { await delCoverU(id); } catch (e) { }
@@ -1531,8 +1531,8 @@ async function bukaBerkas(f) {
   if (!f) return;
   if (!/\.(txt|epub|pdf)$/i.test(f.name)) return toast('Format ini belum bisa. Pakai TXT, EPUB, atau PDF ya.', 5000);
   const isDoc = /\.(epub|pdf)$/i.test(f.name), MB = 1024 * 1024;
-  if (isDoc && f.size > 30 * MB) return toast('File-nya kegedean (maks 30 MB untuk EPUB/PDF).', 5000);
-  if (f.size > 50 * MB) return toast('File-nya kegedean (maks 50 MB).', 5000);
+  if (isDoc && f.size > 30 * MB) return toast('File-nya terlalu besar (maks 30 MB untuk EPUB/PDF).', 5000);
+  if (f.size > 50 * MB) return toast('File-nya terlalu besar (maks 50 MB).', 5000);
   const lanjut = () => cekKembar(f);
   if (isDoc && f.size > 25 * MB) return toast('File besar, bisa berat di HP. Lanjut?', 10000, { label: 'Lanjut', fn: lanjut });
   const hp = /iPhone|iPad|iPod|Android|Mobi/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
@@ -1572,12 +1572,12 @@ let imporBatal = null;
 function imporStatus(m) { if (imporBatal) toast(m, Infinity, { label: 'Batal', fn: imporBatal.fn }); }
 async function importFile(f, paksa) {
   if (/\.(epub|pdf)$/i.test(f.name || '') && !navigator.onLine && !(await libsCached())) return toast('EPUB/PDF butuh internet sekali buat siapin alat baca. Sambungkan dulu, atau pakai .txt.', 6000);
-  if (imporBatal) return toast('Masih nyiapin cerita sebelumnya. Tunggu atau tekan Batal dulu ya.', 4000);
+  if (imporBatal) return toast('Masih menyiapkan cerita sebelumnya. Tunggu atau tekan Batal dulu ya.', 4000);
   let stop;
   const dibatal = new Promise((_, no) => { stop = () => no(Object.assign(new Error('batal'), { batal: true })); });
   dibatal.catch(() => { });
   const me = imporBatal = { fn: stop };
-  imporStatus('Lagi nyiapin cerita… ⏳');
+  imporStatus('Lagi menyiapkan cerita… ⏳');
   try {
     const r = await Promise.race([parseFile(f), dibatal]);
     if (!r.paras.length) throw new Error('kosong');
@@ -1593,18 +1593,18 @@ async function importFile(f, paksa) {
   }
   catch (err) {
     console.error(err);
-    if (err && err.batal) return toast('Impor dibatalin. Bisa coba lagi kapan aja.', 4000);
-    if (err && err.telat) return toast('Gagal: kelamaan nyiapin file. Coba file .txt, atau sambungkan Wi-Fi lalu coba lagi.', 9000);
+    if (err && err.batal) return toast('Impor dibatalkan. Bisa coba lagi kapan aja.', 4000);
+    if (err && err.telat) return toast('Gagal: terlalu lama menyiapkan file. Coba file .txt, atau sambungkan Wi-Fi lalu coba lagi.', 9000);
     if (err && err.simpan) return toast(MSG_SIMPAN_GAGAL, 6000);
     if (err && err.kode === 'scan') return kartuScan();
     const m = err.message || '', isPdf = /\.pdf$/i.test(f.name), isEpub = /\.epub$/i.test(f.name);
     let msg;
-    if (/EPUB tidak valid/.test(m)) msg = 'File EPUB ini rusak / nggak valid. Coba file lain ya.';
-    else if (/scan|gambar/.test(m) || (/kosong/.test(m) && isPdf)) msg = 'PDF ini isinya gambar/scan, teksnya nggak kebaca.';
-    else if (/kosong/.test(m)) msg = 'File ini kosong, nggak ada teks yang kebaca.';
+    if (/EPUB tidak valid/.test(m)) msg = 'File EPUB ini rusak / tidak valid. Coba file lain ya.';
+    else if (/scan|gambar/.test(m) || (/kosong/.test(m) && isPdf)) msg = 'PDF ini isinya gambar/scan, teksnya tidak terbaca.';
+    else if (/kosong/.test(m)) msg = 'File ini kosong, tidak ada teks yang terbaca.';
     else if (/lama dimuat/.test(m)) msg = 'Sinyalmu lemah, alat baca lama dimuat. Sambungkan Wi-Fi atau pakai .txt, lalu coba lagi.';
     else if (/internet|pustaka/.test(m) || (!navigator.onLine && (isEpub || isPdf))) msg = 'Impor EPUB/PDF butuh internet sekali dulu. Sambungkan, lalu coba lagi.';
-    else msg = 'File ini nggak bisa dibuka. Coba file lain ya.';
+    else msg = 'File ini tidak bisa dibuka. Coba file lain ya.';
     toast(msg, 6000);
   }
   finally { if (imporBatal === me) imporBatal = null; }
@@ -1848,7 +1848,7 @@ function finishBook(b) {
     <h2>${ws.length ? `${ws.length} kata disimpan dari "${esc(b.title)}"` : ulang ? 'Selesai baca ulang' : 'Tamat! Keren banget'}</h2>
     ${besok}
     ${pahamTxt ? `<p class="mut sm" id="fbpaham">${esc(pahamTxt)}</p>` : ''}
-    ${ws.length ? list + (ws.length > 8 ? `<p class="mut sm">+${ws.length - 8} kata lainnya ada di tab Kata.</p>` : '') : (pend ? `<p class="mut">${pend} kata belum disimpan.</p><button class="sec full" id="fbsv">Simpan kata</button>` : total > 0 && !nPaham ? `<p class="mut" id="fbnone">${esc(txtBelumBaru(dueN))}</p>` : '<p class="mut">Kamu udah sampai akhir. Tinggal pilih mau lanjut ke mana.</p>')}
+    ${ws.length ? list + (ws.length > 8 ? `<p class="mut sm">+${ws.length - 8} kata lainnya ada di tab Kata.</p>` : '') : (pend ? `<p class="mut">${pend} kata belum disimpan.</p><button class="sec full" id="fbsv">Simpan kata</button>` : total > 0 && !nPaham ? `<p class="mut" id="fbnone">${esc(txtBelumBaru(dueN))}</p>` : '<p class="mut">Kamu sudah sampai akhir. Tinggal pilih mau lanjut ke mana.</p>')}
     ${total > 0 || dueN ? `<p class="mut sm" id="fbcount" style="margin:6px 0 0">${total > 0 ? `<span>Tersimpan total: <b>${total}</b> kata</span>` : ''}${total > 0 && dueN ? '<br>' : ''}${dueN ? `<span>Siap diulang: <b>${dueN}</b> kata${dueLama ? ' (dari simpanan lama)' : ''}${dueBuku > 0 && dueBuku < dueN ? ` (${dueBuku} dari buku ini)` : ''}</span>` : ''}</p>` : ''}
     <div class="fb-acts">${actsHtml}</div>
     <div class="fb-acts fb-end2">${!ws.length && !pend ? '<button class="sec full" id="fbfind">Cari kata di buku ini</button>' : ''}<button class="sec full" id="fbh">Ke Home</button></div>`, 'Tamat');
@@ -1942,7 +1942,7 @@ async function viewBaca() {
   document.body.classList.add('reading'); wakeSync();
   if (db.vocab.some(needsArti)) refillVocab();
   if (!rdHist) { rdHist = true; try { history.pushState({ kepo: 'baca' }, ''); } catch (e) { rdHist = false; } }
-  if (!db.seenHomeHint) { db.seenHomeHint = true; save(); if (db.seenTip) setTimeout(() => toast('Ketuk tengah layar buat menu & balik ke Home'), 600); }
+  if (!db.seenHomeHint) { db.seenHomeHint = true; save(); if (db.seenTip) setTimeout(() => toast('Ketuk tengah layar untuk menu & balik ke Home'), 600); }
   const sp = secParas(secs[b.pos], b.lang);
   const head = sp.find(P => P.h);
   const chTitle = head ? head.sents.map(x => x.s).join('').trim() : b.title;
@@ -2247,7 +2247,7 @@ function openSimplify(b) {
   const devId = () => { let d = localStorage.getItem('kepo.dev'); if (!d) { d = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('kepo.dev', d); } return d; };
   const prev = t => { const s = t.length > 70 ? t.slice(0, 70).replace(/\s+\S*$/, '') + '…' : t; return esc(s); };
   openSheet(`<div class="grab"></div><div class="sh-head"><span class="stepchip">Sederhanakan halaman</span>${closeBtn}</div>
-    <div class="mut sm">AI jelasin tiap paragraf halaman ini dengan bahasa lebih sederhana. Teks bacamu nggak berubah.</div>
+    <div class="mut sm">AI jelasin tiap paragraf halaman ini dengan bahasa lebih sederhana. Teks bacamu tidak berubah.</div>
     <div class="aij-q mut sm" id="sgq">Satu paragraf = satu jatah AI harian, sama dengan Jelaskan kalimat</div>
     <div class="sg-list" id="sglist" style="max-height:48vh;overflow-y:auto;margin-top:8px">${paras.length ? paras.map((p, i) => `<div class="aij" data-i="${i}" style="margin-bottom:10px"><div class="sm"><b>${i + 1}.</b> <span lang="${esc(b.lang)}">${prev(p.full)}</span></div><button class="ghost sgbtn" type="button">Jelaskan paragraf ini</button><div class="sgout" aria-live="polite"></div></div>`).join('') : '<div class="ttsnote">Halaman ini belum ada teksnya.</div>'}</div>
     <div class="row" style="margin-top:10px"><button class="sec" data-close>Lanjut baca</button></div>`, 'Sederhanakan halaman');
@@ -2302,7 +2302,7 @@ function openSimplify(b) {
 function startListenPage(restart) {
   const b = book(); if (!b || !RD.ss) return;
   const q = RD.ss.filter(x => x.pg === RD.page).map(x => x.el).filter(el => el.textContent.trim());
-  if (!q.length) return toast('Nggak ada teks di halaman ini');
+  if (!q.length) return toast('Tidak ada teks di halaman ini');
   let i = 0;
   if (restart && LIS.cur) i = Math.max(0, q.indexOf(LIS.cur));
   else if (LIS.paused && LIS.si != null) { const k = q.findIndex(el => +el.dataset.s >= LIS.si); if (k >= 0) i = k; }
@@ -2738,7 +2738,7 @@ async function openFind() {
       }
       before += data[p].length;
     }
-    if (!res.length) { out.innerHTML = '<div class="mut sm">Tidak ketemu. Coba kata lain.</div>'; return; }
+    if (!res.length) { out.innerHTML = '<div class="mut sm">Tidak ditemukan. Coba kata lain.</div>'; return; }
     const html = res.map((r, i) => {
       const room = Math.max(0, 60 - q.length), a = Math.max(0, r.at - Math.floor(room / 2)), e = Math.min(r.txt.length, r.at + q.length + Math.ceil(room / 2));
       const pre = r.txt.slice(a, r.at), hit = r.txt.slice(r.at, r.at + q.length), post = r.txt.slice(r.at + q.length, e);
@@ -2890,7 +2890,7 @@ function marksReview(b, pos) {
   for (const m of mine) MARKS.splice(MARKS.indexOf(m), 1);
   const rows = mine.map(m => db.vocab.find(v => sameVocab(v, m.lang, m.w))).filter(Boolean);
   if (!rows.length || !$('#sheet').classList.contains('hide')) return;
-  const list = rows.slice(0, 8).map(v => `<div class="vitem"><div class="inf"><div class="w1" dir="auto" lang="${esc(v.lang)}">${esc(v.w)}</div><div class="t1">${v.t ? esc(v.t) : '<i>arti nyusul</i>'}</div></div></div>`).join('');
+  const list = rows.slice(0, 8).map(v => `<div class="vitem"><div class="inf"><div class="w1" dir="auto" lang="${esc(v.lang)}">${esc(v.w)}</div><div class="t1">${v.t ? esc(v.t) : '<i>arti menyusul</i>'}</div></div></div>`).join('');
   openSheet(`<div class="sh-head"><span class="stepchip">Tinjau kata</span>${closeBtn}</div>
     <h2>${rows.length} kata kamu tandai tadi</h2><p class="mut sm">Sudah tersimpan di tab Kata. Intip artinya, atau langsung lanjut.</p>
     ${list}${rows.length > 8 ? `<p class="mut sm">+${rows.length - 8} kata lainnya ada di tab Kata.</p>` : ''}
@@ -2991,7 +2991,7 @@ async function onWord(el, lastEl) {
     <div class="wmeta"><span class="pos" id="wpos"></span><span class="hskc" id="whsk"></span><span id="wbaca"></span><span id="wbase"></span><span id="wpart"></span></div>
     <div class="wkira" id="wkira" hidden></div>
     <div class="offnet" id="woff" role="status" hidden></div>
-    <div class="tr" id="wtr" lang="${esc(db.my)}" aria-live="polite"><span class="loading ldots" role="status" aria-label="Lagi nyari artinya"><i></i><i></i><i></i></span></div>
+    <div class="tr" id="wtr" lang="${esc(db.my)}" aria-live="polite"><span class="loading ldots" role="status" aria-label="Lagi mencari artinya"><i></i><i></i><i></i></span></div>
     <div class="wnote"><span id="wlook"></span><span class="wfreq" id="wfreq"></span><span class="wtap" id="wtap"></span></div>
     <div class="whint" id="whint" hidden></div>
     ${db.seenExpHint ? '' : '<div class="mut sm" id="wonce">Mau lebih dari satu kata? Ketuk ‹ ›</div>'}
@@ -3004,7 +3004,7 @@ async function onWord(el, lastEl) {
   const updHard = () => { const h = $('#whard'); if (!h) return; h.hidden = isNama(b, word); const on = db.vocab.some(v => v.hard && sameVocab(v, b.lang, word)), t = on ? 'Batal ulang besok' : 'Ulang besok'; h.classList.toggle('on', on); h.setAttribute('aria-pressed', String(on)); h.setAttribute('aria-label', t); h.title = t; const sp = h.querySelector('span'); if (sp) sp.textContent = t; };
   const updKenal = () => { updHard(); const k = $('#wkenal'); if (!k) return; k.hidden = isSaved() || isNama(b, word); k.innerHTML = kenalLbl(); updHafal(); };
   const hafalOf = () => db.vocab.find(v => v.t && sameVocab(v, b.lang, word));
-  const updHafal = () => { const h = $('#whafal'); if (!h) return; const v = hafalOf(); h.hidden = !v || isNama(b, word); if (v) { h.innerHTML = v.known ? `${ico('check')} Udah hafal` : 'Udah hafal'; h.setAttribute('aria-pressed', v.known ? 'true' : 'false'); } };
+  const updHafal = () => { const h = $('#whafal'); if (!h) return; const v = hafalOf(); h.hidden = !v || isNama(b, word); if (v) { h.innerHTML = v.known ? `${ico('check')} Sudah hafal` : 'Sudah hafal'; h.setAttribute('aria-pressed', v.known ? 'true' : 'false'); } };
   const paintKenal = (w, on) => $$('.cols .w').forEach(x => { if (x.textContent.toLowerCase() === w.toLowerCase() && !x.classList.contains('saved')) x.classList.toggle('kenal', on); });
   const showSug = n => {
     const g = $('#wsug'); if (!g) return;
@@ -3083,11 +3083,11 @@ async function onWord(el, lastEl) {
   const updNama = () => { const n = $('#wnama'), sv = $('#wsave'); if (n) { n.hidden = isSaved(); n.textContent = namaLbl(); n.setAttribute('aria-pressed', isNama(b, word) ? 'true' : 'false'); } if (sv) sv.hidden = isNama(b, word); updKenal(); };
   const showNama = () => {
     setTx('#wpos', ''); setWBaca(''); setTx('#wbase', ''); setTx('#wpart', ''); setTx('#wfreq', '');
-    const t = $('#wtr'); if (t) t.innerHTML = '<span class="stepchip namachip">Nama</span> <span class="mut sm">Nama tokoh/tempat, nggak diartiin.</span>';
+    const t = $('#wtr'); if (t) t.innerHTML = '<span class="stepchip namachip">Nama</span> <span class="mut sm">Nama tokoh/tempat, tidak diartiin.</span>';
     const d = $('#wdict'); if (d) d.innerHTML = ''; const h = $('#whint'); if (h) { h.hidden = true; h.innerHTML = ''; } const g = $('#wsug'); if (g) { g.hidden = true; g.innerHTML = ''; }
     updNama(); keepVisible('.w.sel');
   };
-  const slowMsg = (my, retry, off) => { if (my !== tok || $('#wtr') !== wtrEl) return; wtrEl.innerHTML = `<span class="loading">${off ? 'Lagi offline. Arti muncul begitu ada sinyal.' : 'Masih nyari artinya…'}</span> <button class="ghost wretry" id="wslow">Coba lagi</button>`; $('#wslow').onclick = () => { wtrEl.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nyari artinya"><i></i><i></i><i></i></span>'; retry(); }; };
+  const slowMsg = (my, retry, off) => { if (my !== tok || $('#wtr') !== wtrEl) return; wtrEl.innerHTML = `<span class="loading">${off ? 'Lagi offline. Arti muncul begitu ada sinyal.' : 'Masih mencari artinya…'}</span> <button class="ghost wretry" id="wslow">Coba lagi</button>`; $('#wslow').onclick = () => { wtrEl.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi mencari artinya"><i></i><i></i><i></i></span>'; retry(); }; };
   /* #1603: chip 'Lagi offline' di dalam sheet (bukan toast); hanya bila arti belum tersimpan */
   const offChip = on => { const o = $('#woff'); if (!o) return; o.hidden = !on; o.innerHTML = on ? `${ico('wifioff')}<span>Lagi offline. Arti baru butuh internet.</span>` : ''; };
   const load = () => { const my = ++tok; if (trAc) trAc.abort(); if (navigator.onLine !== false || savedOf()) offChip(false); if (isNama(b, word)) { clearTimeout(slowT); showNama(); return Promise.resolve(); } trAc = new AbortController(); const sig = trAc.signal; const sv = savedOf(); if (sv) showSaved(sv); clearTimeout(slowT); if (!sv) { if (!navigator.onLine) slowMsg(my, load, true); else slowT = setTimeout(() => slowMsg(my, load), SLOW_MS); } return translate(qWord(), b.lang, db.my, sig, false, lo !== hi && !NOSPACE.has(b.lang) ? sent : undefined).then(r => {
@@ -3189,7 +3189,7 @@ async function onWord(el, lastEl) {
     }
     setTimeout(() => { if (my === tok && $('#wfreq')) { try { showFreq(word, b); } catch (e) {} keepVisible('.w.sel'); } }, 0);
     keepVisible('.w.sel'); showHint();
-  }).catch(() => { if (my === tok) clearTimeout(slowT); if (my === tok && $('#wtr') && !sv) { const off = !navigator.onLine; offChip(off); if (!off) gagalTandai(b.lang, word, true); $('#wtr').innerHTML = `<span class="loading">${kosongOf() ? 'Arti kata ini masih kosong. Coba lagi kalau sinyal sudah ada.' : off ? 'Ketuk Simpan, artinya nyusul pas ada sinyal.' : 'Arti belum ketemu, sinyal lemah?'}</span> <button class="ghost wretry" id="wretry">Coba lagi</button>`; $('#wretry').onclick = () => { $('#wtr').innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nyari artinya"><i></i><i></i><i></i></span>'; load(); }; } }); };
+  }).catch(() => { if (my === tok) clearTimeout(slowT); if (my === tok && $('#wtr') && !sv) { const off = !navigator.onLine; offChip(off); if (!off) gagalTandai(b.lang, word, true); $('#wtr').innerHTML = `<span class="loading">${kosongOf() ? 'Arti kata ini masih kosong. Coba lagi kalau sinyal sudah ada.' : off ? 'Ketuk Simpan, artinya menyusul saat ada sinyal.' : 'Arti belum ditemukan. Sinyal lemah?'}</span> <button class="ghost wretry" id="wretry">Coba lagi</button>`; $('#wretry').onclick = () => { $('#wtr').innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi mencari artinya"><i></i><i></i><i></i></span>'; load(); }; } }); };
   /* 'Arti ini salah?': daftar maks 3 arti lain; pilihan disimpan ke kartu & tak tertimpa */
   const wAlt = $('#walt');
   const altLink = () => { if (!wAlt) return; delete wAlt.dataset.open; wAlt.innerHTML = '<button class="ghost walink" id="walink" type="button">Arti ini salah?</button>'; $('#walink').onclick = openAlt; };
@@ -3220,7 +3220,7 @@ async function onWord(el, lastEl) {
     if (!wAlt) return; const w = word; wAlt.dataset.open = '1';
     if (openAc) openAc.abort(); const oac = openAc = new AbortController(), otm = setTimeout(() => oac.abort(), 8000);
     const fail = msg => { if (word !== w || $('#walt') !== wAlt) return; if (document.querySelector('.wchips .wchip:not(.wskel)')) { delete wAlt.dataset.open; altLink(); return; } wAlt.innerHTML = `<div class="altbox"><div class="mut sm">${msg}</div><div class="altrow"><button class="ghost wretry" id="waretry" type="button">Coba lagi</button><button class="ghost wretry" id="waclose" type="button">Tutup</button></div></div>`; $('#waretry').onclick = openAlt; $('#waclose').onclick = altLink; };
-    wAlt.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nyari arti lain"><i></i><i></i><i></i></span>';
+    wAlt.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi mencari arti lain"><i></i><i></i><i></i></span>';
     let groups = [];
     try {
       const cur = curT(), base = (tr && tr.dict) || [];
@@ -3251,7 +3251,7 @@ async function onWord(el, lastEl) {
     ws.forEach((w, i) => w.classList.toggle('sel', i >= lo && i <= hi));
     word = phraseOf(); tr = null; pickT = ''; { const wa = $('#walt'); if (wa) { delete wa.dataset.open; wa.innerHTML = ''; } } tok++; if (trAc) trAc.abort(); clearTimeout(expT); clearTimeout(slowT);
     setTx('#wword', word); setTx('#wpos', ''); setWBaca(''); setTx('#wbase', ''); setTx('#wpart', '');
-    { const d1 = $('#wdict'), f1 = $('#wfreq'), t1 = $('#wtr'); if (d1) d1.innerHTML = ''; showHint(); if (f1) f1.textContent = ''; showTap(tapsOf(b.lang, word)); if (t1) t1.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nyari artinya"><i></i><i></i><i></i></span>'; }
+    { const d1 = $('#wdict'), f1 = $('#wfreq'), t1 = $('#wtr'); if (d1) d1.innerHTML = ''; showHint(); if (f1) f1.textContent = ''; showTap(tapsOf(b.lang, word)); if (t1) t1.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi mencari artinya"><i></i><i></i><i></i></span>'; }
     $('#wsave').innerHTML = saveLbl(); updNama(); updExp(); keepVisible('.w.sel');
     expT = setTimeout(() => { if ($('#wtr')) { load(); bumpLook(); } }, 350);
   };
@@ -3276,7 +3276,7 @@ async function onWord(el, lastEl) {
     const was = !!vs[0].known, prev = vs.map(v => ({ v, known: v.known, due: v.due }));
     const sync = () => { updHafal(); refreshHafal(); if (kataSeg && $('#klist')) viewKata(); };
     vs.forEach(v => { v.known = !was; if (!was) v.due = 0; }); save(); paintHafal(lang, w, !was); sync(); vib(8); sfx('pop');
-    toast(was ? 'Balik ke lagi dihafal' : 'Ditandai udah hafal', 5000, { label: 'Urungkan', fn: () => { prev.forEach(p => { p.v.known = p.known; p.v.due = p.due; }); save(); paintHafal(lang, w, was); sync(); } });
+    toast(was ? 'Balik ke lagi dihafal' : 'Ditandai sudah hafal', 5000, { label: 'Urungkan', fn: () => { prev.forEach(p => { p.v.known = p.known; p.v.due = p.due; }); save(); paintHafal(lang, w, was); sync(); } });
   };
   $('#whard').onclick = async () => {
     const h = $('#whard'); if (h.disabled) return; h.disabled = true;
@@ -3294,10 +3294,10 @@ async function onWord(el, lastEl) {
     const apply = on => {
       setNama(b, w, on);
       if (on) $$('.cols .w').forEach(x => { if (x.textContent.trim().toLowerCase() === w.toLowerCase()) x.classList.remove('often', 'kenal'); });
-      if ($('#wtr') && word === w) { if (on) { tok++; if (trAc) trAc.abort(); clearTimeout(slowT); showNama(); } else { $('#wtr').innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nyari artinya"><i></i><i></i><i></i></span>'; updNama(); load(); } }
+      if ($('#wtr') && word === w) { if (on) { tok++; if (trAc) trAc.abort(); clearTimeout(slowT); showNama(); } else { $('#wtr').innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi mencari artinya"><i></i><i></i><i></i></span>'; updNama(); load(); } }
     };
     apply(!was); vib(8);
-    toast(was ? 'Dibatalkan, kata ini diartiin lagi' : 'Ditandai sebagai nama', 5000, { label: 'Urungkan', fn: () => apply(was) });
+    toast(was ? 'Dibatalkan, kata ini diartikan lagi' : 'Ditandai sebagai nama', 5000, { label: 'Urungkan', fn: () => apply(was) });
   };
   $('#wsave').onclick = async () => {
     const mark = (w, on) => paintSaved(b.lang, w, on);
@@ -3323,7 +3323,7 @@ async function onWord(el, lastEl) {
     if (!save()) { db.vocab.shift(); return; } /* gagal simpan: tak ada toast 'masuk' (pesan gagal tampil dari save()) */
     vib(10); sfx('ding');
     mark(w, true);
-    $('#wsave').innerHTML = saveLbl(); updNama(); award(2, 'save'); toast(r ? 'Tersimpan di tab Kata' : 'Lagi offline, arti nyusul ya', r ? 4000 : 6000, r ? null : { label: 'Isi arti', fn: () => isiArti(b.lang, w) });
+    $('#wsave').innerHTML = saveLbl(); updNama(); award(2, 'save'); toast(r ? 'Tersimpan di tab Kata' : 'Lagi offline, arti menyusul ya', r ? 4000 : 6000, r ? null : { label: 'Isi arti', fn: () => isiArti(b.lang, w) });
   };
   /* #1363 Tandai & lanjut: pakai alur Simpan yang sama (XP & hitungan kata tak dobel), kartu tertutup, posisi baca tetap */
   const updTanda = () => { const t = $('#wtanda'); if (t) t.hidden = isSaved() || isNama(b, word); };
@@ -3438,7 +3438,7 @@ function showSentence(word, sent, sIdx, sEl) {
   const strEl = $('#str');
   const alive = () => $('#str') === strEl;
   let sSlow = 0, sTok = 0, sAc = null;
-  const sSlowMsg = (my, off) => { if (!alive() || my !== sTok) return; strEl.innerHTML = `<span class="loading">${off ? 'Lagi offline. Arti muncul begitu ada sinyal.' : 'Masih nyari artinya…'}</span> <button class="ghost wretry" id="sslow">Coba lagi</button>`; $('#sslow').onclick = () => { strEl.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nerjemahin kalimat"><i></i><i></i><i></i></span>'; loadSent(); }; };
+  const sSlowMsg = (my, off) => { if (!alive() || my !== sTok) return; strEl.innerHTML = `<span class="loading">${off ? 'Lagi offline. Arti muncul begitu ada sinyal.' : 'Masih mencari artinya…'}</span> <button class="ghost wretry" id="sslow">Coba lagi</button>`; $('#sslow').onclick = () => { strEl.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nerjemahin kalimat"><i></i><i></i><i></i></span>'; loadSent(); }; };
   const loadSent = () => { const my = ++sTok; if (sAc) sAc.abort(); sAc = new AbortController(); const sSig = sAc.signal; { const m = $('#smt'); if (m) m.classList.add('hide'); } clearTimeout(sSlow); if (!navigator.onLine) sSlowMsg(my, true); else sSlow = setTimeout(() => sSlowMsg(my), SLOW_MS); return translate(sent, b.lang, db.my, sSig).then(r => {
     if (!alive() || my !== sTok) return;
     clearTimeout(sSlow);
@@ -3469,8 +3469,8 @@ function showSentence(word, sent, sIdx, sEl) {
     if (!alive() || my !== sTok) return;
     clearTimeout(sSlow);
     const off = !navigator.onLine;
-    $('#str').innerHTML = `<span class="loading">${off ? 'Lagi offline. Arti muncul begitu ada sinyal.' : 'Artinya belum kebuka. Coba lagi ya.'}</span> <button class="ghost wretry" id="sretry">Coba lagi</button>`;
-    $('#sretry').onclick = () => { $('#str').innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nyari artinya"><i></i><i></i><i></i></span>'; loadSent(); };
+    $('#str').innerHTML = `<span class="loading">${off ? 'Lagi offline. Arti muncul begitu ada sinyal.' : 'Artinya belum bisa dimuat. Coba lagi ya.'}</span> <button class="ghost wretry" id="sretry">Coba lagi</button>`;
+    $('#sretry').onclick = () => { $('#str').innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi mencari artinya"><i></i><i></i><i></i></span>'; loadSent(); };
   }); };
   loadSent();
   /* Jelaskan kalimat (AI): hanya jalan saat tombol diketuk; sisa jatah harian dari server */
@@ -3508,7 +3508,7 @@ function showSentence(word, sent, sIdx, sEl) {
         const saved = db.vocab.some(v => sameVocab(v, lang, w));
         gl.hidden = false;
         gl.innerHTML = `<span class="wg-w" dir="auto" lang="${esc(lang)}"></span><span class="wg-arr" aria-hidden="true">${ico('right')}</span><span class="wg-m" dir="auto" lang="${esc(my2)}"></span>` + (txt ? `<button class="pill-sm wg-save" type="button" aria-label="${saved ? 'Kata ' + esc(w) + ' sudah tersimpan' : 'Simpan kata ' + esc(w)}"${saved ? ' disabled' : ''}>${saved ? (fresh ? '<svg class="wg-ck" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 6.5l2.6 2.6L10 3.4"/></svg>' : '') + 'Tersimpan' : 'Simpan kata'}</button>` : '');
-        gl.querySelector('.wg-w').textContent = w; gl.querySelector('.wg-m').textContent = txt || 'Lagi nyari artinya…';
+        gl.querySelector('.wg-w').textContent = w; gl.querySelector('.wg-m').textContent = txt || 'Lagi mencari artinya…';
         const sv = gl.querySelector('.wg-save');
         if (sv && !saved) sv.onclick = () => {
           if (db.vocab.some(v => sameVocab(v, lang, w))) return;
@@ -3529,7 +3529,7 @@ function showSentence(word, sent, sIdx, sEl) {
       if (c && c.text) return paint(String(c.text).trim(), c);
       paint('', null);
       try { const r = await translate(w, lang, my2); paint(r && r.text ? String(r.text).trim() : '', r); if (!(r && r.text) && my === gTok) gl.querySelector('.wg-m').textContent = 'Artinya belum kebuka'; }
-      catch (e) { if (my === gTok && gl.isConnected) { gl.hidden = false; gl.querySelector('.wg-m').textContent = navigator.onLine ? 'Artinya belum kebuka. Coba lagi ya.' : 'Lagi offline. Arti muncul begitu ada sinyal.'; } }
+      catch (e) { if (my === gTok && gl.isConnected) { gl.hidden = false; gl.querySelector('.wg-m').textContent = navigator.onLine ? 'Artinya belum bisa dimuat. Coba lagi ya.' : 'Lagi offline. Arti muncul begitu ada sinyal.'; } }
     };
     if (srcEl) {
       const pick = e => { const t = e.target.closest && e.target.closest('.sw'); if (t && srcEl.contains(t)) { vib(6); showGloss(t.dataset.sw); } };
@@ -3591,7 +3591,7 @@ async function viewBicara() {
       <div class="target" id="target" lang="${esc(b.lang)}">${tHtml}</div>
       <div class="aux"><button id="ex">${ico('vol')} Contoh</button><button id="exs">${ico('slow')} Pelan</button></div>
       <div class="micwrap"><button class="mic" id="rec" aria-label="Mulai ngomong">${ico('mic')}</button><div class="mic-lbl" id="recl" aria-live="polite">Tap & ngomong</div></div>
-      <div class="hint" id="rech">Santai aja, nggak ada yang denger kok</div>
+      <div class="hint" id="rech">Santai aja, tidak ada yang denger kok</div>
       <div class="heard" id="heard"></div>
       <div id="res"></div>
     </div>
@@ -3607,16 +3607,16 @@ async function viewBicara() {
     if (btn.classList.contains('rec')) return stopListen();
     vib(15); if ('speechSynthesis' in window) speechSynthesis.cancel();
     const t0 = Date.now();
-    micState(btn, lbl, 'rec', 'Lagi dengerin… 0:00');
-    timer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); lbl.textContent = `Lagi dengerin… 0:${String(s).padStart(2, '0')}`; }, 500);
-    $('#rech').textContent = 'Tap lagi kalau udah selesai.';
+    micState(btn, lbl, 'rec', 'Lagi mendengarkan… 0:00');
+    timer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); lbl.textContent = `Lagi mendengarkan… 0:${String(s).padStart(2, '0')}`; }, 500);
+    $('#rech').textContent = 'Tap lagi kalau sudah selesai.';
     $('#heard').textContent = ''; $('#res').innerHTML = ''; $('#remed').innerHTML = '';
     $$('#target .t').forEach(el => { el.className = 't'; delete el.dataset.p; });
     let cands;
     try { cands = await listen(b.lang, { onInterim: t => $('#heard').textContent = '“' + t + '”' }); }
     catch (e) { clearInterval(timer); micState(btn, lbl, 'idle', 'Tap & ngomong'); $('#rech').textContent = ''; return toast(micError(e), 6000); }
     clearInterval(timer);
-    micState(btn, lbl, 'busy', 'Lagi ngitung skor…');
+    micState(btn, lbl, 'busy', 'Lagi menghitung skor…');
     if (!cands.length) { micState(btn, lbl, 'idle', 'Coba lagi'); $('#rech').textContent = ''; $('#heard').textContent = 'Suaranya belum kedengeran. Coba lebih deket ke mic ya.'; return; }
     $('#heard').textContent = 'Kedengeran: “' + cands[0] + '”';
     const sc = scoreSentence(words.map(norm), cands, b.lang);
@@ -3665,7 +3665,7 @@ function bossArti(w, lang) {
   const open = async () => {
     al.dataset.open = '1';
     const fail = msg => { if (!alive()) return; al.innerHTML = `<div class="altbox"><div class="mut sm">${msg}</div><div class="altrow"><button class="ghost wretry" id="raretry" type="button">Coba lagi</button><button class="ghost wretry" id="raclose" type="button">Tutup</button></div></div>`; $('#raretry').onclick = open; $('#raclose').onclick = link; };
-    al.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi nyari arti lain"><i></i><i></i><i></i></span>';
+    al.innerHTML = '<span class="loading ldots" role="status" aria-label="Lagi mencari arti lain"><i></i><i></i><i></i></span>';
     let groups = [];
     try {
       const c = cur(), base = (r && r.dict) || []; groups = altArti(base, c);
@@ -3693,9 +3693,9 @@ function remedial(list, lang, box, done) {
       <div class="tr sent center" id="rtr" style="margin:4px 0"></div>
       <div class="rtm" id="rtm" hidden><span class="itr-m">Arti mesin, bisa meleset</span><div id="ralt"></div></div>
       <div class="aux"><button id="rl">${ico('vol')} Contoh</button><button id="rs">${ico('slow')} Pelan</button></div>
-      <div class="rem-score" id="rsc"><span class="eyebrow">Skor sebelumnya</span><b>${x.p}%</b><span class="sm">${x.p < 60 ? 'Pelan-pelan aja.' : 'Dikit lagi!'}</span></div>
-      <div class="micwrap"><button class="mic" id="rr" aria-label="Ucapin kata ini">${ico('mic')}</button><div class="mic-lbl" id="rrl" aria-live="polite">Ucapin kata ini</div></div>
-      <div class="hint" id="rh">Nggak usah buru-buru. Dengerin contohnya sesering yang kamu mau.</div>
+      <div class="rem-score" id="rsc"><span class="eyebrow">Skor sebelumnya</span><b>${x.p}%</b><span class="sm">${x.p < 60 ? 'Pelan-pelan aja.' : 'Hampir!'}</span></div>
+      <div class="micwrap"><button class="mic" id="rr" aria-label="Ucapkan kata ini">${ico('mic')}</button><div class="mic-lbl" id="rrl" aria-live="polite">Ucapkan kata ini</div></div>
+      <div class="hint" id="rh">Tidak usah buru-buru. Dengerin contohnya sesering yang kamu mau.</div>
       <div class="row"><button class="ghost" id="rk">Skip dulu ${ico('right')}</button></div></div>`;
     bossArti(x.w, lang);
     $('#rl').onclick = () => speak(x.w, lang, 0.8);
@@ -3703,20 +3703,20 @@ function remedial(list, lang, box, done) {
     $('#rk').onclick = () => { i++; tries = 0; step(); };
     $('#rr').onclick = async () => {
       const bt = $('#rr'), l = $('#rrl'); if (bt.classList.contains('rec')) return stopListen();
-      vib(15); micState(bt, l, 'rec', 'Lagi dengerin…'); $('#rh').textContent = '';
+      vib(15); micState(bt, l, 'rec', 'Lagi mendengarkan…'); $('#rh').textContent = '';
       let c;
       try { c = await listen(lang, { single: true, onInterim: t => { if ($('#rh')) $('#rh').textContent = '“' + t + '”'; } }); }
-      catch (e) { micState(bt, l, 'idle', 'Ucapin kata ini'); return toast(micError(e), 6000); }
+      catch (e) { micState(bt, l, 'idle', 'Ucapkan kata ini'); return toast(micError(e), 6000); }
       tries++;
       const p = c.length ? scoreWord(x.w, c, lang) : 0;
       recordWeak(x.w, lang, p);
       micState(bt, l, 'idle', p >= PASS ? 'Kena!' : 'Coba lagi');
       const [k] = SCORE(p);
-      $('#rsc').innerHTML = `<span class="eyebrow">Skor terbaru</span><b style="color:var(--color-${k === 'g' ? 'success' : k === 'm' ? 'medium' : 'poor'})">${p}%</b><span class="sm">${p >= PASS ? 'Boss kalah! Lanjut ke berikutnya.' : p >= 60 ? 'Udah deket banget!' : 'Coba dengerin versi pelan dulu.'}</span>`;
-      $('#rh').textContent = c.length ? 'Kedengeran: “' + c[0] + '”' : 'Suaranya belum kedengeran. Coba lebih deket ke mic.';
+      $('#rsc').innerHTML = `<span class="eyebrow">Skor terbaru</span><b style="color:var(--color-${k === 'g' ? 'success' : k === 'm' ? 'medium' : 'poor'})">${p}%</b><span class="sm">${p >= PASS ? 'Boss kalah! Lanjut ke berikutnya.' : p >= 60 ? 'Sudah dekat banget!' : 'Coba dengarkan versi pelan dulu.'}</span>`;
+      $('#rh').textContent = c.length ? 'Kedengeran: “' + c[0] + '”' : 'Suaranya belum terdengar. Coba lebih dekat ke mikrofon.';
       box.querySelector('.lbl').textContent = `Kata ${i + 1} dari ${list.length} · Percobaan ${tries}`;
       if (p >= PASS) { vib([10, 40, 10]); sfx('ding'); passed[i] = 1; award(3, 'rem'); setTimeout(() => { i++; tries = 0; step(); }, 1100); }
-      else if (tries >= 3) { sfx('soft'); $('#rh').textContent = 'Udah 3x nyoba, istirahat bentar atau skip dulu. Kata ini masuk daftar "Latih ucap" kok.'; }
+      else if (tries >= 3) { sfx('soft'); $('#rh').textContent = 'Sudah 3x nyoba, istirahat bentar atau skip dulu. Kata ini masuk daftar "Latih ucap" kok.'; }
       else { sfx('soft'); if (p < 60) speak(x.w, lang, 0.6); }
     };
   };
@@ -3872,9 +3872,9 @@ function viewKataIn() {
       const hardN = db.vocab.filter(v => v && v.hard).length; if (!hardN) hardF = false; const dueN = dueList().length; if (!dueN) dueF = false;
       const vocab = db.vocab.map((v, i) => ({ ...v, i })).filter(v => v.w && inF(v) && (!q || (v.w + ' ' + (v.t || '')).toLowerCase().includes(q)));
       if (kataSort === 'tap') vocab.sort((a, c) => (+c.tap || 0) - (+a.tap || 0) || a.i - c.i);
-      kl.innerHTML = vocab.length ? vocab.map(v => `<div class="vitem"><div class="inf"><div class="w1" dir="auto" lang="${esc(v.lang)}">${esc(v.w)}${v.known ? ` <span class="vok" title="Udah hafal" role="img" aria-label="Udah hafal">${ico('check')}</span>` : ''}${v.hard ? ` <span class="vhard" title="Kamu tandai sulit" role="img" aria-label="Ditandai sulit">${ico('flag')}</span>` : ''}</div><div class="t1${v.t ? '' : ' noarti'}">${v.t ? esc(v.t) : cariFail.has(v.lang + '|' + v.w) ? 'Butuh internet. Coba lagi nanti' : 'Menunggu arti'}${v.pick && v.t ? ' <span class="stepchip pickchip">pilihanmu</span>' : ''}</div>${v.t ? '' : `<button class="vgo vcari" data-cari="${v.i}" aria-label="Cari arti ${esc(v.w)}">${cariFail.has(v.lang + '|' + v.w) ? 'Coba lagi' : 'Cari arti'}</button>`}${(() => { const bj = jaKanjiV(v) ? bacaDisp(v.w, bacaShow(v.w, v.baca, v.lang)) : '', bjTutup = bj && !bacaBuka.has(vocabKey(v.lang, v.w)); const m = [bjTutup ? '' : bacaDisp(v.w, bacaShow(v.w, v.baca, v.lang)), +v.tap >= 1 ? `Diketuk ${+v.tap}×` : '', ((db.looks || {})[v.lang + '|' + v.w.toLowerCase()] || 0) > 1 ? `Dicek ${db.looks[v.lang + '|' + v.w.toLowerCase()]}×` : ''].filter(Boolean).join(' · '); const h = v.lang === 'zh-CN' ? hskOf(v.w) : 0; return m || h || bjTutup ? `<div class="vmeta">${bjTutup ? `<button class="vgo vpeek" type="button" data-pk="${v.i}" aria-label="Lihat cara baca ${esc(v.w)}">Lihat cara baca</button>${m ? ' ' : ''}` : ''}${h ? `<span class="hskc" aria-label="Level HSK ${h}">HSK ${h}</span>${m ? ' ' : ''}` : ''}${esc(m)}</div>` : ''; })()}<div class="s1">${esc(ctxOf(v))}</div>${v.book && (db.books || []).some(b => b && b.title === v.book) ? `<button class="vgo" data-go="${v.i}" aria-label="Lihat ${esc(v.w)} di buku">${ico('book')}Lihat di buku</button>` : ''}</div>
+      kl.innerHTML = vocab.length ? vocab.map(v => `<div class="vitem"><div class="inf"><div class="w1" dir="auto" lang="${esc(v.lang)}">${esc(v.w)}${v.known ? ` <span class="vok" title="Sudah hafal" role="img" aria-label="Sudah hafal">${ico('check')}</span>` : ''}${v.hard ? ` <span class="vhard" title="Kamu tandai sulit" role="img" aria-label="Ditandai sulit">${ico('flag')}</span>` : ''}</div><div class="t1${v.t ? '' : ' noarti'}">${v.t ? esc(v.t) : cariFail.has(v.lang + '|' + v.w) ? 'Butuh internet. Coba lagi nanti' : 'Menunggu arti'}${v.pick && v.t ? ' <span class="stepchip pickchip">pilihanmu</span>' : ''}</div>${v.t ? '' : `<button class="vgo vcari" data-cari="${v.i}" aria-label="Cari arti ${esc(v.w)}">${cariFail.has(v.lang + '|' + v.w) ? 'Coba lagi' : 'Cari arti'}</button>`}${(() => { const bj = jaKanjiV(v) ? bacaDisp(v.w, bacaShow(v.w, v.baca, v.lang)) : '', bjTutup = bj && !bacaBuka.has(vocabKey(v.lang, v.w)); const m = [bjTutup ? '' : bacaDisp(v.w, bacaShow(v.w, v.baca, v.lang)), +v.tap >= 1 ? `Diketuk ${+v.tap}×` : '', ((db.looks || {})[v.lang + '|' + v.w.toLowerCase()] || 0) > 1 ? `Dicek ${db.looks[v.lang + '|' + v.w.toLowerCase()]}×` : ''].filter(Boolean).join(' · '); const h = v.lang === 'zh-CN' ? hskOf(v.w) : 0; return m || h || bjTutup ? `<div class="vmeta">${bjTutup ? `<button class="vgo vpeek" type="button" data-pk="${v.i}" aria-label="Lihat cara baca ${esc(v.w)}">Lihat cara baca</button>${m ? ' ' : ''}` : ''}${h ? `<span class="hskc" aria-label="Level HSK ${h}">HSK ${h}</span>${m ? ' ' : ''}` : ''}${esc(m)}</div>` : ''; })()}<div class="s1">${esc(ctxOf(v))}</div>${v.book && (db.books || []).some(b => b && b.title === v.book) ? `<button class="vgo" data-go="${v.i}" aria-label="Lihat ${esc(v.w)} di buku">${ico('book')}Lihat di buku</button>` : ''}</div>
         <button class="icon" data-sp="${v.i}" aria-label="Dengerin">${ico('vol')}</button><button class="icon vdel" data-dv="${v.i}" aria-label="Hapus kata">${ico('trash')}</button></div>`).join('')
-        : hskF && !q && csvF === 'all' && !hskUnk && !hskN[hskF] && db.vocab.length ? `<div class="empty"><img class="empty-doodle" src="img/aset/kosong-hsk.svg" width="96" height="72" alt="" decoding="async"><div class="mut sm">Belum ada kata HSK ${hskF}. Ketuk kata saat baca.</div></div>` : hardF && !db.vocab.some(v => v && v.hard && v.w && (csvF === 'all' || (csvF.startsWith('l:') ? v.lang === csvF.slice(2) : v.book === csvF.slice(2))) && (!hskF || (v.lang === 'zh-CN' && hskOf(v.w) === hskF)) && (!hskUnk || !v.known)) ? `<div class="empty"><img class="empty-doodle" src="img/aset/cari-kosong.svg" width="96" height="72" alt="" decoding="async"><div class="mut sm">Belum ada kata sulit. Tandai dari kartu ulang.</div></div>` : (q || csvF !== 'all' || hskF || hskUnk || hardF || dueF) && db.vocab.length ? `<div class="empty"><img class="empty-doodle" src="img/aset/cari-kosong.svg" width="96" height="72" alt="" decoding="async"><div class="mut sm">Nggak ada yang cocok.</div></div>` : (db.seenKataHint ? '' : '<div class="rtip ktip" id="ktip" role="note"><span><span class="rtt">Ketuk kata di halaman baca, lalu <b>Simpan</b>. Katamu muncul di sini.</span></span><button id="ktipx" type="button" aria-label="Paham, tutup petunjuk">Paham</button></div>') + emptyState('curious', 'Belum ada kata', 'Ketuk kata di halaman baca, lalu Simpan.', 'Mulai baca', "setTab('baca')");
+        : hskF && !q && csvF === 'all' && !hskUnk && !hskN[hskF] && db.vocab.length ? `<div class="empty"><img class="empty-doodle" src="img/aset/kosong-hsk.svg" width="96" height="72" alt="" decoding="async"><div class="mut sm">Belum ada kata HSK ${hskF}. Ketuk kata saat baca.</div></div>` : hardF && !db.vocab.some(v => v && v.hard && v.w && (csvF === 'all' || (csvF.startsWith('l:') ? v.lang === csvF.slice(2) : v.book === csvF.slice(2))) && (!hskF || (v.lang === 'zh-CN' && hskOf(v.w) === hskF)) && (!hskUnk || !v.known)) ? `<div class="empty"><img class="empty-doodle" src="img/aset/cari-kosong.svg" width="96" height="72" alt="" decoding="async"><div class="mut sm">Belum ada kata sulit. Tandai dari kartu ulang.</div></div>` : (q || csvF !== 'all' || hskF || hskUnk || hardF || dueF) && db.vocab.length ? `<div class="empty"><img class="empty-doodle" src="img/aset/cari-kosong.svg" width="96" height="72" alt="" decoding="async"><div class="mut sm">Tidak ada yang cocok.</div></div>` : (db.seenKataHint ? '' : '<div class="rtip ktip" id="ktip" role="note"><span><span class="rtt">Ketuk kata di halaman baca, lalu <b>Simpan</b>. Katamu muncul di sini.</span></span><button id="ktipx" type="button" aria-label="Paham, tutup petunjuk">Paham</button></div>') + emptyState('curious', 'Belum ada kata', 'Ketuk kata di halaman baca, lalu Simpan.', 'Mulai baca', "setTab('baca')");
       const pendCari = vocab.filter(v => v.w && !(v.t || '').trim());
       if (pendCari.length >= 2) {
         const anyFail = pendCari.some(v => cariFail.has(v.lang + '|' + v.w)), busy = cariAllBusy;
@@ -3930,12 +3930,12 @@ function viewKataIn() {
           try { f = new File([blob], fn, { type: 'text/csv' }); } catch (e) {}
           if (f && (iosLike || standalone) && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
             try { await navigator.share({ files: [f], title: fn }); return toast('Siap dibagikan'); }
-            catch (e) { if (e && e.name === 'AbortError') return toast('Dibatalin, nggak apa-apa'); }
+            catch (e) { if (e && e.name === 'AbortError') return toast('Dibatalkan, tidak apa-apa'); }
           }
           try {
             const a = document.createElement('a'), u = URL.createObjectURL(blob);
             a.href = u; a.download = fn; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
-            toast(`${fn} udah diunduh (${ready} kata)`);
+            toast(`${fn} sudah diunduh (${ready} kata)`);
           } catch (e) {
             try {
               if (f && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: fn }); toast('Siap dibagikan'); }
@@ -3974,7 +3974,7 @@ function viewKataIn() {
           if (!save()) { db.vocab.shift(); return; }
           award(2, 'save'); vib(10); sfx('ding');
           if (kataSeg === 'simpan' && $('#klist')) renderList();
-          toast(r ? 'Masuk ke kartu kata kamu' : 'Tersimpan, arti nyusul ya', r ? 4000 : 6000, r ? null : { label: 'Isi arti', fn: () => isiArti(o.lang, o.w) });
+          toast(r ? 'Masuk ke kartu kata kamu' : 'Tersimpan, arti menyusul ya', r ? 4000 : 6000, r ? null : { label: 'Isi arti', fn: () => isiArti(o.lang, o.w) });
         });
       }
       $$('[data-cari]').forEach(el => el.onclick = async () => {
@@ -3995,11 +3995,11 @@ function viewKataIn() {
       const weak = weakAll.filter(o => !q || String(o.w).toLowerCase().includes(q)).slice(0, 40);
       kl.innerHTML = weak.length ? `<div id="kbox"></div><div id="kwl">${weak.map(o => `<div class="vitem"><div class="inf"><div class="w1" lang="${esc(o.lang)}">${esc(o.w)}</div><div class="s1">${langName(o.lang)} · ${o.hard && !o.n ? 'kamu tandai sulit' : 'dicoba ' + (+o.n || 1) + '×'}</div></div>${o.hard && !o.n ? `<span class="chip">${ico('flag')}Sulit</span>` : chip(+o.last || 0)}</div>`).join('')}
         <div class="row"><button class="pri" id="kRem">${ico('sword')}Lawan ${Math.min(weak.length, 10)} kata</button></div></div>`
-        : q ? `<div class="empty"><img class="empty-doodle" src="img/aset/cari-kosong.svg" width="96" height="72" alt="" decoding="async"><div class="mut sm">Nggak ada yang cocok.</div></div>` : emptyState('happy', 'Aman, belum ada!', 'Kata yang kamu tandai sulit atau ucapannya di bawah 85% bakal muncul di sini.', 'Mulai tantangan', "setTab('bicara')");
+        : q ? `<div class="empty"><img class="empty-doodle" src="img/aset/cari-kosong.svg" width="96" height="72" alt="" decoding="async"><div class="mut sm">Tidak ada yang cocok.</div></div>` : emptyState('happy', 'Aman, belum ada!', 'Kata yang kamu tandai sulit atau ucapannya di bawah 85% akan muncul di sini.', 'Mulai tantangan', "setTab('bicara')");
       if ($('#kRem')) $('#kRem').onclick = () => {
         const lang = weak[0].lang, list = weak.filter(o => o.lang === lang).slice(0, 10);
         $('#kwl').remove();
-        remedial(list.map(o => ({ w: o.w, p: o.last })), lang, $('#kbox'), () => { celebrate('Boss kalah!', 'Semua kata sulit udah kamu lawan'); viewKata(); });
+        remedial(list.map(o => ({ w: o.w, p: o.last })), lang, $('#kbox'), () => { celebrate('Boss kalah!', 'Semua kata sulit sudah kamu taklukkan'); viewKata(); });
       };
     }
   };
@@ -4025,7 +4025,7 @@ function openSemua(v, onSave) {
   const show = () => openSheet(body(), v.w + ' semua arti');
   if (Array.isArray(v.all)) return show();
   const load = async () => {
-    openSheet(`<div class="sh-head"><h2 dir="auto">${esc(v.w)} · semua arti</h2>${closeBtn}</div><span class="loading ldots" role="status" aria-label="Lagi nyari semua arti"><i></i><i></i><i></i></span>`, v.w + ' semua arti');
+    openSheet(`<div class="sh-head"><h2 dir="auto">${esc(v.w)} · semua arti</h2>${closeBtn}</div><span class="loading ldots" role="status" aria-label="Lagi mencari semua arti"><i></i><i></i><i></i></span>`, v.w + ' semua arti');
     try {
       if (navigator.onLine === false) throw new Error('offline');
       const d = await fetchSemua(v.w, v.lang, db.my);
@@ -4085,7 +4085,7 @@ function deck(kb) {
       return;
     }
     const dues = db.vocab.filter(v => v && !v.known && v.due > Date.now()).map(v => v.due), nd = dues.length ? Math.max(1, Math.ceil((Math.min(...dues) - Date.now()) / DAY_MS)) : 0, nLeft = dueList().length, left = nLeft > 0;
-    kb.innerHTML = db.vocab.length ? emptyState('cheer', left ? 'Sesi hari ini beres' : 'Semua beres, balik besok ya', left ? `Masih ada ${nLeft} kata. Muncul lagi pas kamu balik nanti.` : nd ? `Kartu berikutnya muncul ${nd} hari ke depan. Simpan kata baru pas baca buat nambah kartu.` : 'Keren banget, semua kata udah hafal. Simpan kata baru pas baca buat nambah kartu.', 'Lanjut baca', "setTab('baca')") : emptyState('cards', 'Belum ada kartu', 'Pas baca, ketuk kata → Simpan. Kata itu jadi kartu hafalan di sini.', 'Mulai baca', "setTab('baca')"); return; }
+    kb.innerHTML = db.vocab.length ? emptyState('cheer', left ? 'Sesi hari ini beres' : 'Semua beres, balik besok ya', left ? `Masih ada ${nLeft} kata. Muncul lagi saat kamu kembali nanti.` : nd ? `Kartu berikutnya muncul ${nd} hari ke depan. Simpan kata baru saat membaca untuk menambah kartu.` : 'Keren banget, semua kata sudah hafal. Simpan kata baru saat membaca untuk menambah kartu.', 'Lanjut baca', "setTab('baca')") : emptyState('cards', 'Belum ada kartu', 'Saat membaca, ketuk kata → Simpan. Kata itu jadi kartu hafalan di sini.', 'Mulai baca', "setTab('baca')"); return; }
   const v = cards[0], next = cards[1], rt = deckRetry.find(r => r.v === v); flipped = false; const cardIn = deckNew; deckNew = false;
   const nCards = cards.length + deckRetry.filter(r => r !== rt && r !== rdy).length;
   kb.innerHTML = `${db.autoSpeakAsked ? '' : `<div class="asp-ban" id="aspBan" role="group" aria-label="Bunyi otomatis"><span>Mau kata dibunyikan otomatis?</span><button class="yes" id="aspOn" type="button">Nyalakan</button><button class="ghost" id="aspOff" type="button">Nanti</button></div>`}<div class="deck">${next ? `<div class="flash under"><div class="fw" dir="auto" style="color:var(--color-text-muted)">${esc(next.w)}</div></div>` : ''}
@@ -4112,7 +4112,7 @@ function deck(kb) {
       v.hard = true; v.hd = { due: v.due, known: !!v.known };
       if (v.known) { v.known = false; v.due = now + DAY_MS; }
       else { const left = (+v.due || 0) - now; if (left > DAY_MS) v.due = now + Math.max(DAY_MS, Math.round(left / 2)); }
-      deckHint = 'Ditandai sulit, bakal muncul lebih sering';
+      deckHint = 'Ditandai sulit, akan muncul lebih sering';
     } else {
       delete v.hard; if (v.hd && !(+v.due <= now)) { v.due = v.hd.due; v.known = v.hd.known; } delete v.hd;
       deckHint = 'Tanda sulit dibatalkan';
@@ -4152,11 +4152,11 @@ function deck(kb) {
     deckExtra = deckExtra.filter(x => x !== v);
     if (quickExtra) { sched(0); v.la = Date.now(); if (ok) { deckHint = 'Mantap. Jadwal kata ini tidak berubah'; sfx('ding'); } else { v.lv = Math.max(0, (v.lv || 0) - 1); deckHint = 'Levelnya turun satu. Jadwal ulang tetap'; sfx('soft'); } save(); }
     else if (ok && rt) { v.known = false; v.due = Math.max(+v.due || 0, Date.now() + DAY_MS); deckHint = 'Nah, ingat. Kata ini selesai untuk sesi ini'; sched(0); save(); sfx('ding'); }
-    else if (ok) { sched(0); const lv = v.lv || 0; if (lv >= REVIEW_DAYS.length) { v.known = true; v.due = 0; deckHint = 'Kata ini udah hafal beneran'; } else { const d = REVIEW_DAYS[lv]; v.lv = lv + 1; v.due = Date.now() + d * DAY_MS; v.known = false; deckHint = `Mantap! Muncul lagi ${d} hari ke depan · ${REVIEW_DAYS.length - lv} tahap lagi jadi hafal`; } save(); sfx('ding'); award(2, 'flash'); } else { v.lv = 0; v.due = Date.now(); v.known = false; deckHint = 'Lupa nggak apa-apa, kata ini muncul lagi'; if (!sched(2)) { v.due = Date.now() + DAY_MS; deckHint = 'Besok kita coba lagi'; } save(); sfx('soft'); }
+    else if (ok) { sched(0); const lv = v.lv || 0; if (lv >= REVIEW_DAYS.length) { v.known = true; v.due = 0; deckHint = 'Kata ini sudah hafal beneran'; } else { const d = REVIEW_DAYS[lv]; v.lv = lv + 1; v.due = Date.now() + d * DAY_MS; v.known = false; deckHint = `Mantap! Muncul lagi ${d} hari ke depan · ${REVIEW_DAYS.length - lv} tahap lagi jadi hafal`; } save(); sfx('ding'); award(2, 'flash'); } else { v.lv = 0; v.due = Date.now(); v.known = false; deckHint = 'Lupa tidak apa-apa, kata ini muncul lagi'; if (!sched(2)) { v.due = Date.now() + DAY_MS; deckHint = 'Besok kita coba lagi'; } save(); sfx('soft'); }
     refreshHafal();
     deckNew = true; setTimeout(() => deck(kb), 280);
   };
-  if ($('#fget')) { const g = $('#fget'); g.addEventListener('pointerdown', e => e.stopPropagation()); g.addEventListener('pointerup', e => e.stopPropagation()); g.onclick = e => { e.stopPropagation(); g.disabled = true; g.textContent = 'Nyari…'; refillVocab().then(ok => { if (ok && kb.isConnected && $('#card')) deck(kb); else { g.disabled = false; g.textContent = 'Ambil arti'; toast('Belum ketemu, coba lagi nanti'); } }); }; }
+  if ($('#fget')) { const g = $('#fget'); g.addEventListener('pointerdown', e => e.stopPropagation()); g.addEventListener('pointerup', e => e.stopPropagation()); g.onclick = e => { e.stopPropagation(); g.disabled = true; g.textContent = 'Nyari…'; refillVocab().then(ok => { if (ok && kb.isConnected && $('#card')) deck(kb); else { g.disabled = false; g.textContent = 'Ambil arti'; toast('Belum ditemukan, coba lagi nanti'); } }); }; }
   if ($('#fAll')) { const a = $('#fAll'); a.addEventListener('pointerdown', e => e.stopPropagation()); a.addEventListener('pointerup', e => e.stopPropagation()); a.onclick = e => { e.stopPropagation(); openSemua(v, () => { if (kb.isConnected && $('#fAll')) $('#fAll').textContent = `Semua arti (${(v.all || []).reduce((n, g) => n + g.terms.length, 0)})`; }); }; }
   $('#fShow').onclick = flip; $('#fYes').onclick = () => decide(true); $('#fNo').onclick = () => decide(false); $('#fMaybe').onclick = maybe;
   { const sp = $('#fSp'); sp.addEventListener('pointerdown', e => e.stopPropagation()); sp.addEventListener('pointerup', e => e.stopPropagation()); sp.onclick = e => { e.stopPropagation(); speak(v.w, v.lang, 0.8); }; }
@@ -4285,7 +4285,7 @@ const syncOff = () => { const o = $('#roff'); if (o) o.hidden = navigator.onLine
 window.addEventListener('offline', syncOff);
 window.addEventListener('online', () => { syncOff(); const o = $('#sheet #woff'), oOn = o && !o.hidden; if (o) { o.hidden = true; o.innerHTML = ''; } const r = $('#sheet #wretry'); if (r) r.click(); else if (oOn) { const w = $('#sheet #wslow'); if (w) w.click(); } const s = $('#sheet #sretry'); if (s) s.click(); });
 window.addEventListener('online', () => { if (rekapAktif && $('#rsl')) isiArtiRekap(rekapAktif); });
-window.addEventListener('online', () => { refillVocab().then(ok => { if (ok) toast('Arti kata udah keisi'); }); });
+window.addEventListener('online', () => { refillVocab().then(ok => { if (ok) toast('Arti kata sudah keisi'); }); });
 setTab(db.tab && db.tab !== 'sosial' && (db.tab === 'rak' || db.cur) ? db.tab : 'rak');
 bersihYatim(); muatCover();
 setTimeout(() => { const b = book(); if (b && db.tab !== 'baca') sesiSisa(b); }, 600);

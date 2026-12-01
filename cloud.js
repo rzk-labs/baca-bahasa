@@ -25,7 +25,7 @@ async function api(path, opt = {}) {
     r = await fetch(API + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, signal: ac.signal });
     j = await r.json().catch(() => ({}));
   } catch (e) {
-    throw new Error(ac.signal.aborted ? 'Server kelamaan menjawab. Coba lagi ya.' : 'Koneksi putus. Coba lagi pas ada internet.');
+    throw new Error(ac.signal.aborted ? 'Server terlalu lama menjawab. Coba lagi ya.' : 'Koneksi putus. Coba lagi saat ada internet.');
   } finally { clearTimeout(tm); }
   if (r.status === 401 && db.acct && path !== '/login') { db.acct = null; save(); renderAcct(); }
   if (!r.ok) throw new Error(j.error || 'Server lagi bermasalah.');
@@ -182,7 +182,7 @@ function syncRefresh(force) {
   if (db.tab === 'rak' || db.tab === 'home' || (db.tab === 'kata' && typeof kataSeg !== 'undefined' && kataSeg === 'simpan' && !typing)) setTab(db.tab);
 }
 async function doSync(opt) {
-  if (navigator.onLine === false) { if (opt.manual) throw new Error('Lagi offline. Coba lagi pas ada internet ya.'); return false; }
+  if (navigator.onLine === false) { if (opt.manual) throw new Error('Lagi offline. Coba lagi saat ada internet ya.'); return false; }
   const r = opt.pre || await api('/me');
   lastPull = Date.now();
   if (opt.profile && r.user) { db.acct.nick = r.user.nick; db.acct.hidden = r.user.hidden; renderAcct(); }
@@ -282,7 +282,7 @@ function ssoToken(provider) {
   const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
   return new Promise((ok, no) => {
     ssoWait = { provider, ok: r => ok({ ...r, nonce }), no };
-    setTimeout(() => { if (ssoWait && ssoWait.provider === provider) { ssoWait = null; no(new Error('Kelamaan menjawab. Coba lagi ya.')); } }, 180000);
+    setTimeout(() => { if (ssoWait && ssoWait.provider === provider) { ssoWait = null; no(new Error('Terlalu lama menjawab. Coba lagi ya.')); } }, 180000);
     window.webkit.messageHandlers.keepoAuth.postMessage({ provider, nonce });
   });
 }
@@ -426,7 +426,7 @@ function renderAcct() {
 /* pesan gagal masuk/daftar: ramah + satu langkah lanjut */
 function friendlyAuthError(err) {
   const t = String((err && err.message) || '');
-  if (/koneksi putus|failed to fetch|network|server lagi bermasalah|server akun belum/i.test(t)) return { t: 'Lagi tak bisa nyambung. Bacaanmu tetap aman di HP.', act: 'retry' };
+  if (/koneksi putus|failed to fetch|network|server lagi bermasalah|server akun belum/i.test(t)) return { t: 'Lagi tidak bisa tersambung. Bacaanmu tetap aman di HP.', act: 'retry' };
   if (/tidak dikenal/i.test(t)) return { t: 'Username itu belum terdaftar.', act: 'daftar' };
   if (/username atau password salah/i.test(t)) return { t: 'Password belum pas. Cek ejaannya, ya.', act: 'retry' };
   if (/sudah dipakai/i.test(t)) return { t: 'Username itu sudah dipakai.', act: 'masuk' };
@@ -514,8 +514,8 @@ function openAccount(mode) {
   }
   let m = mode === 'daftar' ? 'daftar' : 'masuk', fails = 0;
   const draw = () => {
-    openSheet(`<div class="sh-head"><h2>${m === 'masuk' ? 'Masuk' : 'Bikin akun'}</h2>${closeBtn}</div>
-      <div class="hello-sub">${spot('happy')}<div class="mut sm">${m === 'masuk' ? 'Lanjutin progres kamu di HP mana aja.' : 'Simpan XP & streak, ikut leaderboard, dan bagikan cerita ke teman.'}</div></div>
+    openSheet(`<div class="sh-head"><h2>${m === 'masuk' ? 'Masuk' : 'Buat akun'}</h2>${closeBtn}</div>
+      <div class="hello-sub">${spot('happy')}<div class="mut sm">${m === 'masuk' ? 'Lanjutkan progresmu di HP mana pun.' : 'Simpan XP & streak, ikut leaderboard, dan bagikan cerita ke teman.'}</div></div>
       ${hasNativeSso() ? `<div class="row" style="flex-direction:column;gap:10px;margin-top:14px"><button class="pri" type="button" id="aApple" style="background:#000;color:#fff"> Lanjut dengan Apple</button>${(window.__keepoSso || {}).google ? '<button class="sec" type="button" id="aGoogle">Lanjut dengan Google</button>' : ''}</div><div class="mut sm" style="text-align:center;margin-top:10px">atau pakai username</div>` : ''}
       <div class="seg" id="aMode"><button data-v="masuk" class="${m === 'masuk' ? 'on' : ''}">Masuk</button><button data-v="daftar" class="${m === 'daftar' ? 'on' : ''}">Daftar</button></div>
       <form id="aForm" autocomplete="on">
@@ -788,11 +788,11 @@ async function openFyp() {
 async function shareBook(id) {
   const b = db.books.find(x => x.id === id); if (!b) return;
   if (!API) return toast('Server akun belum aktif. Coba lagi nanti ya.');
-  if (!db.acct) { toast('Masuk dulu buat bagiin cerita ya.'); return openAccount('daftar'); }
+  if (!db.acct) { toast('Masuk dulu untuk membagikan cerita ya.'); return openAccount('daftar'); }
   openSheet(`<div class="sh-head"><h2>Bagikan cerita</h2>${closeBtn}</div>
     <div class="note">${ico('alert')}<div>Bagikan hanya cerita <b>milikmu sendiri</b> atau yang <b>bebas hak cipta</b> (domain publik). Link ini pribadi: hanya yang kamu kirimi link yang bisa buka.</div></div>
     <div class="vitem">${cover(b)}<div class="inf"><div class="w1">${esc(b.title)}</div><div class="s1">${langName(b.lang)}</div></div></div>
-    <div class="row"><button class="pri" id="shGo">${ico('link')}Bikin link</button></div><div id="shOut"></div>`);
+    <div class="row"><button class="pri" id="shGo">${ico('link')}Buat tautan</button></div><div id="shOut"></div>`);
   $('#shGo').onclick = async () => {
     const bt = $('#shGo'); bt.disabled = true; bt.textContent = 'Lagi upload…';
     try {
@@ -805,7 +805,7 @@ async function shareBook(id) {
       $('#shCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); } catch (e) { $('#shLink').select(); document.execCommand('copy'); } toast('Link disalin'); };
       if ($('#shNative')) $('#shNative').onclick = () => navigator.share({ title: b.title, text: `Baca "${b.title}" bareng aku di KEEPO`, url: link }).catch(() => { });
       award(5); sfx('ding');
-    } catch (e) { toast(e.message, 5000); bt.disabled = false; bt.innerHTML = ico('link') + 'Bikin link'; }
+    } catch (e) { toast(e.message, 5000); bt.disabled = false; bt.innerHTML = ico('link') + 'Buat tautan'; }
   };
 }
 async function openSharedFromUrl() {
