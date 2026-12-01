@@ -1,5 +1,11 @@
 [
   {
+    "n": 2105,
+    "judul": "Akhir buku: judul Jepang di tombol 'Mulai buku berikutnya' tak kepotong",
+    "poin": "Judul Jepang di tombol \"Mulai buku berikutnya\" tidak kepotong lagi.",
+    "tgl": "2026-12-01"
+  },
+  {
     "n": 2103,
     "judul": "Streak: tamat buku langsung dihitung, lingkaran hari ini tercentang",
     "poin": "Tamat buku sekarang langsung dihitung sebagai hari baca di kartu Streak.",
@@ -171,12 +177,6 @@
     "n": 2023,
     "judul": "Home: tombol 'Ulang N kata sulit' satu ketuk (pintasan)",
     "poin": "Home kini punya tombol \"Ulang N kata sulit\" di bawah kartu siap diulang.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2022,
-    "judul": "Home HP: satu aturan ruang bawah, tombol kartu tak tertutup bar menu",
-    "poin": "Tombol kartu Home sekarang tidak tertutup bar menu bawah di HP.",
     "tgl": "2026-11-28"
   }
 ]
