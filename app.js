@@ -174,7 +174,7 @@ async function aoLoad(id) {
 }
 const aoSave = () => AO.id ? idbOp('readwrite', s => s.put({ v: 1, sl: AO.sl, tl: AO.tl, m: Object.fromEntries(AO.m) }, 'ao_' + AO.id)) : Promise.resolve();
 const aoDel = async id => { try { await idbOp('readwrite', s => s.delete('ao_' + id)); } catch (e) { } if (AO.id === id) { AO.m = new Map(); AO.sl = AO.tl = ''; } };
-/* arti tersimpan untuk kata q (hanya bila bahasa & 'Artiin ke' sama dengan saat diunduh) */
+/* arti tersimpan untuk kata q (hanya bila bahasa & 'Terjemahkan ke' sama dengan saat diunduh) */
 const aoGet = (sl, tl, q) => (AO.id && AO.sl === sl && AO.tl === tl && AO.m.get(q)) || null;
 // Cover EPUB: gambar kecil (data URL) di IndexedDB kunci 'c_<id>', terpisah dari teks & localStorage
 const putCover = (id, url) => idbOp('readwrite', s => s.put(url, 'c_' + id));
@@ -1180,7 +1180,7 @@ async function translate(q, sl, tl, signal, fresh, ctx) {
   const k = sl + '|' + tl + '|' + q;
   const o = await jaLookup(q, sl);
   const mix = v => { if (!o || !v) return v; const r = { ...v }; if (!r.baca && o.baca) r.baca = o.baca; if (!r.base && o.base) r.base = o.base; return r; };
-  /* arti kamus offline didahulukan (hanya bila 'Artiin ke' = Indonesia); selain itu cuma cara baca + bentuk dasar */
+  /* arti kamus offline didahulukan (hanya bila 'Terjemahkan ke' = Indonesia); selain itu cuma cara baca + bentuk dasar */
   if (o && tl === 'id') {
     const ts = o.e.tr.split(';').map(x => x.trim()).filter(Boolean);
     const out = { text: ts.join('; '), baca: o.baca, dict: [{ pos: JA_POS[o.e.pos] || '', terms: ts.slice(1, 5) }], off: 1 };
@@ -1202,7 +1202,7 @@ async function translate(q, sl, tl, signal, fresh, ctx) {
       const t = j.responseData?.translatedText;
       if (j.responseStatus !== 200 || !t || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID|YOU USED ALL/i.test(t)) throw new Error('mymemory ' + j.responseStatus);
       out = { text: t, dict: [], baca: '', fbErr: GTX_ERR || 'tak diketahui' }; fb = true;
-    } catch (e2) { if (stale && stale.text) return mix(stale); throw new Error('Sinyal lemah, arti belum kebuka. Coba lagi ya.'); }
+    } catch (e2) { if (stale && stale.text) return mix(stale); throw new Error('Sinyal lemah, arti belum bisa dimuat. Coba lagi ya.'); }
   }
   if (!out.text) throw new Error('Terjemahan kosong');
   if (ctx && !fb) { const cp = await ctxPart(q, ctx, sl, tl, signal); if (cp) out = { ...out, text: cp }; out.cx = 1; } /* #2074 */
@@ -1305,7 +1305,7 @@ function micError(e) {
   if (m === 'nosupport') return 'Browser ini belum mendukung pengenalan suara. Pakai Chrome (Android/PC) atau Safari iPhone (iOS 14.5+).';
   if (/not-allowed|service-not-allowed/.test(m)) return 'Izin mikrofon ditolak. Izinkan mikrofon untuk situs ini di pengaturan browser.';
   if (/network/.test(m)) return 'Pengenalan suara butuh internet.';
-  return 'Mikrofon error: ' + m;
+  return 'Kesalahan mikrofon: ' + m;
 }
 
 /* ---------- penilaian ucapan ---------- */
