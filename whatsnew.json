@@ -1,5 +1,11 @@
 [
   {
+    "n": 2103,
+    "judul": "Streak: tamat buku langsung dihitung, lingkaran hari ini tercentang",
+    "poin": "Tamat buku sekarang langsung dihitung sebagai hari baca di kartu Streak.",
+    "tgl": "2026-12-01"
+  },
+  {
     "n": 2100,
     "judul": "Home & akhir buku: 'Buku baru' langsung tawarkan cerita contoh",
     "poin": "Semua buku tamat? Tombolnya sekarang \"Coba cerita contoh\", langsung pilih bahasa.",
@@ -171,12 +177,6 @@
     "n": 2022,
     "judul": "Home HP: satu aturan ruang bawah, tombol kartu tak tertutup bar menu",
     "poin": "Tombol kartu Home sekarang tidak tertutup bar menu bawah di HP.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2047,
-    "judul": "Rancangan: label level HSK di cerita contoh Mandarin",
-    "poin": "Cerita contoh Mandarin akan diberi label level, jadi pemula tahu cocok atau tidak.",
     "tgl": "2026-11-28"
   }
 ]
