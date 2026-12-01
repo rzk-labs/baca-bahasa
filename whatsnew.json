@@ -1,5 +1,11 @@
 [
   {
+    "n": 2107,
+    "judul": "Profil: lencana yang sudah didapat langsung terlihat, tak terlipat",
+    "poin": "Di profil, lencana yang sudah kamu dapat langsung kelihatan, tidak disembunyikan lagi.",
+    "tgl": "2026-12-01"
+  },
+  {
     "n": 2105,
     "judul": "Akhir buku: judul Jepang di tombol 'Mulai buku berikutnya' tak kepotong",
     "poin": "Judul Jepang di tombol \"Mulai buku berikutnya\" tidak kepotong lagi.",
@@ -171,12 +177,6 @@
     "n": 2025,
     "judul": "Motion: centang 'Beres!' Target baca tergambar saat target tercapai",
     "poin": "Target baca yang beres sekarang punya centang tergambar dan cincin berdenyut.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2023,
-    "judul": "Home: tombol 'Ulang N kata sulit' satu ketuk (pintasan)",
-    "poin": "Home kini punya tombol \"Ulang N kata sulit\" di bawah kartu siap diulang.",
     "tgl": "2026-11-28"
   }
 ]
