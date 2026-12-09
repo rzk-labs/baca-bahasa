@@ -235,7 +235,7 @@ const goalHint = () => readSecToday() < 1 ? 'Gapapa, 1 halaman juga hitung' : su
 const goalLeft = () => { const g = goalMin(), s = readSecToday(); return s < 1 ? `Target ${g} menit` : s < 60 ? `Baru ${Math.floor(s)} dtk dari ${g} menit` : `Sisa ${Math.ceil((g * 60 - s) / 60)} menit`; };
 /* #1855: cincin diisi halus per detik (detik/(g*60)); <60 dtk tampil '<1'. 0 dtk = kosong. Target/XP tetap per detik */
 const rereadNote = () => { const b = book() || db.books[0]; return !!(b && b.doneAt) && readSecToday() < 1; }; /* #1997 */
-const goalCardHtml =() => { const g = goalMin(), m = Math.min(minToday(), g), ok = goalDone(), p = ok ? 1 : m / g, n = subMin() ? '&lt;1' : m; let an = ''; if (ok) { try { if (localStorage.getItem('kepo_goal_anim') !== today()) { localStorage.setItem('kepo_goal_anim', today()); an = ' beres-anim'; } } catch (e) {} } return `<div class="eyebrow">Target baca</div><div class="goal-row${an}">${ringSmall(p,`<span class="gn">${n}</span><small>mnt</small>`)}</div><div class="lbl2" title="${goalHint()}" aria-label="${goalHint()}">${ok ? `<span class="goal-ok">${ico('check', 'ck')}Beres!</span>` : `<span>${rereadNote() ? 'Baca ulang tak dihitung. Mulai buku baru untuk isi target.' : goalLeft()}</span>`}</div>`; };
+const goalCardHtml =() => { const g = goalMin(), m = Math.min(minToday(), g), ok = goalDone(), p = ok ? 1 : m / g, n = subMin() ? Math.floor(readSecToday()) : m, u = subMin() ? 'dtk' : 'mnt'; let an = ''; if (ok) { try { if (localStorage.getItem('kepo_goal_anim') !== today()) { localStorage.setItem('kepo_goal_anim', today()); an = ' beres-anim'; } } catch (e) {} } return `<div class="eyebrow">Target baca</div><div class="goal-row${an}">${ringSmall(p,`<span class="gn">${n}</span><small>${u}</small>`)}</div><div class="lbl2" title="${goalHint()}" aria-label="${goalHint()}">${ok ? `<span class="goal-ok">${ico('check', 'ck')}Beres!</span>` : `<span>${rereadNote() ? 'Baca ulang tak dihitung. Mulai buku baru untuk isi target.' : goalLeft()}</span>`}</div>`; };
 const lvCardHtml = () => { const { lv, inLv } = xpInfo(); return `<div class="eyebrow">Level</div><div class="num">${lv}</div><div class="bar lvbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${inLv}" aria-label="Progres ke Level ${lv + 1}"><i style="width:${inLv}%"></i></div><div class="lbl2 lvl-line"><span class="lv-xp">${inLv}/100 XP</span><span class="lv-next">→ Lv ${lv + 1}</span></div>`; };
 const hskTot = n => String(((window.HSK_DATA || {})[n]) || '').split(' ').filter(Boolean).length;
 const hskUniq = n => new Set(db.vocab.filter(v => v && v.lang === 'zh-CN' && hskOf(v.w) === n).map(v => String(v.w).trim())).size;
@@ -659,12 +659,22 @@ function flushReadPct() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushReadPct(); });
 addEventListener('pagehide', flushReadPct);
 /* #1681: menit baca aktif. Dihitung per detik hanya saat reader terbuka, tab terlihat, dan ada gerak 30 dtk terakhir. db.readSec[hari] = detik */
-let rdAct = 0, rdUnsaved = 0;
+let rdAct = 0, rdUnsaved = 0, rdTickPg = 0, rdPgAt = 0;
+/* #2111: detik halaman yang belum sempat dihitung ticker (halaman dibalik/tamat/reader ditutup sebelum detik berikutnya) dikreditkan di sini. Baca ulang (buku sudah tamat sebelumnya) tak dihitung */
+function creditPageTime(b, fin) {
+  try {
+    const now = Date.now(), t0 = Math.max(rdPgAt, (RD && RD.pgT) || 0);
+    if (!b || !t0 || (b.doneAt && !fin)) { rdTickPg = 0; rdPgAt = now; return; }
+    const el = Math.floor((now - t0) / 1000), extra = Math.min(el, 120) - rdTickPg;
+    if (extra > 0 && now - rdAct <= 30000) { db.readSec = db.readSec || {}; const d = today(); db.readSec[d] = (+db.readSec[d] || 0) + extra; rdUnsaved++; }
+    rdTickPg = 0; rdPgAt = now;
+  } catch (e) {}
+}
 ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(ev => addEventListener(ev, () => { rdAct = Date.now(); }, { passive: true, capture: true }));
 setInterval(() => {
   if (document.hidden || !document.body.classList.contains('reading') || Date.now() - rdAct > 30000) { if (rdUnsaved) { rdUnsaved = 0; save(); } return; }
   db.readSec = db.readSec || {}; const d = today(), before = goalDone();
-  db.readSec[d] = (+db.readSec[d] || 0) + 1; rdUnsaved++;
+  db.readSec[d] = (+db.readSec[d] || 0) + 1; rdUnsaved++; rdTickPg++;
   const ks = Object.keys(db.readSec).sort(); if (ks.length > 60) delete db.readSec[ks[0]];
   if (rdUnsaved >= 15) { rdUnsaved = 0; save(); }
   if (!before && goalDone()) { rdUnsaved = 0; save(); setTimeout(() => notifyLater(() => { afterSheet(() => { toast(`Beres! ${goalMin()} menit hari ini. Besok santai aja.`, 4500); sfx('win'); confetti(50); }); }), 300); }
@@ -1092,7 +1102,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v830';
+const APP_VER = 'v836';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1765,7 +1775,7 @@ function sessRecap(b) {
   });
   return true;
 }
-function leaveBaca() { stopListenPage(); const b = book(); const pg0 = b ? [...SESPG].filter(k => k.startsWith(b.id + ':')).length : 0; if (b && RD && RD.n && RD.page != null && b.total) { b.pct = readPct(b); save(); } setTab('rak'); if (b && !sessRecap(b) && pg0 >= 1) setTimeout(remOffer, 700); }
+function leaveBaca() { stopListenPage(); const b = book(); creditPageTime(b); const pg0 = b ? [...SESPG].filter(k => k.startsWith(b.id + ':')).length : 0; if (b && RD && RD.n && RD.page != null && b.total) { b.pct = readPct(b); save(); } setTab('rak'); if (b && !sessRecap(b) && pg0 >= 1) setTimeout(remOffer, 700); }
 /* Baca ulang: balik ke awal; tanda tamat (doneAt) dibiarkan supaya XP tamat tak dobel */
 let tamatSeen = ''; /* sheet Tamat sekali per sesi baca buku */
 function restartBook(b) {
@@ -1786,6 +1796,7 @@ function nextBooks(b) {
 }
 function finishBook(b) {
   const ulang = !!b.doneAt;
+  if (!ulang) creditPageTime(b, true);
   if (!ulang) { b.doneAt = Date.now(); markDay(); award(10, 'done'); } /* #2103: tamat pertama kali selalu menghitung hari ini (streak); baca ulang tidak (#1743) */
   b.pct = 100; /* Tamat = 100% di Home, profil, catatan sesi */
   save();
@@ -2529,6 +2540,7 @@ function showPage(p, anim = true) {
   closeInline();
   if (anim) { const rc = $('#rchip'); if (rc) { clearTimeout(chipT); rc.remove(); } } /* chip 'Lanjut' hilang begitu pengguna membalik halaman (#1742) */
   if (b && p > RD.page) pahamLeave(b);
+  creditPageTime(b);
   gagalBersih();
   RD.page = Math.max(0, Math.min(RD.n - 1, p));
   RD.pgK = b ? pgKey(b, RD.page) : ''; RD.pgT = Date.now();
@@ -3132,8 +3144,8 @@ async function onWord(el, lastEl) {
       const cut = (() => { if (lo === hi || NOSPACE.has(b.lang) || b.lang !== 'en') return ''; const ws2 = qWord().toLowerCase().split(/\s+/).map(x => x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')), CJ = new Set(['and', 'or', 'but', 'the', 'of', 'to']), f = ws2[0], l = ws2[ws2.length - 1]; return CJ.has(l) ? l : CJ.has(f) ? f : ''; })();
       const cutH = cut ? `<div class="wcut" role="note">Frasa terpotong? Coba hapus "${esc(cut)}"</div>` : '';
       const fold = (k, t, inner) => `<details class="wfold" data-k="${k}"${wasOpen[k] ? ' open' : ''}><summary>${t}</summary>${inner}</details>`;
-      const folded = kind.st === 'ada';
-      el.innerHTML = `${cutH}${folded ? fold('alt', `Arti lain (${flat.length})`, body) : H + body}${exs ? fold('ex', 'Frasa &amp; contoh', exs) : ''}<div class="mut sm">${kind.st === 'ada' && kind.src ? esc(kind.src) : ''}Terjemahan mesin, bisa keliru.</div>${r.fbErr ? `<div class="mut sm">Pakai layanan cadangan (Google gagal: ${esc(r.fbErr)}).</div>` : ''}`;
+      /* Arti lain SELALU tampil terbuka (tidak dilipat); hanya 'Frasa & contoh' yang dilipat */
+      el.innerHTML = `${cutH}${H + body}${exs ? fold('ex', 'Frasa &amp; contoh', exs) : ''}<div class="mut sm">${kind.st === 'ada' && kind.src ? esc(kind.src) : ''}Terjemahan mesin, bisa keliru.</div>${r.fbErr ? `<div class="mut sm">Pakai layanan cadangan (Google gagal: ${esc(r.fbErr)}).</div>` : ''}`;
       el.querySelectorAll('.wchip[data-i]').forEach(x => x.onclick = () => { const t = flat[+x.dataset.i]; if (t) pickArti(t); });
       /* terjemahan contoh frasa: satu per satu di latar, diisi ke bawah tiap contoh (tampilan saja) */
       if (kind.st === 'ada' && navigator.onLine !== false) {
