@@ -1,5 +1,11 @@
 [
   {
+    "n": 2113,
+    "judul": "Home Tamat: 'Baca ulang' jadi tombol, label & teks rekor lebih jelas",
+    "poin": "Tombol \"Baca ulang\" di layar Tamat kini tampil seperti tombol, mudah diketuk.",
+    "tgl": "2026-12-09"
+  },
+  {
     "n": 2111,
     "judul": "Target Baca Home: waktu baca sampai Tamat tak lagi tertulis 0 mnt",
     "poin": "Waktu baca sampai Tamat sekarang tercatat di Target Baca, tak lagi 0.",
@@ -171,12 +177,6 @@
     "n": 2028,
     "judul": "Home: tombol 'Ulang yang sulit saja' bila ada kata ditandai sulit",
     "poin": "Home kini punya tombol kecil \"Ulang yang sulit saja\", plus jumlah katanya.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2027,
-    "judul": "Stempel doodle untuk 4 lencana Profil yang masih ikon polos",
-    "poin": "Empat lencana terakhir di Profil kini punya stempel gambar tangan juga.",
     "tgl": "2026-11-28"
   }
 ]
