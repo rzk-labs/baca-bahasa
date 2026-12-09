@@ -1,5 +1,11 @@
 [
   {
+    "n": 2111,
+    "judul": "Target Baca Home: waktu baca sampai Tamat tak lagi tertulis 0 mnt",
+    "poin": "Waktu baca sampai Tamat sekarang tercatat di Target Baca, tak lagi 0.",
+    "tgl": "2026-12-09"
+  },
+  {
     "n": 2107,
     "judul": "Profil: lencana yang sudah didapat langsung terlihat, tak terlipat",
     "poin": "Di profil, lencana yang sudah kamu dapat langsung kelihatan, tidak disembunyikan lagi.",
@@ -171,12 +177,6 @@
     "n": 2027,
     "judul": "Stempel doodle untuk 4 lencana Profil yang masih ikon polos",
     "poin": "Empat lencana terakhir di Profil kini punya stempel gambar tangan juga.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2025,
-    "judul": "Motion: centang 'Beres!' Target baca tergambar saat target tercapai",
-    "poin": "Target baca yang beres sekarang punya centang tergambar dan cincin berdenyut.",
     "tgl": "2026-11-28"
   }
 ]
