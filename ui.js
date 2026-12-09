@@ -12,7 +12,7 @@ let rtAsked = null; /* Mandarin: pinyin nyala otomatis sampai pengguna memilih s
 const SPC = { n: ['', ''], w: ['.04em', '.12em'] };
 const spcSet = (el, k) => { const [ls, ws] = SPC[k] || SPC.n; if (ls) { el.style.setProperty('--reader-ls', ls); el.style.setProperty('--reader-ws', ws); } else { el.style.removeProperty('--reader-ls'); el.style.removeProperty('--reader-ws'); } };
 const effAlign = () => db.align || (window.matchMedia('(max-width:600px)').matches ? 'l' : 'j');
-db.xp = db.xp || 0; db.xpDay = db.xpDay || {}; db.badges = db.badges || []; if (db.sfx == null) db.sfx = true;
+db.xp = db.xp || 0; db.xpDay = db.xpDay || {}; db.badges = db.badges || []; if (db.sfx == null) db.sfx = false;
 db.stat = Object.assign({ look: 0, save: 0, page: 0, speak: 0, perfect: 0, rem: 0, flash: 0 }, db.stat || {});
 /* Migrasi v9 (sekali): tema lama -> 4 tema baca. 'Ikut HP' dihapus (paling sederhana): auto dipetakan sekali ke Malam bila HP gelap, selain itu Kertas. */
 const THEMES = ['paper', 'sepia', 'green', 'night'];
@@ -1006,7 +1006,7 @@ function openSettings() {
     <div class="lan-sub">Suara &amp; kartu ulang</div>
     ${'speechSynthesis' in window ? `<div class="set-row"><div class="eyebrow">Laju suara</div><div class="seg" id="trs"><button data-v="normal" class="${db.ttsRate === 'slow' ? '' : 'on'}">${ico('vol')} Normal</button><button data-v="slow" class="${db.ttsRate === 'slow' ? 'on' : ''}">${ico('vol')} Lambat</button></div><div class="set-hint">Lambat bikin suara lebih pelan, enak buat menangkap tiap kata.</div></div><div class="set-row"><div class="eyebrow">Lanjut otomatis</div><div class="seg" id="las"><button data-v="1" class="${db.lisAuto ? 'on' : ''}">Nyala</button><button data-v="0" class="${db.lisAuto ? '' : 'on'}">Mati</button></div><div class="set-hint">Dengar halaman lanjut sendiri ke halaman berikutnya. Berhenti di akhir bab. Di iPhone, suara berhenti saat layar mati. Biarkan layar menyala.</div></div>` : ''}
     <div class="set-row"><div class="eyebrow">Bunyikan kata otomatis di kartu ulang</div><div class="seg" id="aspk"><button data-v="1" class="${db.autoSpeak ? 'on' : ''}">Nyala</button><button data-v="0" class="${db.autoSpeak ? '' : 'on'}">Mati</button></div><div class="set-hint">Kata dibacakan saat kartu muncul.</div></div>
-    <div class="set-row"><div class="eyebrow">Efek suara</div><div class="seg" id="sfxs"><button data-v="1" class="${db.sfx ? 'on' : ''}">${ico('vol')} Nyala</button><button data-v="0" class="${db.sfx ? '' : 'on'}">${ico('mute')} Mati</button></div></div>
+    <div class="set-row"><div class="eyebrow">Efek suara</div><div class="seg" id="sfxs"><button data-v="1" class="${db.sfx ? 'on' : ''}">${ico('vol')} Nyala</button><button data-v="0" class="${db.sfx ? '' : 'on'}">${ico('mute')} Mati</button></div><div class="set-hint">Bawaan mati biar aman dibaca malam.</div></div>
     ${b && 'speechSynthesis' in window ? voiceRow(b.lang) : ''}
     <div class="lan-sub">Setelan awal</div>
     <button class="ghost full" id="rst" type="button" style="min-height:44px">Balikin setelan awal</button>
@@ -1081,7 +1081,7 @@ function openSettings() {
   $('#rst').onclick = () => { $('#rst').hidden = true; $('#rstAsk').hidden = false; $('#rstOk').focus(); };
   $('#rstNo').onclick = () => { $('#rstAsk').hidden = true; $('#rst').hidden = false; $('#rst').focus(); };
   $('#rstOk').onclick = () => {
-    Object.assign(db, { fs: 19, fsSet: false, lh: 1.7, lhSet: false, align: null, mg: 'm', spacing: 'n', focus: false, font: 'serif', theme: 'paper', showBaca: true, peekBaca: null, rt: 0, rtSet: false, rtLang: {}, markOften: true, plain: false, progBar: true, intip: true, aiJelas: true, ttsRate: 'normal', lisAuto: false, tapEdge: true, wake: true, autoSpeak: false, sfx: true, voices: {} });
+    Object.assign(db, { fs: 19, fsSet: false, lh: 1.7, lhSet: false, align: null, mg: 'm', spacing: 'n', focus: false, font: 'serif', theme: 'paper', showBaca: true, peekBaca: null, rt: 0, rtSet: false, rtLang: {}, markOften: true, plain: false, progBar: true, intip: true, aiJelas: true, ttsRate: 'normal', lisAuto: false, tapEdge: true, wake: true, autoSpeak: false, sfx: false, voices: {} });
     save(); applyTheme(); wakeSync(); closeSheet(); if (document.body.classList.contains('reading')) viewBaca(); toast('Setelan dibalikin ke awal.');
   };
   if ($('#blang')) $('#blang').onchange = e => { b.lang = e.target.value; save(); cache.id = null; trCache.clear(); closeSheet(); setTab(db.tab); };
