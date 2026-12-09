@@ -1,5 +1,11 @@
 [
   {
+    "n": 2129,
+    "judul": "Reader HP: label halaman bar bawah tak lagi kepotong 'Halama'",
+    "poin": "Label halaman di bar bawah reader HP tak lagi kepotong jadi \"Halama\".",
+    "tgl": "2026-12-09"
+  },
+  {
     "n": 2127,
     "judul": "Target Baca Home: cincin terisi sesuai detik baca, tak kosong",
     "poin": "Cincin Target baca sekarang terisi sedikit demi sedikit, bahkan baru baca 36 detik.",
@@ -171,12 +177,6 @@
     "n": 2045,
     "judul": "Ngomong: kartu kalimat & mik jadi 'panggung' yang hidup",
     "poin": "Kalimat latihan ngomong sekarang lebih besar dan jadi pusat layar.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2043,
-    "judul": "Reader: halaman ikut jari saat digeser, lepas = pindah atau balik",
-    "poin": "Saat geser halaman, teks kini ikut jari dan tidak diam kaku.",
     "tgl": "2026-11-28"
   }
 ]

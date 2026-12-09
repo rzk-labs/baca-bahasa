@@ -2588,12 +2588,20 @@ function showPage(p, anim = true) {
     }
     if (tamat) { pgn.setAttribute('aria-label', 'Tamat. ' + secFull); pgn.title = 'Buku sudah Tamat. ' + secFull; }
     if (tamat) { fill(['Tamat']); pgn.innerHTML = ico('check', 'ck') + pgn.innerHTML; } /* #1630: selalu 'Tamat' utuh, tanpa ' · N/N' yang bisa terpotong; jumlah halaman ada di aria-label & title */
-    else if (akhir) { pgn.innerHTML = nw('Halaman akhir'); if (pgn.scrollWidth > pgn.clientWidth + 1) pgn.innerHTML = nw('Akhir'); } /* #1981: label pendek, tak mungkin terpotong; teks lengkap di title & aria-label */
     else {
-      fill([sec, bs.txt, (window.innerWidth || 400) <= 360 ? '' : rem]);
-      if (pgn.scrollWidth > pgn.clientWidth + 1) fill([sec, bs.txt]);
-      if (pgn.scrollWidth > pgn.clientWidth + 1) fill([bs.txt]);
-      if (pgn.scrollWidth > pgn.clientWidth + 1) pgn.innerHTML = nw(secShort);
+      /* #2129: ukur ulang setelah bar & font siap; cadangan terakhir = angka saja ('12/12'), kata lengkap ada di title & aria-label */
+      const ov = () => pgn.scrollWidth > pgn.clientWidth + 1;
+      const fit = () => {
+        if (!pgn.isConnected || pgn.classList.contains('tamat')) return;
+        if (akhir) { pgn.innerHTML = nw('Halaman akhir'); if (ov()) pgn.innerHTML = nw('Akhir'); if (ov()) pgn.innerHTML = nw(secShort); return; } /* #1981 */
+        fill([sec, bs.txt, (window.innerWidth || 400) <= 360 ? '' : rem]);
+        if (ov()) fill([sec, bs.txt]);
+        if (ov()) fill([bs.txt]);
+        if (ov()) pgn.innerHTML = nw(secShort);
+      };
+      fit();
+      requestAnimationFrame(fit);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit).catch(() => {});
     }
   }
   /* #2048: umumkan ganti halaman ke pembaca layar; render pertama tak diumumkan, update maks 1x/400 ms */
