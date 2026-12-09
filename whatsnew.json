@@ -1,5 +1,29 @@
 [
   {
+    "n": 2117,
+    "judul": "Home HP: toast info tak lagi menimpa kartu 'Simpan 1 kata dulu'",
+    "poin": "Di Home, pesan singkat kini muncul di atas layar, tak menutupi kartu simpan kata.",
+    "tgl": "2026-12-09"
+  },
+  {
+    "n": 2115,
+    "judul": "Home: progres HSK 1, 2, 3 tampil sekaligus, bukan satu level",
+    "poin": "Home sekarang menampilkan progres HSK 1, 2, dan 3 sekaligus.",
+    "tgl": "2026-12-09"
+  },
+  {
+    "n": 2113,
+    "judul": "Home Tamat: 'Baca ulang' jadi tombol, label & teks rekor lebih jelas",
+    "poin": "Tombol \"Baca ulang\" di layar Tamat kini tampil seperti tombol, mudah diketuk.",
+    "tgl": "2026-12-09"
+  },
+  {
+    "n": 2111,
+    "judul": "Target Baca Home: waktu baca sampai Tamat tak lagi tertulis 0 mnt",
+    "poin": "Waktu baca sampai Tamat sekarang tercatat di Target Baca, tak lagi 0.",
+    "tgl": "2026-12-09"
+  },
+  {
     "n": 2107,
     "judul": "Profil: lencana yang sudah didapat langsung terlihat, tak terlipat",
     "poin": "Di profil, lencana yang sudah kamu dapat langsung kelihatan, tidak disembunyikan lagi.",
@@ -153,30 +177,6 @@
     "n": 2042,
     "judul": "Kotak unduh arti: satu judul & tombol sama di reader, Bab, Profil",
     "poin": "Kotak unduh arti di baca dan daftar bab kini sama dengan di Profil.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2031,
-    "judul": "Tombol kecil di Kata & Sosial: area ketuk jadi 44px",
-    "poin": "Tiga tombol kecil di tab Kata dan Sosial sekarang lebih mudah diketuk.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2028,
-    "judul": "Home: tombol 'Ulang yang sulit saja' bila ada kata ditandai sulit",
-    "poin": "Home kini punya tombol kecil \"Ulang yang sulit saja\", plus jumlah katanya.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2027,
-    "judul": "Stempel doodle untuk 4 lencana Profil yang masih ikon polos",
-    "poin": "Empat lencana terakhir di Profil kini punya stempel gambar tangan juga.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2025,
-    "judul": "Motion: centang 'Beres!' Target baca tergambar saat target tercapai",
-    "poin": "Target baca yang beres sekarang punya centang tergambar dan cincin berdenyut.",
     "tgl": "2026-11-28"
   }
 ]
