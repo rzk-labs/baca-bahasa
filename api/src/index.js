@@ -127,12 +127,12 @@ export default {
         const uid = r.meta.last_row_id;
         return json(req, { token: await newSession(env, uid), user: { username: un, nick: nk, xp: 0, hidden: false, publik: true, hideTitles: false, premium: dipesan }, data: null });
       }
-      // Akun uji AI (Tari, Bima, Nadia, Raka, Dina): dibuat/masuk hanya dengan kunci rahasia BOT_KEY (wrangler secret).
+      // Akun uji AI (Tari, Bima, Nadia, Raka, Dina, Sinta, Ilham): dibuat/masuk hanya dengan kunci rahasia BOT_KEY (wrangler secret).
       // Tanpa password (tidak bisa login biasa), publik, label "Uji AI", tidak ikut leaderboard.
       if (p === '/bot/sesi' && req.method === 'POST') {
         if (!env.BOT_KEY || req.headers.get('X-Bot-Key') !== env.BOT_KEY) return err(req, 'Tidak boleh.', 403);
         const nm = String((await body(req)).nama || '').toLowerCase();
-        if (!['tari', 'bima', 'nadia', 'raka', 'dina'].includes(nm)) return err(req, 'Nama uji tidak dikenal.');
+        if (!['tari', 'bima', 'nadia', 'raka', 'dina', 'sinta', 'ilham'].includes(nm)) return err(req, 'Nama uji tidak dikenal. Pilih: tari, bima, nadia, raka, dina, sinta, atau ilham.');
         const un = 'uji_' + nm, nk = 'Uji AI · ' + nm[0].toUpperCase() + nm.slice(1), now = Date.now();
         let u = await env.DB.prepare('SELECT * FROM users WHERE username=?').bind(un).first();
         if (!u) {
