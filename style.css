@@ -1678,6 +1678,9 @@ ol.steps3 li>img{flex:none;width:48px;height:48px}
 /* #1981: bar bawah reader — 'Akhir' tak terpotong, tombol '<' 48x48 dengan jarak tepi, toast di atas bar */
 .rmid{min-width:3.5em}
 .rmid #pgn{flex-shrink:0;min-width:3.5em;text-overflow:clip}
+/* buku tamat di HP: beri ruang untuk label 'Tamat' di antara tombol, jangan menimpa penanda */
+@media (max-width:430px){.rfoot .rmid:has(#pgn.tamat){min-width:0;margin:0}.rfoot .rmid #pgn.tamat{min-width:0}.rfoot:has(#pgn.tamat) #nx.fin{font-size:.875rem;padding-left:12px;padding-right:12px}}
+@media (max-width:380px){.rfoot:has(#pgn.tamat){gap:4px}}
 .rfoot{min-height:56px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 /* #2080: panah bulat 44px & tombol Menu berikon */
 .rfoot #pv,.rfoot #nx:not(.fin){flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:var(--radius-full);border:1px solid var(--color-border);background:transparent;color:var(--color-text);display:inline-flex;align-items:center;justify-content:center}

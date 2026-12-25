@@ -1102,7 +1102,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v841';
+const APP_VER = 'v842';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -2587,7 +2587,13 @@ function showPage(p, anim = true) {
       pgn.setAttribute('aria-label', `Halaman terakhir buku, belum ditandai tamat, ${secFull}`);
     }
     if (tamat) { pgn.setAttribute('aria-label', 'Tamat. ' + secFull); pgn.title = 'Buku sudah Tamat. ' + secFull; }
-    if (tamat) { fill(['Tamat']); pgn.innerHTML = ico('check', 'ck') + pgn.innerHTML; } /* #1630: selalu 'Tamat' utuh, tanpa ' · N/N' yang bisa terpotong; jumlah halaman ada di aria-label & title */
+    if (tamat) {
+      fill(['Tamat']); pgn.innerHTML = ico('check', 'ck') + pgn.innerHTML;
+      /* bar sempit: buang centang dulu, lalu kecilkan huruf, supaya 'Tamat' tak terpotong jadi 'Tama' */
+      const muat = () => { const r = document.createRange(); r.selectNodeContents(pgn); return r.getBoundingClientRect().width <= pgn.clientWidth + 0.5; };
+      const pas = () => { if (!pgn.isConnected || !pgn.classList.contains('tamat') || muat()) return; const c = pgn.querySelector('.ck'); if (c) c.remove(); if (!muat()) pgn.querySelectorAll('.nw').forEach(x => { x.style.fontSize = '.75rem'; }); if (!muat()) pgn.innerHTML = ''; /* tetap tak muat (HP sangat sempit): tombol 'Baca ulang' sudah menandai tamat */ };
+      requestAnimationFrame(pas); setTimeout(pas, 350); if (document.fonts && document.fonts.ready) document.fonts.ready.then(pas);
+    } /* #1630: selalu 'Tamat' utuh, tanpa ' · N/N' yang bisa terpotong; jumlah halaman ada di aria-label & title */
     else {
       /* #2129: ukur ulang setelah bar & font siap; cadangan terakhir = angka saja ('12/12'), kata lengkap ada di title & aria-label */
       const ov = () => pgn.scrollWidth > pgn.clientWidth + 1;

@@ -1,6 +1,6 @@
 'use strict';
 /* Keepo cloud: akun (login/daftar), sinkron progres, leaderboard mingguan, bagikan cerita. Server: api/ (Cloudflare Worker + D1). */
-const BADGE_STAMP = { kepo1: 'kata', kolektor: 'kata', koleksi50: 'kata', koleksi100: 'kata', kutubuku: 'baca', fire3: 'streak', berani: 'ngomong', perfect: 'sempurna', boss: 'boss', otak: 'otak' }; /* stempel doodle untuk lencana terbuka; Level 5 & Seminggu Nonstop pakai ikon sendiri supaya tak kembar */
+const BADGE_STAMP = { kepo1: 'kata', kolektor: 'kata', koleksi50: 'kata', koleksi100: 'kata', kutubuku: 'baca', lv5: 'level', fire3: 'streak', fire7: 'petir', berani: 'ngomong', perfect: 'sempurna', boss: 'boss', otak: 'otak' }; /* stempel doodle untuk lencana terbuka; Level 5 & Seminggu Nonstop punya stempel sendiri supaya tak kembar */
 const API_PROD ='https://kepo-api.rizkachoirunnisa0403.workers.dev'; // Cloudflare Worker (api/)
 const API = (() => {
   const q = new URLSearchParams(location.search).get('api');
