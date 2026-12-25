@@ -83,7 +83,10 @@ try {
   for (let i = 0; i < HALAMAN; i++) { await page.keyboard.press('ArrowRight'); await wait(700 + Math.random() * 900); }
   const kata = page.locator('#cols .w');
   let simpan = 0; const kataSimpan = [];
+  /* di akhir buku kartu 'Tamat' terbuka dan menutupi teks: potret dulu, lalu tutup seperti pengguna biasa */
+  if (await page.evaluate(() => sheetOpen())) { await shot('2b-kartu'); L('Kartu terbuka di akhir bacaan: ' + await page.evaluate(() => $('#sheet').getAttribute('aria-label')) + ', lalu ditutup.'); }
   for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => closeSheet()); await wait(500);
     /* hanya kata di halaman yang tampil: kata di halaman lain ada di luar layar dan tak bisa diketuk */
     const lihat = await page.evaluate(() => [...document.querySelectorAll('#cols .w')].map((e, i) => [i, e.getBoundingClientRect()])
       .filter(([, r]) => r.width && r.left >= 0 && r.right <= innerWidth && r.top > 90 && r.bottom < innerHeight - 120).map(x => x[0]));
