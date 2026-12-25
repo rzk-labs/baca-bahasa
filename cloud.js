@@ -1,6 +1,6 @@
 'use strict';
 /* Keepo cloud: akun (login/daftar), sinkron progres, leaderboard mingguan, bagikan cerita. Server: api/ (Cloudflare Worker + D1). */
-const BADGE_STAMP = { kepo1: 'kata', kolektor: 'kata', koleksi50: 'kata', koleksi100: 'kata', kutubuku: 'baca', lv5: 'baca', fire3: 'streak', fire7: 'streak', berani: 'ngomong', perfect: 'sempurna', boss: 'boss', otak: 'otak' }; /* stempel doodle untuk lencana terbuka */
+const BADGE_STAMP = { kepo1: 'kata', kolektor: 'kata', koleksi50: 'kata', koleksi100: 'kata', kutubuku: 'baca', fire3: 'streak', berani: 'ngomong', perfect: 'sempurna', boss: 'boss', otak: 'otak' }; /* stempel doodle untuk lencana terbuka; Level 5 & Seminggu Nonstop pakai ikon sendiri supaya tak kembar */
 const API_PROD ='https://kepo-api.rizkachoirunnisa0403.workers.dev'; // Cloudflare Worker (api/)
 const API = (() => {
   const q = new URLSearchParams(location.search).get('api');
@@ -45,6 +45,7 @@ const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 function bkSnap(b) {
   const marks = (Array.isArray(b.marks) ? b.marks : []).filter(m => m && Number.isFinite(m.p) && Number.isFinite(m.s)).map(m => ({ p: m.p, s: m.s, t: String(m.t || '').slice(0, 80), at: m.at || 0 }));
   const st = { title: b.title, lang: b.lang, pos: b.pos || 0, si: b.si || 0, pct: b.pct == null ? null : (typeof bookPct === 'function' ? bookPct(b) : b.pct), marks };
+  if (b.doneAt) st.done = b.doneAt; /* tanda tamat ikut akun: tanpa ini buku tamat di HP lain minta 'Tamatkan' lagi dan XP tamat dobel */
   st.sig = JSON.stringify([st.pos, st.si, st.pct, marks]);
   return st;
 }
@@ -52,7 +53,7 @@ function bkLocal() {
   const out = {}; if (!isObj(db.bkAt)) db.bkAt = {};
   for (const b of db.books || []) {
     const k = bkKey(b), st = bkSnap(b); let r = db.bkAt[k];
-    if (!r || r.sig !== st.sig) db.bkAt[k] = r = { sig: st.sig, at: !r && !st.pos && !st.si && !st.marks.length ? 0 : Date.now() };
+    if (!r || r.sig !== st.sig) db.bkAt[k] = r = { sig: st.sig, at: !r && !st.pos && !st.si && !st.marks.length && !st.done ? 0 : Date.now() };
     st.at = r.at; delete st.sig; out[k] = st;
   }
   return out;
@@ -64,6 +65,7 @@ function mergeBooks(srvB) {
     const x = rem[k]; if (!isObj(x)) continue;
     const l = loc[k];
     if (!l) { keep[k] = x; continue; }
+    if (+x.done > 0) { const bd = db.books.find(y => bkKey(y) === k); if (bd && !bd.doneAt) bd.doneAt = +x.done; } /* tak bergantung waktu ubah: sekali tamat tetap tamat */
     if (!((+x.at || 0) > l.at) || !Number.isFinite(x.pos) || (open && bkKey(open) === k)) continue; // yang terbaru menang; buku yang lagi dibaca tidak digeser
     const b = db.books.find(y => bkKey(y) === k); if (!b) continue;
     b.pos = x.pos; if (!b.opened && x.pos > 0) b.opened = +x.at || Date.now(); b.si = Number.isFinite(x.si) ? x.si : 0; if (x.pct != null) b.pct = x.pct;
@@ -88,7 +90,7 @@ function mergeVocabEntry(a, b) {
 // gabung data server ke db (bukan timpa). true bila tampilan perlu digambar ulang.
 function mergeSrv(d) {
   if (!isObj(d)) return false;
-  const snap = () => JSON.stringify([db.kenal, db.paham, db.vocab, db.xp, db.badges, (db.books || []).map(b => [b.pos, b.si, b.marks])]);
+  const snap = () => JSON.stringify([db.kenal, db.paham, db.vocab, db.xp, db.badges, (db.books || []).map(b => [b.pos, b.si, b.marks, b.doneAt])]);
   const before = snap(), now = Date.now(), tomb = new Map();
   for (const t of [].concat(Array.isArray(db.vocabDel) ? db.vocabDel : [], Array.isArray(d.vocabDel) ? d.vocabDel : [])) {
     if (!t || !t.k || !(+t.at > now - TOMB_TTL)) continue;
@@ -159,7 +161,7 @@ function fitData(data) {
 function progressData() {
   const data = Object.fromEntries(SYNC_KEYS.map(k => [k, k === 'taps' ? topTaps(db.taps) : db[k]]));
   const loc = bkLocal(), books = { ...(isObj(db.bkRemote) ? db.bkRemote : {}) };
-  for (const k in loc) if (loc[k].at > 0 || books[k]) books[k] = loc[k];
+  for (const k in loc) if (loc[k].at > 0 || loc[k].done || books[k]) books[k] = loc[k];
   data.books = books;
   data.vocabDel = (Array.isArray(db.vocabDel) ? db.vocabDel : []).filter(t => t && +t.at > Date.now() - TOMB_TTL);
   return fitData(data);

@@ -8,7 +8,7 @@ import fs from 'node:fs';
 const API = 'https://kepo-api.rizkachoirunnisa0403.workers.dev';
 const APP = 'https://rzk-labs.github.io/baca-bahasa/';
 const nama = String(process.env.NAMA || '').toLowerCase();
-const BAHASA = { tari: 'en', bima: 'ja', nadia: 'en', raka: 'ko', dina: 'ja' }[nama] || 'en';
+const BAHASA = { tari: 'en', bima: 'ja', nadia: 'en', raka: 'ko', dina: 'ja', sinta: 'zh-CN', ilham: 'en' }[nama] || 'en';
 const HALAMAN = 4 + Math.floor(Math.random() * 5); // 4-8 halaman per sesi
 const out = '.kepo-tmp'; fs.mkdirSync(out + '/layar', { recursive: true });
 const log = []; const L = s => { log.push(s); console.log(s); };
@@ -71,8 +71,8 @@ try {
   if (!n) {
     L('Rak kosong: menambah cerita contoh.');
     await page.evaluate(() => setTab('rak')); await wait(800);
-    await page.click('#sample'); await wait(800);
-    await page.click(`[data-sl="${BAHASA}"]`); await wait(2500);
+    /* Home kosong: kartu bahasa [data-try]; tombol #sample hanya ada bila rak berisi */
+    await page.click(`[data-try="${BAHASA}"]`, { timeout: 10000 }); await wait(2500);
     n = await page.evaluate(() => db.books.length);
   }
   L(`Buku di rak: ${n}.`);
@@ -82,34 +82,38 @@ try {
   const sebelum = await page.evaluate(() => { const b = db.books.find(x => x.id === db.cur); return { judul: b.title, pct: pctOf(b) }; });
   for (let i = 0; i < HALAMAN; i++) { await page.keyboard.press('ArrowRight'); await wait(700 + Math.random() * 900); }
   const kata = page.locator('#cols .w');
-  const jml = await kata.count();
-  let simpan = 0;
-  for (let i = 0; i < 3 && jml; i++) {
-    await kata.nth(Math.floor(Math.random() * Math.min(jml, 60))).click().catch(() => { });
+  let simpan = 0; const kataSimpan = [];
+  for (let i = 0; i < 3; i++) {
+    /* hanya kata di halaman yang tampil: kata di halaman lain ada di luar layar dan tak bisa diketuk */
+    const lihat = await page.evaluate(() => [...document.querySelectorAll('#cols .w')].map((e, i) => [i, e.getBoundingClientRect()])
+      .filter(([, r]) => r.width && r.left >= 0 && r.right <= innerWidth && r.top > 90 && r.bottom < innerHeight - 120).map(x => x[0]));
+    if (!lihat.length) { L('Tidak ada kata yang tampil di halaman ini.'); break; }
+    const el = kata.nth(lihat[Math.floor(Math.random() * lihat.length)]), teksKata = (await el.innerText()).trim();
+    try { await el.click({ timeout: 5000 }); } catch (e) { L(`Ketukan kata "${teksKata}" gagal.`); continue; }
     await wait(2500); if (i === 0) await shot('3-arti-kata');
     const s = page.locator('#wsave');
-    if (await s.count() && !/Tersimpan/.test(await s.innerText())) { await s.click(); simpan++; await wait(800); }
+    if (await s.isVisible() && !/Tersimpan/.test(await s.innerText())) { await s.click({ timeout: 5000 }); simpan++; kataSimpan.push(teksKata); await wait(800); }
     await page.evaluate(() => closeSheet()); await wait(500);
   }
   const sesudah = await page.evaluate(() => { const b = db.books.find(x => x.id === db.cur); return { pct: pctOf(b) }; });
-  L(`Membaca "${sebelum.judul}": ${HALAMAN} halaman, ${sebelum.pct}% → ${sesudah.pct}%. Kata disimpan: ${simpan}.`);
+  L(`Membaca "${sebelum.judul}": tombol maju ditekan ${HALAMAN} kali (bukan jumlah halaman buku), ${sebelum.pct}% → ${sesudah.pct}%. Kata disimpan: ${simpan}.`);
   await page.evaluate(() => runSync({ force: true })); await wait(4000);
   // status di FYP: bagikan buku domain publik saat pertama kali, lalu kabar progres
   try {
-    const kataBaru = await page.evaluate(() => (db.vocab || []).slice(0, 2).map(v => v.w).filter(Boolean));
+    const kataBaru = kataSimpan.slice(0, 2); /* hanya kata yang benar-benar disimpan sesi ini */
     const st = await page.evaluate(async x => {
       let share = null;
       if (x.baru) { const r = await api('/share', { method: 'POST', body: { title: x.baru.title, lang: x.baru.lang, paras: x.baru.paras } }); share = r.id; }
       const teks = x.baru
         ? `Mulai baca ${x.baru.title} dari ${x.baru.asal}. Bebas hak cipta, jadi bisa dibaca bareng.`
-        : `Lanjut ${x.judul}: ${x.hal} halaman, sekarang ${x.pct}%.${x.kata.length ? ' Kata baru: ' + x.kata.join(', ') + '.' : ''}`;
+        : `Lanjut ${x.judul}, sekarang ${x.pct}%.${x.kata.length ? ' Kata baru: ' + x.kata.join(', ') + '.' : ''}`;
       await api('/posts', { method: 'POST', body: { text: teks, book: x.judul, lang: x.lang, share } });
       return teks;
-    }, { baru: bukuBaru, judul: sebelum.judul, hal: HALAMAN, pct: sesudah.pct, kata: kataBaru, lang: BUKU ? BUKU.lang : null });
+    }, { baru: bukuBaru, judul: sebelum.judul, pct: sesudah.pct, kata: kataBaru, lang: BUKU ? BUKU.lang : null });
     L('Status FYP: ' + st);
   } catch (e) { L('Gagal kirim status FYP: ' + e.message); }
   // ikuti sesama akun uji supaya feed "Teman membaca" hidup
-  for (const x of ['tari', 'bima', 'nadia', 'raka', 'dina']) if (x !== nama) await page.evaluate(u => api('/ikuti/' + u, { method: 'POST' }).catch(() => { }), 'uji_' + x);
+  for (const x of ['tari', 'bima', 'nadia', 'raka', 'dina', 'sinta', 'ilham']) if (x !== nama) await page.evaluate(u => api('/ikuti/' + u, { method: 'POST' }).catch(() => { }), 'uji_' + x);
   await page.evaluate(() => setTab('rak')); await wait(3000); await shot('4-teman');
   await page.evaluate(u => openProfile(u), sesi.user.username); await wait(2500); await shot('5-profil');
   L('Profil sudah disinkron dan publik.');
