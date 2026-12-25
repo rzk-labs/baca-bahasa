@@ -234,8 +234,7 @@ const goalHint = () => readSecToday() < 1 ? 'Gapapa, 1 halaman juga hitung' : su
 /* #1892: satu baris sisa jujur: 0 dtk = 'Target N menit'; <1 mnt = 'Sisa hampir N menit'; 1+ = 'Sisa N menit' (dibulatkan ke atas dari detik nyata) */
 const goalLeft = () => { const g = goalMin(), s = readSecToday(); return s < 1 ? `Target ${g} menit` : s < 60 ? `Baru ${Math.floor(s)} dtk dari ${g} menit` : `Sisa ${Math.ceil((g * 60 - s) / 60)} menit`; };
 /* #1855: cincin diisi halus per detik (detik/(g*60)); <60 dtk tampil '<1'. 0 dtk = kosong. Target/XP tetap per detik */
-const rereadNote = () => { const b = book() || db.books[0]; return !!(b && b.doneAt) && readSecToday() < 1; }; /* #1997 */
-const goalCardHtml =() => { const g = goalMin(), m = Math.min(minToday(), g), ok = goalDone(), p = ok ? 1 : (readSecToday() > 0 ? Math.min(Math.max(readSecToday() / (g * 60), 0.04), 1) : 0), n = subMin() ? Math.floor(readSecToday()) : m, u = subMin() ? 'dtk' : 'mnt'; let an = ''; if (ok) { try { if (localStorage.getItem('kepo_goal_anim') !== today()) { localStorage.setItem('kepo_goal_anim', today()); an = ' beres-anim'; } } catch (e) {} } return `<div class="eyebrow">Target baca</div><div class="goal-row${an}">${ringSmall(p,`<span class="gn">${n}</span><small>${u}</small>`)}</div><div class="lbl2" title="${goalHint()}" aria-label="${goalHint()}">${ok ? `<span class="goal-ok">${ico('check', 'ck')}Beres!</span>` : `<span>${rereadNote() ? 'Baca ulang tak dihitung. Mulai buku baru untuk isi target.' : goalLeft()}</span>`}</div>`; };
+const goalCardHtml =() => { const g = goalMin(), m = Math.min(minToday(), g), ok = goalDone(), p = ok ? 1 : (readSecToday() > 0 ? Math.min(Math.max(readSecToday() / (g * 60), 0.04), 1) : 0), n = subMin() ? Math.floor(readSecToday()) : m, u = subMin() ? 'dtk' : 'mnt'; let an = ''; if (ok) { try { if (localStorage.getItem('kepo_goal_anim') !== today()) { localStorage.setItem('kepo_goal_anim', today()); an = ' beres-anim'; } } catch (e) {} } return `<div class="eyebrow">Target baca</div><div class="goal-row${an}">${ringSmall(p,`<span class="gn">${n}</span><small>${u}</small>`)}</div><div class="lbl2" title="${goalHint()}" aria-label="${goalHint()}">${ok ? `<span class="goal-ok">${ico('check', 'ck')}Beres!</span>` : `<span>${goalLeft()}</span>`}</div>`; };
 const lvCardHtml = () => { const { lv, inLv } = xpInfo(); return `<div class="eyebrow">Level</div><div class="num">${lv}</div><div class="bar lvbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${inLv}" aria-label="Progres ke Level ${lv + 1}"><i style="width:${inLv}%"></i></div><div class="lbl2 lvl-line"><span class="lv-xp">${inLv}/100 XP</span><span class="lv-next">→ Lv ${lv + 1}</span></div>`; };
 const hskTot = n => String(((window.HSK_DATA || {})[n]) || '').split(' ').filter(Boolean).length;
 const hskUniq = n => new Set(db.vocab.filter(v => v && v.lang === 'zh-CN' && hskOf(v.w) === n).map(v => String(v.w).trim())).size;
@@ -256,13 +255,13 @@ const wordMile = n => { const x = WORD_LADDER.find(w => n < w[0]); return x ? x[
 const wordMileBadge = t => { const x = WORD_LADDER.find(w => w[0] === t); return x ? BADGES.find(b => b[0] === x[1]) : null; };
 const badgeShown = id => db.badges.includes(id) && !(BADGE_REAL.includes(id) && !BADGES.find(b => b[0] === id)[4]());
 const LV5_XP = 4 * 100; /* XP minimum Level 5, selaras level() */
-const BADGE_HOW = { kepo1: 'Ketuk kata di bacaan, lalu Simpan.', kolektor: 'Simpan 10 kata dari bacaanmu.', koleksi50: 'Simpan 50 kata. Kamu bisa!', koleksi100: 'Simpan 100 kata. Koleksi jumbo!', kutubuku: 'Balik 20 halaman di tab Baca.', berani: 'Buka tab Ngomong, selesaikan 1 tantangan.', perfect: 'Skor kalimat 95%+ di tab Ngomong.', boss: 'Kalahin 5 kata sulit di latihan Kata.', otak: 'Hafal 10 kartu di tab Kata.', fire3: 'Baca atau latihan 3 hari berturut-turut.', fire7: 'Jaga streak 7 hari tanpa putus.', lv5: `Kumpulkan XP sampai Level 5 (${LV5_XP} XP).` };
+const BADGE_HOW = { kepo1: 'Ketuk kata di bacaan, lalu Simpan.', kolektor: 'Simpan 10 kata dari bacaanmu.', koleksi50: 'Simpan 50 kata. Kamu bisa!', koleksi100: 'Simpan 100 kata. Koleksi jumbo!', kutubuku: 'Baca 20 halaman di tab Baca.', berani: 'Buka tab Ngomong, selesaikan 1 tantangan.', perfect: 'Skor kalimat 95%+ di tab Ngomong.', boss: 'Kalahin 5 kata sulit di latihan Kata.', otak: 'Hafal 10 kartu di tab Kata.', fire3: 'Baca atau latihan 3 hari berturut-turut.', fire7: 'Jaga streak 7 hari tanpa putus.', lv5: `Kumpulkan XP sampai Level 5 (${LV5_XP} XP).` };
 const BADGES = [
   ['kepo1', 'eye', 'Keepo Pertama', 'Simpan 1 kata', () => countedVocab(null).length >= 1],
   ['kolektor', 'bm', 'Kolektor', 'Simpan 10 kata', () => countedVocab(null).length >= 10],
   ['koleksi50', 'bm', 'Koleksi 50', 'Simpan 50 kata', () => countedVocab(null).length >= 50],
   ['koleksi100', 'star', 'Koleksi 100', 'Simpan 100 kata', () => countedVocab(null).length >= 100],
-  ['kutubuku', 'book', 'Kutu Buku', 'Balik 20 halaman', () => db.stat.page >= 20],
+  ['kutubuku', 'book', 'Kutu Buku', 'Baca 20 halaman', () => db.stat.page >= 20],
   ['berani', 'mic', 'Berani Ngomong', 'Selesaikan 1 tantangan', () => db.stat.speak >= 1],
   ['perfect', 'target', 'Sempurna', 'Skor kalimat 95%+', () => db.stat.perfect >= 1],
   ['boss', 'shield', 'Boss Slayer', 'Kalahin 5 kata sulit', () => db.stat.rem >= 5],
@@ -285,7 +284,7 @@ function nextBadge() {
   BADGES.forEach(([id, em, name, desc]) => { if (badgeShown(id)) return; const pr = badgeProgress(id), r = pr ? pr.now / pr.need : 0; if (!best || r > best.r) best = { id, em, name, desc, pr, r }; });
   if (!best) return null;
   const rem = best.pr ? best.pr.need - best.pr.now : 0;
-  const vb = { kepo1: 'simpan', kolektor: 'simpan', koleksi50: 'simpan', koleksi100: 'simpan', kutubuku: 'balik', berani: 'selesaikan', perfect: 'raih', boss: 'kalahin', otak: 'hafal' }[best.id];
+  const vb = { kepo1: 'simpan', kolektor: 'simpan', koleksi50: 'simpan', koleksi100: 'simpan', kutubuku: 'baca', berani: 'selesaikan', perfect: 'raih', boss: 'kalahin', otak: 'hafal' }[best.id];
   return { ...best, txt: rem > 0 && BADGE_UNIT[best.id] ? `${vb ? vb + ' ' : ''}${rem} ${BADGE_UNIT[best.id]} lagi` : best.desc };
 }
 function nextBadgeHtml() {
@@ -660,11 +659,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 addEventListener('pagehide', flushReadPct);
 /* #1681: menit baca aktif. Dihitung per detik hanya saat reader terbuka, tab terlihat, dan ada gerak 30 dtk terakhir. db.readSec[hari] = detik */
 let rdAct = 0, rdUnsaved = 0, rdTickPg = 0, rdPgAt = 0;
-/* #2111: detik halaman yang belum sempat dihitung ticker (halaman dibalik/tamat/reader ditutup sebelum detik berikutnya) dikreditkan di sini. Baca ulang (buku sudah tamat sebelumnya) tak dihitung */
+/* #2111: detik halaman yang belum sempat dihitung ticker (halaman dibalik/tamat/reader ditutup sebelum detik berikutnya) dikreditkan di sini. Baca ulang ikut dihitung (#2147) */
 function creditPageTime(b, fin) {
   try {
     const now = Date.now(), t0 = Math.max(rdPgAt, (RD && RD.pgT) || 0);
-    if (!b || !t0 || (b.doneAt && !fin)) { rdTickPg = 0; rdPgAt = now; return; }
+    if (!b || !t0) { rdTickPg = 0; rdPgAt = now; return; }
     const el = Math.floor((now - t0) / 1000), extra = Math.min(el, 120) - rdTickPg;
     if (extra > 0 && now - rdAct <= 30000) { db.readSec = db.readSec || {}; const d = today(); db.readSec[d] = (+db.readSec[d] || 0) + extra; rdUnsaved++; }
     rdTickPg = 0; rdPgAt = now;
@@ -1102,7 +1101,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v842';
+const APP_VER = 'v843';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1326,7 +1325,7 @@ const KB_TXT = { ringan: 'Ringan', sedang: 'Sedang', berat: 'Berat' };
 function kbHtml(b) {
   const k = b.kb;
   if (!k) return '<span class="kbslot" data-kb="' + b.id + '">' + (b.nw != null ? `<span class="m nw">Perkiraan kata baru ~${b.nw}%</span>` : '') + '</span>';
-  return `<div class="kb"><span class="kbt ${k.l}">${KB_TXT[k.l]}</span><span class="m nw">~${k.pg} kata asing/halaman</span>${k.l === 'berat' ? `<span class="m nw kbs">${k.m >= 0 ? `Mulai dari Bagian ${k.m + 1}` : 'Santai dulu, baca pelan-pelan'}</span>` : ''}</div>`;
+  return `<div class="kb"><span class="kbt ${k.l}">${KB_TXT[k.l]}</span><span class="m nw">~${k.pg} kata asing/halaman</span>${k.l === 'berat' ? `<span class="m nw kbs">${k.m >= 0 ? `Mulai dari Halaman ${k.m + 1}` : 'Santai dulu, baca pelan-pelan'}</span>` : ''}</div>`;
 }
 const kbBusy = {};
 async function ensureKb(b) {
@@ -1751,7 +1750,7 @@ function sessRecap(b) {
   rekapAktif = cand;
   /* #1674: tanpa b.pgN (berubah menurut ukuran huruf); posisi pakai Bagian k dari n, satuan sama dgn reader & Tamat */
   const pos = (b.total || 1) > 1 ? `${secWord(b, b.pos)} ${Math.min((b.pos || 0) + 1, b.total)} dari ${b.total}` : '';
-  const pgTxt = (nBag ? `${nBag} bagian kamu baca hari ini. ` : '') + (pos ? `Berhenti di ${pos}. ` : '');
+  const pgTxt = (nBag ? `${nBag} halaman kamu baca hari ini. ` : '') + (pos ? `Berhenti di ${pos}. ` : '');
   const row = (e, i) => { const c = trCache.get(trKey(e)); return `<div class="vitem"><div class="inf"><div class="w1" dir="auto" lang="${esc(e.lang)}">${esc(e.w)}</div><div class="t1${c && c.text ? '' : ' noarti'}" data-rt="${i}">${c && c.text ? esc(c.text) : 'arti belum ada'}</div></div><button class="pill-sm" data-rs="${i}" aria-label="Simpan kata ${esc(e.w)}">Simpan</button></div>`; };
   openSheet(`<div class="grab"></div><div class="sh-head"><span class="stepchip">Kata sesi ini</span>${closeBtn}</div>
     <h2>Kata yang kamu ketuk tadi</h2><p class="mut sm">${pgTxt}${cand.length} kata belum disimpan. Simpan yang mau dihafal.</p>
@@ -1873,7 +1872,7 @@ function finishBook(b) {
   const fa = $('#fbadd'); if (fa) fa.onclick = () => { closeSheet(); setTab('rak'); setTimeout(() => { const a = $('#addBtn'); if (a) a.click(); }, 50); };
   $('#fbh').onclick = () => { closeSheet(); setTab('rak'); };
   const ff = $('#fbfind'); if (ff) ff.onclick = () => { closeSheet(); db.cur = b.id; save(); setTab('baca'); };
-  const fd = $('#fbdue'); if (fd) fd.onclick = () => { closeSheet(); kataSeg = 'kartu'; setTab('kata'); };
+  const fd = $('#fbdue'); if (fd) fd.onclick = () => { closeSheet(); const p = dueList(v => v.lang === b.lang); if (p.length < dueList().length) { quickPend = p; quickExtra = false; quickHard = false; quickLogged = false; deckLv = 0; } /* isi kartu = angka & bahasa di tombol */ kataSeg = 'kartu'; setTab('kata'); };
 }
 /* ---------- Intip kata bab (#638): kartu 3-5 kata baru di awal bab ---------- */
 const INTIP_SKIP = ['th']; /* Thai: pemotongan kata belum andal. ja/ko/zh memakai pemotong kata Intl (#658) */
@@ -2130,7 +2129,7 @@ async function viewBaca() {
       const t = h ? h.sents.map(x => x.s).join('').trim() : '';
       return `<button class="chi${i === b.pos ? ' on' : ''}" data-ch="${i}"${i === b.pos ? ' aria-current="true"' : ''}><em>${i + 1}</em><span>${esc(t || (secWord(b, i) + ' ' + (i + 1)))/* tanpa judul = Bagian; berjudul bab = judulnya sendiri */}</span>${i === b.pos ? '<b>Sekarang</b>' : ''}</button>`;
     }).join('');
-    openSheet(`<div class="grab"></div><div class="sh-head"><span class="stepchip">Daftar ${secWord(b, b.pos).toLowerCase()}</span>${closeBtn}</div>${prepHtml()}<div class="chlist">${items}</div>`, 'Daftar ' + secWord(b, b.pos).toLowerCase());
+    openSheet(`<div class="grab"></div><div class="sh-head"><span class="stepchip">Daftar isi</span>${closeBtn}</div>${prepHtml()}<div class="chlist">${items}</div>`, 'Daftar isi');
     bindPrep(b, secs[b.pos]);
     $$('#sheet .chi').forEach(x => x.onclick = () => { const i = +x.dataset.ch; closeSheet(); if (i !== b.pos) { b.pos = i; b.si = 0; RD.quiet = true; save(); viewBaca(); } });
     const cur = $('#sheet .chi.on'); if (cur) cur.scrollIntoView({ block: 'center' });
@@ -2433,7 +2432,7 @@ const nw = t => `<span class="nw">${esc(t)}</span>`;
 /* label bagian SATU sumber (bar baca + Beranda): 'Bagian', bukan 'Bab', supaya tak bentrok dgn nomor bab di buku; bagian awal tanpa judul = 'Awal buku' */
 /* #770: 'Bab' bila bagian itu diawali judul bab terdeteksi (六、 II. Chapter IV), selain itu 'Bagian'; satu istilah di header, bar, daftar isi */
 const secIsBab = sec => !!(sec && sec[0] && gbHead(String(sec[0]).replace(/^[\u0001\u0002]+/, '')));
-const secWord = (b, i) => 'Bagian'; /* #951: satu istilah 'Bagian' di Home, Baca, Tamat, Profil; jumlah = b.total (dihitung dari teks) */
+const secWord = (b, i) => 'Halaman'; /* #951: satu istilah 'Bagian' di Home, Baca, Tamat, Profil; jumlah = b.total (dihitung dari teks) */
 const secLabel = (pos, total, awal, word, ringkas) => awal ? 'Awal buku' : ringkas ? `${total > 0 ? Math.min(pos, total) : pos}/${total}` : `${word || 'Bagian'} ${total > 0 ? Math.min(pos, total) : pos} dari ${total}`; /* 'x dari y' dgn jumlah sebenarnya */
 function heroPos(b, mins, part) {
   const p = progInfo(b);
@@ -2441,7 +2440,7 @@ function heroPos(b, mins, part) {
   const bits = [];
   if (p.pct != null && p.pct > 0) bits.push(`${p.pct}%`);
   const t = bits.map(esc).join(' · ') + (mins ? (bits.length ? ' · ' : '') + nw(mins) : '');
-  return t + (part ? '<span class="mnote">bagian lain belum dihitung</span>' : '');
+  return t + (part ? '<span class="mnote">halaman lain belum dihitung</span>' : '');
 }
 /* teks sisa waktu jujur: ada bab belum terhitung → '≥N mnt' (batas bawah), kalau 0 → '—'; tidak pernah 'kurang dari 1 menit' */
 function fmtMins(m, part) {
@@ -2573,7 +2572,7 @@ function showPage(p, anim = true) {
     /* #1285: satu satuan = halaman (1-based, sama dengan chip 'Lanjut dari halaman'); nomor bagian tak ditulis */
     /* #1979: satu satuan 'Bagian k dari m' (sama dgn header & sheet Tamat); nomor layar tak ditulis */
     const sec = secLabel(b.pos + 1, b.total || 1, false, wd), secFull = sec, secShort = secLabel(b.pos + 1, b.total || 1, false, wd, true);
-    const notes = [ml && ml.part ? 'bagian lain belum dihitung' : '', multi && lastPg && b.pos < b.total - 1 ? 'Halaman terakhir di bab ini, geser untuk lanjut' : ''].filter(Boolean);
+    const notes = [ml && ml.part ? 'halaman lain belum dihitung' : '', multi && lastPg && b.pos < b.total - 1 ? 'Halaman terakhir di bab ini, geser untuk lanjut' : ''].filter(Boolean);
     pgn.title = ['persen dari seluruh buku, perkiraan sisa waktu'].concat(notes).join('. ');
     pgn.setAttribute('aria-label', [secFull, multi ? `${bp} persen dari seluruh buku` : '', ml && ml.t ? `perkiraan sisa ${ml.t}` : ''].concat(notes).filter(Boolean).join(', '));
     /* satu baris: hanya bagian tak kosong, digabung ' · '; layar sempit buang sisa waktu dulu, lalu bab; persen tetap */
@@ -2600,7 +2599,7 @@ function showPage(p, anim = true) {
       const ov = () => pgn.scrollWidth > pgn.clientWidth + 1;
       const fit = () => {
         if (!pgn.isConnected || pgn.classList.contains('tamat')) return;
-        if (akhir) { pgn.innerHTML = nw('Halaman akhir'); if (ov()) pgn.innerHTML = nw('Akhir'); if (ov()) pgn.innerHTML = nw(secShort); return; } /* #1981 */
+        if (akhir) { pgn.innerHTML = nw(secShort); return; } /* #1981 */
         fill([sec, bs.txt, (window.innerWidth || 400) <= 360 ? '' : rem]);
         if (ov()) fill([sec, bs.txt]);
         if (ov()) fill([bs.txt]);
@@ -2624,7 +2623,7 @@ function showPage(p, anim = true) {
   const nx = $('#nx'), last = RD.page === RD.n - 1 && b.pos >= (b.total || 1) - 1;
   if (nx) { nx.disabled = false; nx.classList.remove('fin'); }
   if (!nx) { /* reader sudah ditutup */ }
-  else if (last && b.doneAt) { delete nx.dataset.ulang; nx.dataset.baca = '1'; nx.textContent = 'Baca ulang'; nx.classList.add('fin'); nx.style.cssText = '';nx.setAttribute('aria-label', 'Baca ulang buku dari halaman 1, tanpa XP halaman'); }
+  else if (last && b.doneAt) { delete nx.dataset.baca; nx.dataset.ulang = '1'; nx.textContent = (window.innerWidth || 400) <= 380 ? 'Buku lain' : 'Baca buku lain'; nx.classList.add('fin'); nx.style.cssText = '';nx.setAttribute('aria-label', 'Buku sudah tamat. Baca buku lain'); }
   else if (last && !b.doneAt) { delete nx.dataset.ulang; delete nx.dataset.baca; nx.textContent = 'Tamatkan'; nx.classList.add('fin'); nx.style.cssText = '';nx.setAttribute('aria-label', 'Tamatkan buku dan buka rekap'); }
   else { delete nx.dataset.ulang; delete nx.dataset.baca; nx.innerHTML = ico('right'); nx.style.cssText = ''; nx.setAttribute('aria-label', 'Halaman berikutnya'); }
   endCard(b, last);

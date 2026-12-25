@@ -1,5 +1,17 @@
 [
   {
+    "n": 2147,
+    "judul": "Satu istilah halaman, baca ulang masuk Target Baca",
+    "poin": "Baca ulang buku tamat sekarang ikut mengisi Target Baca.",
+    "tgl": "2026-12-25"
+  },
+  {
+    "n": 2146,
+    "judul": "Layar Tamat lebih ringkas",
+    "poin": "Layar Tamat hanya mengajak mengulang kata dari bahasa buku yang baru kamu baca.",
+    "tgl": "2026-12-25"
+  },
+  {
     "n": 2129,
     "judul": "Reader HP: label halaman bar bawah tak lagi kepotong 'Halama'",
     "poin": "Label halaman di bar bawah reader HP tak lagi kepotong jadi \"Halama\".",
