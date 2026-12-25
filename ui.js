@@ -1101,7 +1101,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v843';
+const APP_VER = 'v844';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1866,7 +1866,7 @@ function finishBook(b) {
     ${ws.length ? list + (ws.length > 8 ? `<p class="mut sm">+${ws.length - 8} kata lainnya ada di tab Kata.</p>` : '') : (pend ? `<p class="mut">${pend} kata belum disimpan.</p><button class="sec full" id="fbsv">Simpan kata</button>` : !total && !nPaham ? `<p class="mut" id="fbnone">${esc(txtBelumBaru(dueN))}</p>` : '<p class="mut">Kamu sudah sampai akhir. Tinggal pilih mau lanjut ke mana.</p>')}
     ${total > 0 || dueN ? `<p class="mut sm" id="fbcount" style="margin:6px 0 0">${dueN ? `Siap diulang: <b>${dueN}</b> kata${dueBuku > 0 && dueBuku < dueN ? ` (${dueBuku} dari buku ini)` : dueLama ? ' (dari simpanan lama)' : ''}` : `Tersimpan total: <b>${total}</b> kata`}</p>` : ''}
     <div class="fb-acts">${actsHtml}</div>
-    <div class="fb-acts fb-end2">${!ws.length && !pend && dueN ? '<button class="sec full" id="fbfind">Simpan kata dari buku ini</button>' : ''}<button class="sec full" id="fbh">Ke Home</button></div>`, 'Tamat');
+    <div class="fb-acts fb-end2">${!ws.length && !pend && dueN ? '<button class="sec full" id="fbfind">Simpan kata dari buku ini</button><p class="mut sm center" style="margin:-4px 0 0">Pilih kata yang mau dihafal.</p>' : ''}<button class="sec full" id="fbh">Ke Home</button></div>`, 'Tamat');
   const sv = $('#fbsv'); if (sv) sv.onclick = () => { closeSheet(); setTimeout(() => sessRecap(b), 50); };
   $$('[data-nb]').forEach(el => el.onclick = () => { closeSheet(); db.cur = el.dataset.nb; save(); setTab('baca'); });
   const fa = $('#fbadd'); if (fa) fa.onclick = () => { closeSheet(); setTab('rak'); setTimeout(() => { const a = $('#addBtn'); if (a) a.click(); }, 50); };
