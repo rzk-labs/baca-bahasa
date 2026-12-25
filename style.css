@@ -1678,6 +1678,9 @@ ol.steps3 li>img{flex:none;width:48px;height:48px}
 /* #1981: bar bawah reader — 'Akhir' tak terpotong, tombol '<' 48x48 dengan jarak tepi, toast di atas bar */
 .rmid{min-width:3.5em}
 .rmid #pgn{flex-shrink:0;min-width:3.5em;text-overflow:clip}
+/* buku tamat di HP: beri ruang untuk label 'Tamat' di antara tombol, jangan menimpa penanda */
+@media (max-width:430px){.rfoot .rmid:has(#pgn.tamat){min-width:0;margin:0}.rfoot .rmid #pgn.tamat{min-width:0}.rfoot:has(#pgn.tamat) #nx.fin{font-size:.875rem;padding-left:12px;padding-right:12px}}
+@media (max-width:380px){.rfoot:has(#pgn.tamat){gap:4px}}
 .rfoot{min-height:56px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 /* #2080: panah bulat 44px & tombol Menu berikon */
 .rfoot #pv,.rfoot #nx:not(.fin){flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:var(--radius-full);border:1px solid var(--color-border);background:transparent;color:var(--color-text);display:inline-flex;align-items:center;justify-content:center}
@@ -1695,9 +1698,8 @@ body:not(.reading) #view{padding-bottom:var(--view-gap-bawah)}
 .nb-line{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:10px 0 0;padding:8px 12px;border:0;border-radius:var(--radius-xl);background:var(--ice);color:var(--ink);font:600 13px/18px var(--font-body,inherit);text-align:left;cursor:pointer}
 .nb-line svg.i{flex:none;width:18px;height:18px}
 .nb-line .nb-go{flex:none;margin-left:auto;font-weight:700}
-.nb-line .nb-t{flex:1;min-width:0;display:flex;white-space:nowrap}
-.nb-line .nb-n{flex:0 8 auto;min-width:4ch;overflow:hidden;text-overflow:ellipsis}
-.nb-line .nb-r{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+.nb-line .nb-t{flex:1;min-width:0;overflow-wrap:anywhere} /* teks utuh: turun ke baris kedua, bukan dipotong titik-titik */
+.nb-line .nb-n,.nb-line .nb-r{display:inline}
 .nb-line:active{transform:scale(.98)}
 .nb-line:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* #2007: tombol buku berikutnya seragam (Home, kartu akhir reader, sheet Tamat) */

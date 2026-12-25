@@ -24,8 +24,10 @@
 | `img/aset/kosong-peringkat.svg` (0,6 KB) | Home & sheet Leaderboard: "Belum ada yang dapet XP / peserta minggu ini" | Podium tiga balok Biru Es, bintang putus-putus di atas, stabilo Wasabi di dasar | Prinsip buatan tangan & tempel-stiker di docs/referensi-visual.md |
 | `img/aset/kosong-teman.svg` (0,6 KB) | Home, Teman membaca: "Belum mengikuti siapa pun" | Dua buku saling condong berdekatan, hati kecil putus-putus di antaranya | Prinsip buatan tangan & tempel-stiker di docs/referensi-visual.md |
 | `img/aset/stempel-kata.svg` (1,1 KB) | Profil, lencana terbuka: Keepo Pertama, Kolektor, Koleksi 50/100 | Cap tinta bulat, cincin putus-putus, kartu kata + stabilo Wasabi, tekstur kertas halus | referensi-visual.md: tempel-stiker, cap tinta |
-| `img/aset/stempel-baca.svg` (1,2 KB) | Profil, lencana terbuka: Kutu Buku, Level 5 | Cap tinta bulat, buku terbuka + stabilo Wasabi | Sama |
-| `img/aset/stempel-streak.svg` (1,1 KB) | Profil, lencana terbuka: On Fire, Seminggu Nonstop | Cap tinta bulat, api kecil, inti Wasabi | Sama |
+| `img/aset/stempel-baca.svg` (1,2 KB) | Profil, lencana terbuka: Kutu Buku | Cap tinta bulat, buku terbuka + stabilo Wasabi | Sama |
+| `img/aset/stempel-streak.svg` (1,1 KB) | Profil, lencana terbuka: On Fire | Cap tinta bulat, api kecil, inti Wasabi | Sama |
+| `img/aset/stempel-petir.svg` (1,2 KB) | Profil, lencana terbuka: Seminggu Nonstop | Cap tinta bulat, petir Wasabi | Sama |
+| `img/aset/stempel-level.svg` (1,3 KB) | Profil, lencana terbuka: Level 5 | Cap tinta bulat, bintang, inti Wasabi | Sama |
 | `img/aset/error-kata.svg` (0,9 KB) | Tab Kata, layar error "Tab Kata lagi bermasalah" | Doodle: kartu retak zig-zag + plester silang, stabilo Wasabi, latar Biru Es | referensi-visual.md: tempel-stiker, goresan tak sempurna |
 | `img/aset/stempel-ngomong.svg` (1,1 KB) | Profil, lencana terbuka: Berani Ngomong | Cap tinta bulat, gelembung ucap, coretan Wasabi | Sama |
 | `img/aset/stempel-sempurna.svg` (1,1 KB) | Profil, lencana terbuka: Sempurna | Cap tinta bulat, papan target kena | Sama |
