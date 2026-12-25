@@ -1756,3 +1756,6 @@ body:not(.reading) #view{padding-bottom:var(--view-gap-bawah)}
 #hero.hero-done .hd-re{flex-direction:column;align-items:stretch;gap:6px}
 #hero.hero-done .hd-re #hRead{width:100%;min-height:44px;background:rgba(255,255,255,.7);border:0;color:var(--ink);font:600 14px/1.2 var(--font-body,inherit);white-space:normal}
 #endcard #ecr{min-height:44px;flex:1 1 100%}
+/* #2134: 'Tambah buku sendiri' = tombol sekunder jelas (Home Tamat + kartu akhir reader) */
+#hero.hero-done .hd-re #hOwn{width:100%;min-height:44px;background:rgba(255,255,255,.7);border:1.5px solid var(--ink);color:var(--ink);font:600 14px/1.2 var(--font-body,inherit);white-space:normal}
+#endcard #eco{min-height:44px;flex:1 1 100%;border:1.5px solid var(--color-text)}
