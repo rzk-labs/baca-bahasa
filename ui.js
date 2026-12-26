@@ -51,6 +51,10 @@ const ICONS = {
   bolt: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
   star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  layers: '<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  library: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+  gem: '<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+  besok: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M9 15.5h6"/><path d="m13 13 2.5 2.5L13 18"/>',
   flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2A1 1 0 0 1 21 3.6v9.8a1 1 0 0 1-.4.8A6 6 0 0 1 17 15c-3 0-5-2-8-2a6 6 0 0 0-4 1.5"/>',
   lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
@@ -97,6 +101,8 @@ function hitHtml(sent, w) {
   return `${esc(s.slice(0, i))}<mark class="fs-hit">${esc(s.slice(i, i + k.length))}</mark>${esc(s.slice(i + k.length))}`;
 }
 function markDay() { const d = today(); if (!db.days.includes(d)) { db.days.push(d); db.days = db.days.slice(-400); save(); } }
+/* #16: baca ulang buku tamat menghitung hari ini setelah 1 menit baca aktif (buka sebentar saja tetap tidak, #1743) */
+function rereadDay() { if (readSecToday() < 60 || db.days.includes(today())) return false; markDay(); return true; }
 function streak() { let n = 0; const d = new Date(); if (!db.days.includes(today())) d.setDate(d.getDate() - 1); for (; ;) { if (db.days.includes(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } else return n; } }
 function hue(s) { let h = 5381; for (const c of String(s)) h = (Math.imul(h, 33) + c.codePointAt(0)) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h ^= h >>> 12; return h >>> 0; } /* hash seluruh judul: awalan sama tetap beda warna */
 // Sampul brand v9: [latar, teks, aksen inisial]. Plum di atas warna terang, Krem di atas Plum.
@@ -108,15 +114,16 @@ function splitTitle(t) { t = String(t || '').trim(); let m = t.match(/^(.*\S)\s*
 function coverTitle(t) { if (t.length <= 34) return t; const c = t.slice(0, 34), i = c.search(/\s\S*$/); return (i > 12 ? c.slice(0, i) : c).replace(/[\s,;:\-–—]+$/, '') + '…'; }
 /* arti alternatif tanpa pengulangan arti utama (abaikan huruf besar/kecil, spasi, tanda baca); kosong = sembunyikan 'Bisa juga' */
 const altArti = (dict, main) => {
-  const nz = t => String(t || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
-  const seen = new Set(String(main || '').split(/[;,，、；\/]/).map(nz).filter(Boolean)); seen.add(nz(main));
+  /* #16: keterangan dalam kurung & imbuhan ringan (sangatlah = sangat) dianggap arti yang sama */
+  const nz = t => { const s = String(t || '').toLowerCase(), k = (s.replace(/\([^)]*\)/g, ' ').trim() || s).replace(/[\s\p{P}\p{S}]+/gu, ''); return db.my === 'id' && k.length > 6 ? k.replace(/(lah|kah|pun)$/, '') : k; };
+  const seen = new Set(String(main || '').replace(/\([^)]*\)/g, ' ').split(/[;,，、；\/]/).map(nz).filter(Boolean)); seen.add(nz(main));
   const groups = []; let total = 0;
   for (const x of (Array.isArray(dict) ? dict : [])) {
     if (!x || !Array.isArray(x.terms)) continue;
     const pos = typeof x.pos === 'string' ? x.pos : '';
     for (const t of x.terms) {
       if (total >= 40) break;
-      const k = typeof t === 'string' ? nz(t) : ''; if (!k || seen.has(k)) continue;
+      const k = typeof t === 'string' ? nz(t) : ''; if (!k || seen.has(k) || /\s[a-z]$/i.test(t.trim())) continue; /* 'aku s' = potongan rusak */
       let g = groups.find(y => y.pos === pos); if (!g) { g = { pos, terms: [] }; groups.push(g); }
       if (g.terms.length >= 15) continue;
       seen.add(k); g.terms.push(t); total++;
@@ -148,7 +155,7 @@ const isZhSample = b => !!b && b.lang === 'zh-CN' && (b.title === SAMPLES['zh-CN
 const FLAG = { en: '🇬🇧', ja: '🇯🇵', ko: '🇰🇷', 'zh-CN': '🇨🇳', fr: '🇫🇷', de: '🇩🇪', es: '🇪🇸', it: '🇮🇹', nl: '🇳🇱', pt: '🇵🇹', ru: '🇷🇺', ar: '🇸🇦', th: '🇹🇭', hi: '🇮🇳', tr: '🇹🇷', id: '🇮🇩' };
 const langName = l => (FLAG[l] || '') + ' ' + (LANG_ID[l] || (LANGS[l] || [l])[0]);
 /* #1987: satu nama tombol pindah buku di Home, reader, sheet Tamat */
-const nextBkLabel = (from, to) => !to ? 'Coba cerita contoh' : `Mulai buku ${from && to.lang === from.lang ? 'berikutnya' : (LANG_ID[to.lang] || (LANGS[to.lang] || [to.lang])[0])}`;
+const nextBkLabel = (from, to) => !to ? 'Pilih cerita lain' : from && to.lang === from.lang ? 'Buku berikutnya' : `Buku berikutnya (${LANG_ID[to.lang] || (LANGS[to.lang] || [to.lang])[0]})`;
 /* #2007: judul singkat buku tujuan (maks 18 karakter, dipotong di batas kata) */
 const nextBkShort = to => { const t = splitTitle(to && to.title).main || String((to && to.title) || ''); const ch = [...t]; if (ch.length <= 18) return t; const cut = ch.slice(0, 18).join(''); const sp = cut.lastIndexOf(' '); return (sp >= 8 ? cut.slice(0, sp) : cut).replace(/[\s,.:;\-–—]+$/, '') + '…'; };
 const nextBkCjk = to => /^(ja|zh)/i.test((to && to.lang) || '') ? ' cjk' : '';
@@ -258,9 +265,9 @@ const LV5_XP = 4 * 100; /* XP minimum Level 5, selaras level() */
 const BADGE_HOW = { kepo1: 'Ketuk kata di bacaan, lalu Simpan.', kolektor: 'Simpan 10 kata dari bacaanmu.', koleksi50: 'Simpan 50 kata. Kamu bisa!', koleksi100: 'Simpan 100 kata. Koleksi jumbo!', kutubuku: 'Baca 20 halaman di tab Baca.', berani: 'Buka tab Ngomong, selesaikan 1 tantangan.', perfect: 'Skor kalimat 95%+ di tab Ngomong.', boss: 'Kalahin 5 kata sulit di latihan Kata.', otak: 'Hafal 10 kartu di tab Kata.', fire3: 'Baca atau latihan 3 hari berturut-turut.', fire7: 'Jaga streak 7 hari tanpa putus.', lv5: `Kumpulkan XP sampai Level 5 (${LV5_XP} XP).` };
 const BADGES = [
   ['kepo1', 'eye', 'Keepo Pertama', 'Simpan 1 kata', () => countedVocab(null).length >= 1],
-  ['kolektor', 'bm', 'Kolektor', 'Simpan 10 kata', () => countedVocab(null).length >= 10],
-  ['koleksi50', 'bm', 'Koleksi 50', 'Simpan 50 kata', () => countedVocab(null).length >= 50],
-  ['koleksi100', 'star', 'Koleksi 100', 'Simpan 100 kata', () => countedVocab(null).length >= 100],
+  ['kolektor', 'layers', 'Kolektor', 'Simpan 10 kata', () => countedVocab(null).length >= 10],
+  ['koleksi50', 'library', 'Koleksi 50', 'Simpan 50 kata', () => countedVocab(null).length >= 50],
+  ['koleksi100', 'gem', 'Koleksi 100', 'Simpan 100 kata', () => countedVocab(null).length >= 100],
   ['kutubuku', 'book', 'Kutu Buku', 'Baca 20 halaman', () => db.stat.page >= 20],
   ['berani', 'mic', 'Berani Ngomong', 'Selesaikan 1 tantangan', () => db.stat.speak >= 1],
   ['perfect', 'target', 'Sempurna', 'Skor kalimat 95%+', () => db.stat.perfect >= 1],
@@ -281,7 +288,7 @@ const badgeProgress = id => {
 const BADGE_UNIT = { kepo1: 'kata', kolektor: 'kata', koleksi50: 'kata', koleksi100: 'kata', kutubuku: 'halaman', berani: 'tantangan', perfect: 'skor 95%+', boss: 'kata sulit', otak: 'kartu', fire3: 'hari', fire7: 'hari', lv5: 'XP' };
 function nextBadge() {
   let best = null;
-  BADGES.forEach(([id, em, name, desc]) => { if (badgeShown(id)) return; const pr = badgeProgress(id), r = pr ? pr.now / pr.need : 0; if (!best || r > best.r) best = { id, em, name, desc, pr, r }; });
+  BADGES.forEach(([id, em, name, desc]) => { if (badgeShown(id)) return; const pr = badgeProgress(id); if (pr && pr.now >= pr.need) return; /* syarat sudah terpenuhi: jangan diajak lagi */ const r = pr ? pr.now / pr.need : 0; if (!best || r > best.r) best = { id, em, name, desc, pr, r }; });
   if (!best) return null;
   const rem = best.pr ? best.pr.need - best.pr.now : 0;
   const vb = { kepo1: 'simpan', kolektor: 'simpan', koleksi50: 'simpan', koleksi100: 'simpan', kutubuku: 'baca', berani: 'selesaikan', perfect: 'raih', boss: 'kalahin', otak: 'hafal' }[best.id];
@@ -290,7 +297,7 @@ function nextBadge() {
 function nextBadgeHtml() {
   if (!db.books || !db.books.length) return '';
   const n = nextBadge(); if (!n) return '';
-  return `<button type="button" class="nb-line" id="nbLine" aria-haspopup="dialog" aria-label="Lencana berikutnya: Lencana ${esc(n.name)}, ${esc(n.txt)}. Ketuk untuk lihat semua lencana">${ico(n.em)}<span class="nb-t"><b class="nb-n">Lencana ${esc(n.name)}</b><span class="nb-r"> · ${esc(n.txt)}</span></span><span class="nb-go" aria-hidden="true">→</span></button>`;
+  return `<button type="button" class="nb-line" id="nbLine" aria-haspopup="dialog" aria-label="Lencana berikutnya: Lencana ${esc(n.name)}, ${esc(n.txt)}. Ketuk untuk lihat semua lencana">${ico(n.em)}<span class="nb-t"><b class="nb-n">${esc(n.name)}</b><span class="nb-r"> · ${esc(n.txt)}</span></span><span class="nb-go" aria-hidden="true">→</span></button>`;
 }
 function badgeListSheet() {
   openSheet(`<div class="sh-head"><h2>Lencana</h2>${closeBtn}</div><ul class="rules">${BADGES.map(([id, , name, desc]) => { const on = badgeShown(id), pr = on ? null : badgeProgress(id); return `<li><b>${esc(name)}</b>${on ? ' · sudah terbuka' : ` · ${esc(BADGE_HOW[id] || desc)}${pr && pr.need > 1 ? ` (${pr.now}/${pr.need})` : ''}`}</li>`; }).join('')}</ul>`, 'Lencana');
@@ -367,13 +374,13 @@ function celebrate(title, msg, snd = 'win') {
   sfx(snd); confetti(90); vib([20, 40, 20]);
   document.querySelectorAll('.lvlup').forEach(x => x.remove()); toastHide(); /* banner Level tak bertumpuk dengan toast */
   if (snd === 'lvl') { /* #1482: banner ringan di atas layar, tak memblokir ketukan, hilang sendiri ~4 dtk */
-    const b = document.createElement('div'); b.className = 'lvlup lvlbn'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite');
-    b.innerHTML = `<div class="card"><div class="lvl-ic" aria-hidden="true">${ico('trophy')}</div><div class="lvl-tx"><b>${esc(title)}</b><span>${esc(msg)}</span></div><button type="button" class="lime">Lanjut</button></div>`;
+    const b = document.createElement('div'); b.className = 'lvlup lvlbn' + (document.body.classList.contains('reading') ? '' : ' lvltop'); b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite');
+    b.innerHTML = `<div class="card"><div class="lvl-ic" aria-hidden="true">${ico('trophy')}</div><div class="lvl-tx"><b>${esc(title)}</b><span>${esc(msg)}</span></div></div>`;
     document.body.appendChild(b);
     const bye = () => { clearTimeout(t); b.remove(); document.removeEventListener('keydown', onKey); };
     const onKey = e => { if (!b.isConnected) { clearTimeout(t); document.removeEventListener('keydown', onKey); return; } if (e.key === 'Escape') bye(); };
-    const t = setTimeout(bye, 4000);
-    b.querySelector('button').onclick = bye; document.addEventListener('keydown', onKey);
+    const t = setTimeout(bye, 2800);
+    b.firstElementChild.onclick = bye; document.addEventListener('keydown', onKey);
     return;
   }
   const el = document.createElement('div'); el.className = 'lvlup';
@@ -675,6 +682,7 @@ setInterval(() => {
   db.readSec = db.readSec || {}; const d = today(), before = goalDone();
   db.readSec[d] = (+db.readSec[d] || 0) + 1; rdUnsaved++; rdTickPg++;
   const ks = Object.keys(db.readSec).sort(); if (ks.length > 60) delete db.readSec[ks[0]];
+  if (rereadDay()) { rdUnsaved = 0; refreshPills(); }
   if (rdUnsaved >= 15) { rdUnsaved = 0; save(); }
   if (!before && goalDone()) { rdUnsaved = 0; save(); setTimeout(() => notifyLater(() => { afterSheet(() => { toast(`Beres! ${goalMin()} menit hari ini. Besok santai aja.`, 4500); sfx('win'); confetti(50); }); }), 300); }
 }, 1000);
@@ -1101,7 +1109,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v843';
+const APP_VER = 'v844';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1213,7 +1221,7 @@ setTimeout(kirimUlangFeedback, 3000);
 /* judul + penulis dalam kurung ('こころ（夏目漱石）') -> penulis di baris sendiri */
 function heroTitle(t) {
   const p = splitTitle(t);
-  return p.au ? `<span class="t-main">${esc(p.main)}</span> <span class="t-au">${esc(p.au)}</span>` : esc(p.main);
+  return p.au ? `<span class="t-main">${esc(p.main)}</span> <span class="t-au">${/^contoh$/i.test(p.au) ? '(contoh)' : esc(p.au)}</span>` : esc(p.main);
 }
 /* kartu rak: judul (maks 2 baris) & penulis di baris kecil terpisah */
 function shelfTitle(t, author) {
@@ -1293,9 +1301,9 @@ function weekCard() {
   if (db.days.length < 2) return ''; /* hari pertama pengguna: belum ada ringkasan */
   const langs = new Set(db.books.map(b => b.lang));
   const words = kataBaruMinggu(langs); /* hanya kata yang ada di koleksi Kata */
-  const parts = [[pages, 'halaman'], [words, 'kata baru']].filter(c => c[0]).map(c => `<b>${c[0]}</b> ${c[1]}`);
+  const parts = [[pages, 'halaman'], [words, 'kata disimpan']].filter(c => c[0]).map(c => `<b>${c[0]}</b> ${c[1]}`);
   if (!parts.length) return '';
-  return `<div class="wk card" id="wkCard"><div class="wk-h"><span class="wk-g"><span class="wk-t">Minggu ini:</span> ${parts.join(' · ')}</span><button class="ghost wk-x" id="wkX" aria-label="Tutup ringkasan minggu ini (sementara, bukan hapus)">Sembunyikan</button></div></div>`;
+  return `<div class="wk card" id="wkCard"><div class="wk-h"><span class="wk-g"><span class="wk-t">7 hari terakhir:</span> ${parts.join(' · ')}</span><button class="ghost wk-x" id="wkX" aria-label="Tutup ringkasan minggu ini (sementara, bukan hapus)">Sembunyikan</button></div></div>`;
 }
 /* 7 titik: terisi = hari dalam streak berturut sekarang; cincin = hari ini belum baca; pudar = aktif di luar streak */
 function dayAgo(k) { const d = new Date(); d.setDate(d.getDate() - k); return d; } /* aman saat jam musim panas berganti, sama seperti streak() */
@@ -1314,7 +1322,7 @@ function streakInfo() {
   const cur = streak(), ds = db.days.slice().sort();
   let best = 0, run = 0, prev = null, before = 0; /* before = rekor sebelum rangkaian terakhir */
   for (const d of ds) { const nx = prev && Math.round((Date.parse(d) - Date.parse(prev)) / 864e5) === 1; if (!nx && run > before) before = run; run = nx ? run + 1 : 1; if (run > best) best = run; prev = d; }
-  if (!db.days.includes(today()) && cur > 0) return 'Baca hari ini biar lanjut';
+  if (!db.days.includes(today()) && cur > 0) { const s = Math.floor(readSecToday()); return s > 0 && s < 60 ? `Baca ${60 - s} dtk lagi biar lanjut` : 'Baca hari ini biar lanjut'; }
   return best > cur ? `Rekor ${best} hari` : cur >= 3 && cur === before && db.days.includes(today()) ? 'Sama dengan rekormu' : cur >= 3 && cur > before && db.days.includes(today()) ? (before > 0 && cur === before + 1 ? `Rekor baru: ${cur} hari` : `Rekor kamu: ${cur} hari`) : cur === 2 ? 'Dua hari berturut, mantap' : cur > 2 ? 'Terus lanjut, mantap' : cur === 1 ? 'Hari pertama, lanjut besok ya' : 'Mulai hari ini yuk';
 }
 const NUDGE_TXT = 'Ketuk satu kata untuk mulai';
@@ -1389,7 +1397,7 @@ function viewRak() {
     $('#view').innerHTML = `
     ${lanjutCard(cur)}
     <div class="bento" style="margin-top:4px">
-      <div class="tile t-pink wide${pctOf(cur) >= 100 ? ' hero-done' : ''}" id="hero">${pctOf(cur) >= 100 ? `<div class="hd-row"><div class="inf"><div class="t">${heroTitle(cur.title)}</div><div class="sm">Tamat · ${langName(cur.lang)}</div></div></div><div class="hero-act">${other ? (() => { const lb = nextBkLabel(cur, other); /* #1929/#1987: beda bahasa = sebut bahasanya */ /* #1969: label pendek, judul jadi baris kecil */ return `<button class="pri nx-bk" id="hNext" aria-label="${lb}: ${esc(other.title)}"><span class="nx-v">${lb}</span><span class="nx-t${nextBkCjk(other)}" lang="${esc(other.lang)}">${esc(nextBkShort(other))}</span></button>`; })() : '<button class="pri" id="hNext">Coba cerita contoh</button>'}</div><div class="hd-re">${other ? '' : '<button type="button" class="lnk" id="hOwn">Tambah buku sendiri</button>'}<button type="button" class="sec" id="hRead" aria-label="Baca ulang, tanpa XP halaman">Baca ulang (tanpa XP halaman)</button></div></div>` : `<div class="hero">${cover(cur)}<div class="inf"><div class="eyebrow">Lanjut baca · ${bookStatus(cur).label}</div><div class="t">${heroTitle(cur.title)}</div><div class="sm">${langName(cur.lang)}</div><div class="sm hero-pos" id="heroPos">${heroPos(cur)}</div>${lastMark(cur) ? `<button class="hero-mk" id="hMark" aria-label="Buka buku dari penanda yang terakhir dibuat">${ico('bm')} Dari penanda terakhir</button>` : ''}<div class="bar" style="margin-top:12px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bookStatus(cur).pct}" aria-label="Progres buku ${bookStatus(cur).pct} persen"><i style="width:${bookStatus(cur).pct}%"></i></div></div></div>
+      <div class="tile t-pink wide${pctOf(cur) >= 100 ? ' hero-done' : ''}" id="hero">${pctOf(cur) >= 100 ? `<div class="hd-row"><div class="inf"><div class="t">${heroTitle(cur.title)}</div><div class="sm">Tamat · ${langName(cur.lang)}</div></div></div><div class="hero-act">${other ? (() => { const lb = nextBkLabel(cur, other); /* #1929/#1987: beda bahasa = sebut bahasanya */ /* #1969: label pendek, judul jadi baris kecil */ return `<button class="pri nx-bk" id="hNext" aria-label="${lb}: ${esc(other.title)}"><span class="nx-v">${lb}</span><span class="nx-t${nextBkCjk(other)}" lang="${esc(other.lang)}">${esc(nextBkShort(other))}</span></button>`; })() : '<button class="pri" id="hOwn">Tambah buku baru</button>'}</div><div class="hd-re">${other ? '' : '<button type="button" class="sec" id="hNext">Pilih cerita lain</button>'}<button type="button" class="sec" id="hRead" aria-label="Baca ulang dari awal">Baca ulang</button></div></div>` : `<div class="hero">${cover(cur)}<div class="inf"><div class="eyebrow">Lanjut baca · ${bookStatus(cur).label}</div><div class="t">${heroTitle(cur.title)}</div><div class="sm">${langName(cur.lang)}</div><div class="sm hero-pos" id="heroPos">${heroPos(cur)}</div>${lastMark(cur) ? `<button class="hero-mk" id="hMark" aria-label="Buka buku dari penanda yang terakhir dibuat">${ico('bm')} Dari penanda terakhir</button>` : ''}<div class="bar" style="margin-top:12px" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bookStatus(cur).pct}" aria-label="Progres buku ${bookStatus(cur).pct} persen"><i style="width:${bookStatus(cur).pct}%"></i></div></div></div>
         <div class="hero-act"><button class="pri" id="hRead">Gas baca →</button>${other ? `<button class="sec nx-bk" id="hOther" aria-label="${nextBkLabel(cur, other)}: ${esc(other.title)}"><span class="nx-v">${nextBkLabel(cur, other)}</span><span class="nx-t${nextBkCjk(other)}" lang="${esc(other.lang)}">${esc(nextBkShort(other))}</span></button>` : ''}</div></div>`}
     </div>
     <div class="mut sm" style="margin:14px 0 4px">${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
@@ -1409,7 +1417,7 @@ function viewRak() {
     ${pctOf(cur) >= 100 && dueList().length ? '' : mileHtml()}
     <div class="sec-h"><h2>Koleksi kamu</h2><button class="ghost" id="addBtn">+ Tambah</button></div>
     <div class="hscroll">${list.map(b => `<div class="bk" data-open="${b.id}">${cover(b)}${shelfTitle(b.title, b.author)}<div class="m">${langName(b.lang)} · ${bookStatus(b).txt}</div>${isZhSample(b) ? `<span class="hsk-lbl" role="img" aria-label="${HSK_ARIA}">HSK 1-3</span>` : ''}${kbHtml(b)}
-      <div class="bk-act">${pctOf(b) >= 100 ? `<button class="sec bk-re" data-reread="${b.id}" aria-label="Baca ulang, tanpa XP halaman: ${esc(b.title)}">Baca ulang (tanpa XP halaman)</button>` : ''}<button class="del" data-menu="${b.id}" aria-label="Menu cerita: ${esc(b.title)}" aria-haspopup="dialog">${ico('more')}</button></div></div>`).join('')}</div>`;
+      <div class="bk-act">${pctOf(b) >= 100 ? `<button class="sec bk-re" data-reread="${b.id}" aria-label="Baca ulang dari awal: ${esc(b.title)}">Baca ulang</button>` : ''}<button class="del" data-menu="${b.id}" aria-label="Menu cerita: ${esc(b.title)}" aria-haspopup="dialog">${ico('more')}</button></div></div>`).join('')}</div>`;
     db.books.forEach(ensureKb);
     db.books.forEach(ensureUnits); /* bobot bab buku lama dihitung sekali; Home digambar ulang bila berubah */
     const open = t => { db.cur = cur.id; save(); setTab(t); };
@@ -1433,7 +1441,7 @@ function viewRak() {
     const lvc = $('#lvCard'); if (lvc) { /* #1595: kartu Level = tombol; ketuk buka sheet 'Cara dapat XP' */
       /* #1636: kartu Target pakai sheet yang sama + contoh kegiatan. Halaman cuma dihitung PG_CAP (10) XP ke target, jadi sisanya dari kata/Ngomong */
       const contohTarget = `<p class="xp-eg"><b>Target ${goalMin()} menit baca hari ini.</b> ${goalTodayText()}. Waktu dihitung saat halaman terbuka dan kamu aktif. Kira-kira ${Math.max(1, Math.round(goalMin() / 2.5))} halaman. Ubah target di Pengaturan.</p>`;
-      const bukaXp = (target) => openSheet(`<div class="sh-head"><h2>${target === true ? `Target ${goalMin()} menit baca` : 'Cara dapat XP'}</h2>${closeBtn}</div>${target === true ? contohTarget : ''}<ul class="rules xp-how"><li>Baca halaman: +2 XP (+5 saat pindah bab)</li><li>Simpan kata, atau ulang kata: +2 XP, +3 XP</li><li>Tamatkan buku: +10 XP</li><li>Latihan Ngomong: +2 sampai +15 XP</li><li>Login di HP lain: XP ikut disamakan</li></ul><div class="mut sm xp-mine">XP kamu: ${esc(xpRinci())}</div>`, 'Cara dapat XP');
+      const bukaXp = (target) => openSheet(`<div class="sh-head"><h2>${target === true ? `Target ${goalMin()} menit baca` : 'Cara dapat XP'}</h2>${closeBtn}</div>${target === true ? contohTarget : ''}<ul class="rules xp-how"><li>Baca halaman: +2 XP (+5 saat pindah bab)</li><li>Simpan kata, atau ulang kata: +2 XP, +3 XP</li><li>Tamatkan buku: +10 XP</li><li>Baca ulang buku tamat: menit baca dihitung, XP halaman tidak</li><li>Latihan Ngomong: +2 sampai +15 XP</li><li>Login di HP lain: XP ikut disamakan</li></ul><div class="mut sm xp-mine">XP kamu: ${esc(xpRinci())}</div>`, 'Cara dapat XP');
       lvc.onclick = bukaXp;
       lvc.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bukaXp(); } };
       const gc = $('#goalCard'); if (gc) {
@@ -1782,7 +1790,7 @@ function restartBook(b) {
   const ts = tamatSeen;
   tamatSeen = ''; b.pos = 0; b.si = 0; b.pct = 1; b.frac = 0; b.fracPos = 0; RD.quiet = true; save();
   /* doneAt tidak disentuh: XP tamat tak dobel, Urungkan pun tak mengubahnya */
-  toast('Mulai dari awal. Tanpa XP halaman.', 5000, { label: 'Urungkan', fn: () => { Object.assign(b, prev); tamatSeen = ts; RD.quiet = true; save(); db.cur = b.id; setTab('baca'); viewBaca(); } });
+  toast('Mulai lagi dari halaman pertama.', 5000, { label: 'Urungkan', fn: () => { Object.assign(b, prev); tamatSeen = ts; RD.quiet = true; save(); db.cur = b.id; setTab('baca'); viewBaca(); } });
 }
 /* saran berikutnya: buku belum selesai, bahasa sama, panjang mirip/sedikit lebih panjang (belum ada data level buku) */
 function nextBooks(b) {
@@ -1814,10 +1822,10 @@ function finishBook(b) {
   const list = ws.slice(0, 8).map(v => `<div class="vitem"><div class="inf"><div class="w1" dir="auto" lang="${esc(v.lang)}">${esc(v.w)}</div><div class="t1">${v.t ? esc(v.t) : '<i>belum ada arti</i>'}</div></div></div>`).join('');
   const pend = kataSesiBaru(b, [...SESSW.values()].filter(e => e.bid === b.id)).length; /* kata diketuk sesi ini, belum disimpan (sumber sama dgn sessRecap) */
   const total = countedVocab(null).length; /* untuk tombol Lihat kata saja; jumlah kata di sheet = ws (sumber catatan sesi) */
-  const ring = [b.total > 1 ? `${b.total} ${secWord(b, 0).toLowerCase()}` : '', /* #1674: b.total = jumlah Bagian, bukan halaman layar */ ws.length ? `${ws.length} kata baru` : (pend ? `${pend} kata belum disimpan` : ''), ulang ? 'Baca ulang: tanpa XP halaman' : ''].filter(Boolean).join(' · ');
+  const ring = [b.total > 1 ? `${b.total} ${secWord(b, 0).toLowerCase()}` : '', /* #1674: b.total = jumlah Bagian, bukan halaman layar */ ws.length ? `${ws.length} kata baru` : (pend ? `${pend} kata belum disimpan` : ''), ulang ? 'Baca ulang' : ''].filter(Boolean).join(' · ');
   const nx = nextBooks(b);
   const nPaham = SESSP.bid === b.id && SESSP.t === SESS.t ? SESSP.set.size : 0, nTap = ws.length + pend;
-  const pahamTxt = nTap ? `${nTap} kata ditambah ke Kata.${nPaham ? ` ${nPaham} kata dianggap paham.` : ''}` : nPaham ? 'Tidak ada kata yang kamu ketuk. Semuanya dianggap paham.' : '';
+  const pahamTxt = ws.length ? `${ws.length} kata ditambah ke Kata.${nPaham ? ` ${nPaham} kata dianggap paham.` : ''}` : nTap ? (nPaham ? `${nPaham} kata dianggap paham.` : '') : nPaham ? 'Tidak ada kata yang kamu ketuk. Semuanya dianggap paham.' : '';
   const none = !ws.length && !pend; /* tak ada kata baru: Buku baru jadi tombol utama */
   const nx1 = nx[0];
   const acts = [];
@@ -1998,7 +2006,7 @@ async function viewBaca() {
       });
     }
     /* #1709: kata + tanda baca penutup/pemisah (termasuk "—," dan ".”") dibungkus .nb nowrap; pembuka ikut kata berikutnya; "-" antar kata menyatukan keduanya */
-    const wHtml = (t, i) => { const r = rtMap.get(t.t.toLowerCase()), part = isParticle(b.lang, t.t); return `<span role="button" tabindex="-1" class="w${(!part && savedSet.has(t.t.toLowerCase()) && !isPaham(b.lang, t.t)) || inPhrase.has(i) ? ' saved' : ''}${hafalSet.has(t.t.toLowerCase()) ? ' hafal' : ''}${!part && kosongSet.has(t.t.toLowerCase()) ? ' noarti' : ''}${gagalSet.has(gagalKey(b.lang, t.t)) ? ' gagal' : ''}${isOften(t.t) ? ' often' : ''}${!part && kenalOk(t.t) ? ' kenal' : ''}">${r ? `<ruby>${esc(t.t)}<rt data-r="${esc(r)}"></rt></ruby>` : esc(t.t)}</span>`; };
+    const wHtml = (t, i) => { const r = rtMap.get(t.t.toLowerCase()), part = isParticle(b.lang, t.t); return `<span role="button" tabindex="-1" class="w${(!part && savedSet.has(t.t.toLowerCase()) && !isPaham(b.lang, t.t) && !isUmum(b.lang, t.t)) || inPhrase.has(i) ? ' saved' : ''}${hafalSet.has(t.t.toLowerCase()) ? ' hafal' : ''}${!part && kosongSet.has(t.t.toLowerCase()) ? ' noarti' : ''}${gagalSet.has(gagalKey(b.lang, t.t)) ? ' gagal' : ''}${isOften(t.t) ? ' often' : ''}${!part && kenalOk(t.t) ? ' kenal' : ''}">${r ? `<ruby>${esc(t.t)}<rt data-r="${esc(b.lang === 'zh-CN' && !isNama(b, t.t) ? r.toLowerCase() : r)}"></rt></ruby>` : esc(t.t)}</span>`; };
     const rtl = RTL_LANGS.includes(b.lang);
     const noSpace = !rtl && /^(ja|zh|th)/.test(b.lang); /* #1781: tanpa spasi: satu .nb = satu kata + tanda baca menempel */
     /* #1727: ja/zh/th: kata beruntun tak digabung ke satu .nb; .nb hanya kata + tanda baca yang menempel (tercakup logika di bawah) */
@@ -2588,12 +2596,9 @@ function showPage(p, anim = true) {
     }
     if (tamat) { pgn.setAttribute('aria-label', 'Tamat. ' + secFull); pgn.title = 'Buku sudah Tamat. ' + secFull; }
     if (tamat) {
-      fill(['Tamat']); pgn.innerHTML = ico('check', 'ck') + pgn.innerHTML;
-      /* bar sempit: buang centang dulu, lalu kecilkan huruf, supaya 'Tamat' tak terpotong jadi 'Tama' */
-      const muat = () => { const r = document.createRange(); r.selectNodeContents(pgn); return r.getBoundingClientRect().width <= pgn.clientWidth + 0.5; };
-      const pas = () => { if (!pgn.isConnected || !pgn.classList.contains('tamat') || muat()) return; const c = pgn.querySelector('.ck'); if (c) c.remove(); if (!muat()) pgn.querySelectorAll('.nw').forEach(x => { x.style.fontSize = '.75rem'; }); if (!muat()) pgn.innerHTML = ''; /* tetap tak muat (HP sangat sempit): tombol 'Baca ulang' sudah menandai tamat */ };
-      requestAnimationFrame(pas); setTimeout(pas, 350); if (document.fonts && document.fonts.ready) document.fonts.ready.then(pas);
-    } /* #1630: selalu 'Tamat' utuh, tanpa ' · N/N' yang bisa terpotong; jumlah halaman ada di aria-label & title */
+      /* #16: buku tamat menampilkan nomor halaman; kata 'Tamat' ada di kartu akhir, bukan label mirip tombol */
+      pgn.innerHTML = nw((b.total || 1) > 1 ? secShort : `${RD.page + 1}/${RD.n}`);
+    }
     else {
       /* #2129: ukur ulang setelah bar & font siap; cadangan terakhir = angka saja ('12/12'), kata lengkap ada di title & aria-label */
       const ov = () => pgn.scrollWidth > pgn.clientWidth + 1;
@@ -2660,16 +2665,21 @@ function endCard(b, last) {
   const old = $('#endcard'); if (old) old.remove();
   const cols = $('#cols'); if (!cols) return;
   ecWatch(vp, cols);
-  if (!last || b.doneAt) return; /* #1899: buku Tamat sudah punya 'Baca ulang' di bar bawah */
+  if (!last) return;
   if (!$('#sheet').classList.contains('hide')) return; /* #1355 + #1415: sheet (Tamat / arti kata) terbuka → kartu disembunyikan, tak menutup teks */
-  if (tamatSeen === b.id + ':' + SESS.t) return; /* #1560: sheet Tamat sudah muncul/ditutup di buku ini → satu aksi 'Buku baru' saja (di sheet) */
+  if (!b.doneAt && tamatSeen === b.id + ':' + SESS.t) return; /* #1560: sheet Tamat sudah muncul/ditutup di buku ini → satu aksi 'Buku baru' saja (di sheet) */
   const nx = nextBooks(b)[0];
   const c = document.createElement('div'); c.id = 'endcard'; c.className = 'endcard'; c.setAttribute('role', 'note');
-  c.innerHTML = `<p class="ec-end" id="ecend" hidden>Tamat. Sampai sini dulu.</p>${nx ? `<button class="sec nx-bk" id="ecn" aria-label="${nextBkLabel(b, nx)}: ${esc(nx.title)}" title="${esc(nx.title)}"><span class="nx-v">${nextBkLabel(b, nx)}</span><span class="nx-t${nextBkCjk(nx)}" lang="${esc(nx.lang)}">${esc(nextBkShort(nx))}</span></button>` : `<button class="sec" id="ecn">${nextBkLabel(b, nx)}</button>`}${nx ? '' : '<button class="lnk" id="eco">Tambah buku sendiri</button>'}<button class="sec" id="ecr" aria-label="Baca ulang, tanpa XP halaman">Baca ulang (tanpa XP halaman)</button>`;
+  c.innerHTML = `<p class="ec-end" id="ecend" hidden>Tamat. Sampai sini dulu.</p>${nx ? `<button class="sec nx-bk" id="ecn" aria-label="${nextBkLabel(b, nx)}: ${esc(nx.title)}" title="${esc(nx.title)}"><span class="nx-v">${nextBkLabel(b, nx)}</span><span class="nx-t${nextBkCjk(nx)}" lang="${esc(nx.lang)}">${esc(nextBkShort(nx))}</span></button>` : `<button class="sec" id="ecn">${nextBkLabel(b, nx)}</button>`}${nx ? '' : '<button class="lnk" id="eco">Tambah buku sendiri</button>'}<button class="sec" id="ecr" aria-label="Baca ulang dari awal">Baca ulang</button>`;
+  if (b.doneAt) { /* #16: rayakan di halaman terakhir; 'Baca buku lain' sudah ada di bar bawah */
+    const nk = countedVocab(b.lang, 0, b.title).length;
+    c.classList.add('ec-done');
+    c.innerHTML = `<p class="ec-win"><b>Tamat! Keren banget 🎉</b><span>${nk ? `${nk} kata dari buku ini sudah kamu simpan.` : 'Kamu sudah baca buku ini sampai akhir.'}</span></p><button class="sec" id="ecr" aria-label="Baca ulang dari awal">Baca ulang</button>`;
+  }
   c.onclick = c.onpointerdown = c.ontouchstart = e => e.stopPropagation();
   vp.append(c);
   $('#ecr').onclick = () => { restartBook(b); viewBaca(); };
-  $('#ecn').onclick = () => { if (nx) { db.cur = nx.id; save(); setTab('baca'); } else { setTab('rak'); setTimeout(openSampleSheet, 50); } };
+  if ($('#ecn')) $('#ecn').onclick = () => { if (nx) { db.cur = nx.id; save(); setTab('baca'); } else { setTab('rak'); setTimeout(openSampleSheet, 50); } };
   const eo = $('#eco'); if (eo) eo.onclick = () => { setTab('rak'); setTimeout(() => { const a = $('#addBtn'); if (a) a.click(); }, 50); };
   /* tampil hanya bila ruang kosong di bawah SEMUA teks halaman aktif cukup; jangan pernah menimpa teks */
   /* #1509: ukur di posisi AKHIR geseran (transform masih beranimasi saat showPage/closeSheet) supaya kartu tak menimpa teks */
@@ -2881,7 +2891,7 @@ function toggleMenu(keep) {
    Satu kata berdenyut + bar petunjuk di luar teks. Hilang saat kata diketuk / Lewati / pindah halaman. */
 let guideLive = '';
 function guideOn(b) {
-  if (!b || !isShortSample(b)) return false;
+  if (!b || b.doneAt || !isShortSample(b)) return false;
   if (guideLive === b.id) return true;
   if (db.fwGuide || db.books.length !== 1 || (b.pos || 0) > 0 || (b.pg || 0) > 0) return false;
   guideLive = b.id; db.fwGuide = 'seen'; save(); return true;
@@ -2974,7 +2984,7 @@ function showFreq(word, b) {
   const k = norm(word);
   if (!k || /\s/.test(word.trim())) { box.textContent = ''; return; }
   const f = freqOf(b), n = f.map.get(k) || 0;
-  box.textContent = n >= 3 ? `Muncul ${n}× ${f.part ? 'di bagian yang sudah dibuka' : 'di buku ini'}` : '';
+  box.textContent = n >= 3 && !isKataSampah(b.lang, word) ? `Muncul ${n}× ${f.part ? 'di bagian yang sudah dibuka' : 'di buku ini'}` : '';
 }
 const sugSeen = new Set();
 /* Ketukan di celah/tanda baca/tepi kata -> kata terdekat (maks 20px), tampilan teks tak berubah */
@@ -3018,7 +3028,7 @@ async function onWord(el, lastEl) {
   openSheet(`
     <div class="sh-head"><span class="stepchip">Arti kata</span>${closeBtn}</div>
     <div class="wd"><b id="wword" dir="auto" lang="${esc(b.lang)}">${esc(word)}</b><button class="icon tint" id="sw" aria-label="Dengerin kata">${ico('vol')}</button><span class="wex" role="group" aria-label="Perluas jadi frasa"><button class="icon tint wexb" id="wexl" aria-label="Tambah kata sebelumnya" title="Tambah kata sebelumnya">‹</button><span class="wexlbl" aria-hidden="true">frasa</span>${['ja', 'zh-CN', 'zh'].includes(b.lang) && [...word].length > 1 && !el.querySelector('ruby') ? '<button class="icon tint wexb" id="wsplit" aria-label="Pecah per huruf" title="Pecah per huruf">✂</button>' : ''}<button class="icon tint wexb" id="wexp" aria-label="Tambah kata berikutnya" title="Tambah kata berikutnya">›</button></span></div>
-    ${ttsNote(b.lang)}
+    ${b.lang === 'ja' && !/\p{Script=Han}/u.test(word) ? '' : ttsNote(b.lang)}
     <div class="wmeta"><span class="pos" id="wpos"></span><span class="hskc" id="whsk"></span><span id="wbaca"></span><span id="wbase"></span><span id="wpart"></span></div>
     <div class="wkira" id="wkira" hidden></div>
     <div class="offnet" id="woff" role="status" hidden></div>
@@ -3026,11 +3036,11 @@ async function onWord(el, lastEl) {
     <div class="wnote"><span id="wlook"></span><span class="wfreq" id="wfreq"></span><span class="wtap" id="wtap"></span></div>
     <div class="whint" id="whint" hidden></div>
     ${db.seenExpHint ? '' : '<div class="mut sm" id="wonce">Mau lebih dari satu kata? Ketuk ‹ ›</div>'}
+    <div class="wact" role="group" aria-label="Aksi kata"><button class="pri" id="wsave">${saveLbl()}</button><button class="hardbtn hardic" id="whard" type="button" aria-pressed="false" aria-label="Ulang besok" title="Ulang besok">${ico('besok')}<span>Ulang besok</span></button></div>
     <div class="wsug" id="wsug" hidden></div>
     <div class="dict" id="wdict"></div>
     <div class="walt" id="walt"></div>
-    <div class="wact" role="group" aria-label="Aksi kata"><button class="pri" id="wsave">${saveLbl()}</button><button class="hardbtn hardic" id="whard" type="button" aria-pressed="false" aria-label="Ulang besok" title="Ulang besok">${ico('flag')}<span>Ulang besok</span></button><button class="sec" id="wkenal" hidden></button><button class="sec" id="whafal" type="button" hidden></button><button class="sec" id="wnama" type="button" hidden></button></div>
-    <div class="wact2"><button class="ghost" data-close id="wdone">Selesai</button><button class="ghost" id="wtanda" type="button">Tandai &amp; lanjut</button><button class="ghost" id="wnext">${ico('eye')} Masih bingung? Lihat kalimatnya</button></div>`, 'Arti kata');
+    <div class="wact2"><button class="ghost" id="wnext">${ico('eye')} Lihat kalimatnya</button><details class="wlain"><summary>Lainnya</summary><div class="wlain-b"><button class="sec" id="wkenal" hidden></button><button class="sec" id="whafal" type="button" hidden></button><button class="sec" id="wnama" type="button" hidden></button><button class="sec" id="wtanda" type="button">Simpan &amp; tutup</button></div></details></div>`, 'Arti kata');
   const kenalLbl = () => isKenal(b.lang, word) ? `${ico('bmcheck')} Belum kenal` : 'Sudah kenal';
   const updHard = () => { const h = $('#whard'); if (!h) return; h.hidden = isNama(b, word); const on = db.vocab.some(v => v.hard && sameVocab(v, b.lang, word)), t = on ? 'Batal ulang besok' : 'Ulang besok'; h.classList.toggle('on', on); h.setAttribute('aria-pressed', String(on)); h.setAttribute('aria-label', t); h.title = t; const sp = h.querySelector('span'); if (sp) sp.textContent = t; };
   const updKenal = () => { updHard(); const k = $('#wkenal'); if (!k) return; k.hidden = isSaved() || isNama(b, word); k.innerHTML = kenalLbl(); updHafal(); };
@@ -3048,7 +3058,7 @@ async function onWord(el, lastEl) {
   $('#sw').onclick = () => speak(word, b.lang, 0.8);
   award(1, 'look');
   const bumpLook = () => { db.looks = db.looks || {}; const k = b.lang + '|' + word.toLowerCase(); const n = db.looks[k] = (db.looks[k] || 0) + 1; save(); bumpSentLook(b.id, 'kata'); const e = $('#wlook'); if (e) e.textContent = ''; };
-  const baseLabel = (w, lang, base) => { const x = baseOf(w, base); if (x) return 'Bentuk dasar: ' + x; const g = baseOf(w, guessBase(w, lang)); return g ? 'Bentuk dasar: ' + g + ' (tebakan)' : ''; };
+  const baseLabel = (w, lang, base) => { const x = baseOf(w, base); if (x) return 'Bentuk dasar: ' + x; const g0 = baseOf(w, guessBase(w, lang)), g = g0 && (euTakBeraturan(w, lang) || freqOf(b).map.has(norm(g0))) ? g0 : ''; /* #16: tebakan hanya bila terbukti kata utuh (ada di buku / daftar tak beraturan) */ return g ? 'Bentuk dasar: ' + g + ' (tebakan)' : ''; };
   const setTx = (sel, t) => { const e = $(sel); if (e) { e.textContent = t; if (sel === '#wtr') arriveFx(e); } };
   const setWBaca = t => { const e = $('#wbaca'); if (!e) return; e.dataset.b = t; e.textContent = db.showBaca ? t : ''; if (!t) kiraPaint(false); };
   /* #2058: cara baca Jepang jujur: 'perkiraan' bila bukan dari kamus lokal, 'belum ada' bila kosong, plus Cek ulang */
@@ -3058,8 +3068,8 @@ async function onWord(el, lastEl) {
     let guess = false;
     if (has) { try { guess = !(await jaLookup(word, 'ja')); } catch (x) { guess = true; } }
     if (!$('#wkira')) return;
-    const msg = has ? (guess ? '<span class="kira-tag">perkiraan</span> <span class="mut sm">Suara HP kadang salah baca kanji.</span>' : '') : '<span class="mut sm">Cara baca belum ada, jangan andalkan suara saja.</span>';
-    e.hidden = !msg; e.innerHTML = msg ? msg + ` <button class="ghost kira-btn" type="button" id="wkirabtn"${busy ? ' disabled' : ''}>${busy ? 'Mengecek…' : 'Cek ulang'}</button>` : '';
+    const msg = has ? (guess ? '<span class="kira-tag">perkiraan</span>' : '') : '<span class="mut sm">Cara baca belum ada, jangan andalkan suara saja.</span>';
+    e.hidden = !msg; e.innerHTML = msg ? msg + ` <button class="ghost kira-btn" type="button" id="wkirabtn"${busy ? ' disabled' : ''}>${busy ? 'Mengecek…' : 'Cek cara baca'}</button>` : '';
     const bt = $('#wkirabtn'); if (bt) bt.onclick = async () => {
       kiraPaint(has, true);
       try { const r = await translate(qWord(), b.lang, db.my, null, true); if (!$('#wkira')) return; const t = bacaDisp(word, bacaShow(word, r.baca, b.lang)); setWBaca(t); isiKosong(r); kiraPaint(!!t); }
@@ -3144,22 +3154,24 @@ async function onWord(el, lastEl) {
       const cur = norm(curT() || r.text);
       let flat = [], body = '';
       const wasOpen = {}; el.querySelectorAll('details.wfold').forEach(x => { wasOpen[x.dataset.k] = x.open; });
-      const chip = (t, i) => { const on = norm(t) === cur; return `<button class="wchip${on ? ' on' : ''}" type="button" data-i="${i}" dir="auto"${on ? ' aria-pressed="true"' : ''}${i >= 6 && !on ? ' hidden' : ''}>${on ? '<span aria-hidden="true">✓ </span>' : ''}${esc(t)}</button>`; };
+      const chip = (t, i) => { const on = norm(t) === cur; return `<button class="wchip${on ? ' on' : ''}" type="button" data-i="${i}" dir="auto"${on ? ' aria-pressed="true"' : ''}${i >= 3 && !on ? ' hidden' : ''}>${on ? '<span aria-hidden="true">✓ </span>' : ''}${esc(t)}</button>`; };
       if (kind.st === 'muat') body = '<div class="wchips" role="status" aria-label="Lagi memuat arti lain"><span class="wchip wskel"></span><span class="wchip wskel"></span><span class="wchip wskel"></span></div>';
       else if (kind.st === 'gagal') body = '<div class="wchips-msg"><span class="mut sm">Arti lain belum bisa dimuat</span> <button class="ghost wretry" type="button" id="wacoba">Coba lagi</button></div>';
       else if (kind.phrase && (kind.st === 'satu' || kind.st === 'kosong')) body = `<div class="wchips-msg"><span class="mut sm">Frasa ini cuma punya satu arti.</span>${kind.pk && kind.pk.length ? ' <button class="ghost wretry" type="button" id="wpk">' + (kind.pkOpen ? 'Sembunyikan arti per kata' : 'Lihat arti per kata') + '</button>' : ''}</div>${kind.pkOpen && kind.pk && kind.pk.length ? `<div class="wchips-h">Per kata (bukan arti frasa)</div><ul class="mut sm" style="margin:0 0 6px;padding-left:18px">${kind.pk.map(x => `<li><span dir="auto" lang="${esc(b.lang)}">${esc(x.w)}</span> → <span dir="auto">${esc(x.t)}</span></li>`).join('')}</ul>` : ''}`;
       else if (kind.st === 'satu') body = '<div class="wchips-msg"><span class="mut sm">Belum ada arti lain untuk kata ini</span></div>';
       else if (kind.st === 'kosong') body = '<div class="wchips-msg"><span class="mut sm">Belum ada arti lain untuk kata ini</span> <button class="ghost wretry" type="button" id="wakosong">Terjemahkan ulang</button></div>';
       else {
-        flat = kind.ph.length ? kind.ph : chipList(kind.dd);
-        body = `<div class="wchips" role="group" aria-label="Arti lain">${flat.map(chip).join('')}${flat.length > 6 ? `<button class="wchip wmore" type="button" id="wmore">Lihat semua (${flat.length})</button>` : ''}</div>`;
+        flat = kind.ph.length ? kind.ph : altFlat(altArti(kind.dd, r.text).map(g => ({ pos: g.pos, terms: g.terms.slice(0, 8) })));
+        if (!kind.ph.length && flat.length && cur !== norm(r.text)) flat = [r.text, ...flat]; /* arti awal bisa dipilih lagi */
+        body = `<div class="wchips" role="group" aria-label="Arti lain">${flat.map(chip).join('')}${flat.length > 3 ? `<button class="wchip wmore" type="button" id="wmore">Lihat semua (${flat.length})</button>` : ''}</div>`;
       }
       const exs = kind.st === 'ada' ? (Array.isArray(kind.ex) ? kind.ex : []).filter(t => typeof t === 'string' && t).slice(0, 3).map(t => `<div class="semua-ex" dir="auto" lang="${esc(b.lang)}">${esc(t).replace(/‹/g, '<b>').replace(/›/g, '</b>')}<div class="semua-id" dir="auto" lang="${esc(db.my)}"></div><small>contoh otomatis</small></div>`).join('') : '';
       const cut = (() => { if (lo === hi || NOSPACE.has(b.lang) || b.lang !== 'en') return ''; const ws2 = qWord().toLowerCase().split(/\s+/).map(x => x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')), CJ = new Set(['and', 'or', 'but', 'the', 'of', 'to']), f = ws2[0], l = ws2[ws2.length - 1]; return CJ.has(l) ? l : CJ.has(f) ? f : ''; })();
       const cutH = cut ? `<div class="wcut" role="note">Frasa terpotong? Coba hapus "${esc(cut)}"</div>` : '';
       const fold = (k, t, inner) => `<details class="wfold" data-k="${k}"${wasOpen[k] ? ' open' : ''}><summary>${t}</summary>${inner}</details>`;
       /* Arti lain SELALU tampil terbuka (tidak dilipat); hanya 'Frasa & contoh' yang dilipat */
-      el.innerHTML = `${cutH}${H + body}${exs ? fold('ex', 'Frasa &amp; contoh', exs) : ''}<div class="mut sm">${kind.st === 'ada' && kind.src ? esc(kind.src) : ''}Terjemahan mesin, bisa keliru.</div>${r.fbErr ? `<div class="mut sm">Pakai layanan cadangan (Google gagal: ${esc(r.fbErr)}).</div>` : ''}`;
+      const umum = lo === hi && isKataSampah(b.lang, word); /* #16: kata fungsi (of, に): satu arti saja */
+      el.innerHTML = `${cutH}${umum || (kind.st === 'ada' && !flat.length) ? '' : H + body}${exs ? fold('ex', 'Frasa &amp; contoh', exs) : ''}<div class="mut sm">${kind.st === 'ada' && kind.src ? esc(kind.src) : ''}Terjemahan mesin, bisa keliru.</div>${r.fbErr ? `<div class="mut sm">Pakai layanan cadangan (Google gagal: ${esc(r.fbErr)}).</div>` : ''}`;
       el.querySelectorAll('.wchip[data-i]').forEach(x => x.onclick = () => { const t = flat[+x.dataset.i]; if (t) pickArti(t); });
       /* terjemahan contoh frasa: satu per satu di latar, diisi ke bawah tiap contoh (tampilan saja) */
       if (kind.st === 'ada' && navigator.onLine !== false) {
@@ -4126,7 +4138,7 @@ function deck(kb) {
         <div class="tap" id="tapl">Ingat dulu artinya</div></div></div>
     <div class="deck-act" id="actFront"><button class="yes full" id="fShow" type="button">${ico('eye')}Lihat arti</button></div>
     <div class="deck-act three hide" id="actBack"><button class="no" id="fNo" type="button"><span class="dl">${ico('x')}Lupa</span><span class="when">nanti lagi</span></button><button class="mid" id="fMaybe" type="button"><span class="dl">Ragu</span><span class="when">sebentar lagi</span></button><button class="yes" id="fYes" type="button"><span class="dl">${ico('check')}Hafal</span><span class="when">${(v.lv || 0) >= REVIEW_DAYS.length ? 'tuntas' : REVIEW_DAYS[v.lv || 0] + ' hari'}</span></button></div>
-    <div class="center" style="margin-top:6px"><button class="hardbtn${v.hard ? ' on' : ''}" id="fHard" type="button" aria-pressed="${!!v.hard}">${ico('flag')}<span>${v.hard ? 'Batal ulang besok' : 'Ulang besok'}</span></button></div>
+    <div class="center" style="margin-top:6px"><button class="hardbtn${v.hard ? ' on' : ''}" id="fHard" type="button" aria-pressed="${!!v.hard}">${ico('besok')}<span>${v.hard ? 'Batal ulang besok' : 'Ulang besok'}</span></button></div>
     <div class="mut sm center" style="margin-top:6px">${deckHint ? esc(deckHint) : 'Ingat dulu, baru buka · geser kanan = hafal, kiri = lupa'}</div>${quickRun ? `<div class="center" style="margin-top:6px"><button class="ghost" id="q3Close" type="button">${quickHard ? 'Tutup ulang kata sulit' : 'Tutup latihan ekstra'}</button></div>` : ''}${deckLv ? `<div class="center" style="margin-top:6px"><span class="mut sm">Hanya HSK ${deckLv}</span> <button class="ghost" id="hskAll" type="button">Semua level</button></div>` : ''}`;
   if ($('#hskAll')) $('#hskAll').onclick = () => { deckLv = 0; viewKata(); };
   if ($('#q3Close')) $('#q3Close').onclick = () => { quickRun = null; quickExtra = false; quickHard = false; viewKata(); };

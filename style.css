@@ -565,7 +565,7 @@ body.reading .lvlup.lvlbn{bottom:calc(env(safe-area-inset-bottom) + var(--space-
 .cols .s.hl{background:var(--color-hl-sentence);border-radius:4px}
 .cols .w ruby{ruby-position:over}
 .cols .w rt{font-size:max(.5em,10px);line-height:1.1;font-weight:500;letter-spacing:0;color:var(--color-text-muted);-webkit-user-select:none;user-select:none}
-.cols .w rt::before{content:attr(data-r)}
+.cols .w rt::before{content:attr(data-r);padding:0 .3em} /* #16: jarak antar pinyin */
 /* penanda kata (tenang): disimpan = garis bawah solid tipis, sering diketuk = garis putus-putus, kenal = pudar, wasabi hanya kata aktif (.sel) */
 .cols .w{-webkit-box-decoration-break:clone;box-decoration-break:clone;text-decoration-skip-ink:auto}
 .cols .w.saved{text-decoration-line:underline;text-decoration-style:solid;text-decoration-color:var(--color-text);text-decoration-thickness:1.5px;text-underline-offset:.2em}
@@ -1694,7 +1694,7 @@ body:not(.reading) #view{padding-bottom:var(--view-gap-bawah)}
 #sheet[aria-label="Tamat"]{padding-bottom:calc(env(safe-area-inset-bottom) + var(--space-8))}
 /* #2117: toast info bisa diketuk tutup; di Home tampil di bawah header, bukan menimpa kartu bawah */
 #toast.tinfo{cursor:pointer}
-#toast.ttop{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(--top-h,56px) + var(--space-2,8px))}
+#toast.ttop{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px)} /* #16: menimpa bar logo, bukan judul buku atau tombol */
 .nb-line{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:10px 0 0;padding:8px 12px;border:0;border-radius:var(--radius-xl);background:var(--ice);color:var(--ink);font:600 13px/18px var(--font-body,inherit);text-align:left;cursor:pointer}
 .nb-line svg.i{flex:none;width:18px;height:18px}
 .nb-line .nb-go{flex:none;margin-left:auto;font-weight:700}
@@ -1758,3 +1758,20 @@ body:not(.reading) #view{padding-bottom:var(--view-gap-bawah)}
 #hero.hero-done .hd-re{flex-direction:column;align-items:stretch;gap:6px}
 #hero.hero-done .hd-re #hRead{width:100%;min-height:44px;background:rgba(255,255,255,.7);border:0;color:var(--ink);font:600 14px/1.2 var(--font-body,inherit);white-space:normal}
 #endcard #ecr{min-height:44px;flex:1 1 100%}
+/* #16 (26 Des): masukan pengguna AI */
+.wk .wk-g{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+body.reading #toast.ttop{top:auto} /* toast dari Home yang masih tampil saat pindah ke reader: jangan melar setinggi layar */
+.lvlup.lvlbn.lvltop{inset:calc(env(safe-area-inset-top) + 4px) 0 auto 0;align-items:flex-start}
+.lvlup.lvlbn.lvltop .card{padding:6px 12px;max-width:320px;cursor:pointer}
+.lvlup.lvlbn.lvltop .lvl-ic{width:32px;height:32px}
+.rmid #pgn.tamat,.rmid #pgn.tamat .nw{font-weight:500;font-size:.75rem;color:var(--color-text-muted)}
+.endcard .ec-win{flex:1 1 100%;margin:0;text-align:center;font-size:14px;line-height:20px;color:var(--color-text-muted)}
+.endcard .ec-win b{display:block;font:700 20px/26px 'Bricolage Grotesque',Inter,sans-serif;color:var(--color-text)}
+.endcard .ec-win span{display:block}
+#hero.hero-done .hd-re #hNext{width:100%;min-height:44px;background:rgba(255,255,255,.7);border:1.5px solid var(--ink);color:var(--ink);font:600 14px/1.2 var(--font-body,inherit);white-space:normal}
+.wlain{flex:0 1 auto}.wlain[open]{flex:1 1 100%}
+.wlain>summary{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}
+.wlain>summary::-webkit-details-marker{display:none}
+.wlain-b{display:flex;flex-wrap:wrap;gap:8px}
+.wlain-b>button{flex:1 1 130px;min-height:44px;padding:8px 12px;font-size:14px}
+.wlain-b>button[hidden]{display:none}

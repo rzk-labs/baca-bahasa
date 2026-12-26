@@ -76,7 +76,7 @@ try {
     n = await page.evaluate(() => db.books.length);
   }
   L(`Buku di rak: ${n}.`);
-  await page.evaluate(() => setTab('rak')); await wait(1500); await shot('1-beranda');
+  await page.evaluate(() => setTab('rak')); await wait(1500); await shot('1-beranda-SEBELUM-baca');
   await page.evaluate(t => { const b = db.books.find(x => x.title === t) || db.books.slice().sort((a, b) => (b.opened || 0) - (a.opened || 0))[0]; db.cur = b.id; setTab('baca'); }, BUKU ? BUKU.title : '');
   await wait(2500); await shot('2-baca');
   const sebelum = await page.evaluate(() => { const b = db.books.find(x => x.id === db.cur); return { judul: b.title, pct: pctOf(b) }; });
@@ -117,9 +117,10 @@ try {
   } catch (e) { L('Gagal kirim status FYP: ' + e.message); }
   // ikuti sesama akun uji supaya feed "Teman membaca" hidup
   for (const x of ['tari', 'bima', 'nadia', 'raka', 'dina', 'sinta', 'ilham']) if (x !== nama) await page.evaluate(u => api('/ikuti/' + u, { method: 'POST' }).catch(() => { }), 'uji_' + x);
-  await page.evaluate(() => setTab('rak')); await wait(3000); await shot('4-teman');
-  await page.evaluate(u => openProfile(u), sesi.user.username); await wait(2500); await shot('5-profil');
+  await page.evaluate(() => setTab('rak')); await wait(3000); await shot('4-beranda-SESUDAH-baca');
+  await page.evaluate(u => openProfile(u), sesi.user.username); await wait(2500); await shot('5-profil-SESUDAH-baca');
   L('Profil sudah disinkron dan publik.');
+  L('CATATAN: 1-beranda dipotret SEBELUM sesi, 4-beranda dan 5-profil SESUDAH sesi. Bandingkan angka (streak, kata, level) hanya antara 4 dan 5.');
 } catch (e) { L('Ada langkah yang gagal: ' + e.message.split('\n')[0]); await shot('x-gagal'); }
 if (errs.length) L('Error JavaScript di halaman: ' + [...new Set(errs)].slice(0, 3).join(' | '));
 await browser.close();

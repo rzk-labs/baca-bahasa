@@ -40,6 +40,7 @@
 じゃ||aux|bentuk lisan dari では
 ではない||exp|bukan
 ない||aux|tidak; tidak ada
+なく||aux|tanpa; tidak ... dan (bentuk sambung ない)
 これ||pron|ini
 それ||pron|itu
 あれ||pron|itu (jauh)

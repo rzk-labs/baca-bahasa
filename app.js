@@ -783,6 +783,7 @@ function guessBase(w, lang) {
   }
   return '';
 }
+const euTakBeraturan = (w, lang) => { const l = String(lang || '').toLowerCase().split('-')[0], k = String(w || '').trim().toLowerCase(), has = o => !!o && Object.prototype.hasOwnProperty.call(o, k); return has(EU_IRR[l]) || (l === 'de' && has(EU_IRR.deN)); };
 async function fetchTimeout(url, ms = 8000, ext) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
   const onAb = () => ac.abort(); if (ext) { if (ext.aborted) ac.abort(); else ext.addEventListener('abort', onAb); }
