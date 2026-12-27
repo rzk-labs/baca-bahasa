@@ -1775,3 +1775,14 @@ body.reading #toast.ttop{top:auto} /* toast dari Home yang masih tampil saat pin
 .wlain-b{display:flex;flex-wrap:wrap;gap:8px}
 .wlain-b>button{flex:1 1 130px;min-height:44px;padding:8px 12px;font-size:14px}
 .wlain-b>button[hidden]{display:none}
+/* #16 (v845): kartu arti ringkas */
+.wd b{font-size:22px;line-height:28px;color:var(--color-text)}
+.wexrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:2px 0 6px}
+.wexrow .wex{margin-left:0}
+.wexlbl{font-size:13px;letter-spacing:0;text-transform:none}
+.wexb.sug{background:var(--hl);color:var(--ink);border-radius:var(--radius-full)}
+.wsplitb{min-height:44px;padding:0 12px;border:0;background:none;color:var(--color-text);font:600 13px/1.2 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hintchip b{font-weight:800}
+#wsave:has(.svd){background:var(--color-surface);color:var(--color-text);border:1.5px solid var(--color-border);box-shadow:none}
+#wsave .svd{display:inline-block;text-align:left;vertical-align:middle}
+#wsave .svd small{display:block;font-size:12px;line-height:14px;font-weight:500;color:var(--color-text-muted)}

@@ -1007,14 +1007,26 @@ const isKataFungsi = (lang, w) => {
 const isParticle = isKataFungsi;
 /* #847: daftar awal kata fungsi per bahasa (huruf kecil); tambah lewat masukan tester, bukan kamus besar */
 const FUNC_WORDS = {
-  ja: 'だから しかし でも そして それで すると ところが また から まで より です ます だ して ない ある いる この その あの これ それ ので けど',
+  ja: 'た て な って たら たり だっ だろ でし まし ませ たい たく れる られ られる せる なら など ながら ので のに だから しかし でも そして それで すると ところが また から まで より です ます だ して ない ある いる この その あの これ それ ので けど',
   ko: '은 는 이 가 을 를 에 의 도 로 와 과 에서 에게 으로 까지 부터 한테 처럼 보다 하다 있다 없다 그 저 것 수',
   zh: '的 了 在 是 我 你 他 她 它 们 这 那 有 不 也 都 和 就 吗 呢 吧 啊 着 过 个 很 要 会 说 到',
   es: 'el la los las un una de del y o a en que se no por con para es lo su al más pero como le me te mi tu',
   fr: 'le la les un une des de du et ou à en que qui ne pas pour avec est sur dans au aux ce se sa son je tu il elle nous vous',
   de: 'der die das den dem des ein eine und oder zu in von mit ist nicht auf für er sie es ich du wir ihr auch',
-  en: 'the a an and or of to in is it that for on with as was he she they we you i at be this but not are by these those there from have had has his her its their'
+  en: 'am the a an and or of to in is it that for on with as was he she they we you i at be this but not are by these those there from have had has his her its their'
 };
+/* #16: satu hiragana lepas (め, れ, え) = potongan imbuhan, bukan kata */
+const isPotongan = (lang, w) => /^ja/i.test(lang || '') && /^[ぁ-ゖー]$/.test(String(w || '').trim());
+/* #16: nama diri: berhuruf besar di TENGAH kalimat dan artinya sama persis dengan katanya (Fowler → Fowler). 'Queen' → 'Ratu' tetap kata. Jerman dilewati: semua kata benda berhuruf besar */
+const NAMA_K = new Set(); /* nama yang ketahuan dari terjemahan kalimat, sesi ini */
+const namaTengah = (lang, w, awal) => /^(en|es|fr|it|pt|nl)$/.test(lang) && /^\p{Lu}[\p{L}'’-]+$/u.test(w) && /(?:[\p{Ll},;]|\b(?:Mr|Mrs|Ms|Dr|St|Sr|Sra)\.)\s+$/u.test(awal);
+function namaAsli(v) {
+  if (v && v.w && (v.nm || NAMA_K.has(vocabKey(v.lang, v.w)))) return true;
+  const w = String((v && v.w) || '').trim(), t = String((v && v.t) || '').trim(), s = String((v && (v.s || v.ctx)) || '');
+  if (!v || t.toLowerCase() !== w.toLowerCase()) return false;
+  const i = s.indexOf(w);
+  return i > 0 && namaTengah(v.lang, w, s.slice(0, i));
+}
 const FUNC_SET = {};
 for (const k in FUNC_WORDS) FUNC_SET[k] = new Set(FUNC_WORDS[k].split(' '));
 /* #1519: aksara buku per bahasa; kata tanpa satu pun huruf beraksara buku = bukan kandidat. Bahasa tak dikenal/kosong: aturan dilewati */
@@ -1036,7 +1048,7 @@ function isKataSampah(lang, w, ctx) {
   const raw = String(w == null ? '' : w).trim(), c = ctx || {};
   if (!raw || /^[\p{N}\p{P}\p{S}\s]+$/u.test(raw)) return true;
   const lg = String(lang || '').toLowerCase().split('-')[0], k = raw.toLowerCase();
-  if (isKataFungsi(lang, raw)) return true;
+  if (isKataFungsi(lang, raw) || isPotongan(lang, raw)) return true;
   if (!punyaAksaraBuku(lang, raw)) return true; /* #1519: bukan aksara buku */
   if (!/^(ja|ko|zh)$/.test(lg) && [...raw].length === 1) return true; /* huruf tunggal */
   if (/^(ja|zh)$/.test(lg) && /[가-힣]/.test(raw)) return true; /* kata Korea di buku Jepang/Mandarin */
@@ -1051,7 +1063,7 @@ function isKataSampah(lang, w, ctx) {
 /* satu penghitung 'kata disimpan' (kartu Home, ringkasan mingguan, catatan sesi): tanpa partikel, hanya bahasa yang diminta */
 /* #1719: SATU fungsi 'kata cocok aksara buku' (tampilan kata baru); kata asing tetap tersimpan, hanya tak dihitung. Buku/lang kosong: lolos */
 const kataCocokAksara = (b, w) => !b || punyaAksaraBuku(b.lang, w);
-const countedVocab = (langs, since = 0, book = null) => { const seen = new Set(); const bk = book != null ? (db.books || []).find(x => x && x.title === book) : null; return (db.vocab || []).filter(v => { if (!v || !v.w || v.noTr || !String(v.t || '').trim() || isKataSampah(v.lang, v.w) || !kataCocokAksara(bk, v.w)) return false; const k = vocabKey(v.lang, v.w); if (seen.has(k)) return false; seen.add(k); return true; })
+const countedVocab = (langs, since = 0, book = null) => { const seen = new Set(); const bk = book != null ? (db.books || []).find(x => x && x.title === book) : null; return (db.vocab || []).filter(v => { if (!v || !v.w || v.noTr || !String(v.t || '').trim() || isKataSampah(v.lang, v.w) || namaAsli(v) || !kataCocokAksara(bk, v.w)) return false; const k = vocabKey(v.lang, v.w); if (seen.has(k)) return false; seen.add(k); return true; })
   .filter(v => (!langs || (langs instanceof Set ? langs.has(v.lang) : langs === v.lang)) && (v.at || 0) >= since && (book == null || v.book === book)); };
 /* SATU hitungan 'kata baru minggu ini' = kata tersimpan di tab Kata (bukan ketukan/lookup) */
 const kataBaruMinggu = (langs = null) => countedVocab(langs, Date.now() - 7 * 864e5 + 1).length;
@@ -1176,8 +1188,36 @@ async function ctxPart(q, sent, sl, tl, signal) {
     return p && p.length <= q.length * 4 + 20 ? p : '';
   } catch (e) { if (signal && signal.aborted) throw e; return ''; }
 }
+/* #16: arti tetap Inggris -> Indonesia untuk kata/ungkapan yang selalu salah bila diterjemahkan lepas ('am' jadi 'pagi') */
+const ARTI_TETAP = { am: 'adalah', 'had best': 'sebaiknya', 'had better': 'sebaiknya', 'would rather': 'lebih suka', 'ought to': 'seharusnya', 'at once': 'segera', 'at all': 'sama sekali' };
+const artiTetap = (sl, tl, q) => { const s = String(q || '').trim(); return sl === 'en' && tl === 'id' && s !== 'AM' && Object.hasOwn(ARTI_TETAP, s.toLowerCase()) ? ARTI_TETAP[s.toLowerCase()] : ''; };
+/* ungkapan 2+ kata yang memuat kata ke-i; null bila tak ada */
+function ungkapanDi(lang, kata, i) {
+  if (lang !== 'en') return null;
+  for (const f in ARTI_TETAP) {
+    const p = f.split(' '); if (p.length < 2) continue;
+    for (let d = Math.max(0, i - p.length + 1); d <= i; d++) if (p.every((x, j) => String(kata[d + j] || '').toLowerCase() === x)) return { frasa: f, arti: ARTI_TETAP[f], dari: d, sampai: d + p.length - 1 };
+  }
+  return null;
+}
+/* arti satu kata sesuai kalimatnya: kata ke-off diapit [ ] lalu kalimat diterjemahkan. Aneh/gagal = '' ; memo per sesi */
+const KONTEKS = new Map();
+async function artiKonteks(w, sent, off, sl, tl, signal) {
+  if (!w || !sent || sl === tl || sent.length > 300 || /[\[\]]/.test(sent) || sent.substr(off, w.length) !== w) return '';
+  const q = (sent.slice(0, off) + '[' + w + ']' + sent.slice(off + w.length)).trim(), k = sl + '|' + tl + '|' + q;
+  if (KONTEKS.has(k)) return KONTEKS.get(k);
+  const m = (await gtxText(q, sl, tl, signal)).match(/^[^\[\]]*\[([^\[\]]+)\][^\[\]]*$/), t = m ? m[1].replace(/\s+/g, ' ').trim() : '';
+  const out = t && t.split(' ').length <= 3 ? (/^\p{Lu}/u.test(w) ? t : t.charAt(0).toLowerCase() + t.slice(1)) : '';
+  if (KONTEKS.size > 300) KONTEKS.clear();
+  KONTEKS.set(k, out); return out;
+}
+/* #16: pinyin semua kata, offline (pinyin-pro, MIT); dimuat hanya untuk buku Mandarin */
+const pyLoad = () => window.pinyinPro ? Promise.resolve(true) : loadScript('pinyin-pro.js').then(() => !!window.pinyinPro).catch(() => false);
+/* satu suku per huruf, dibaca dari kalimat utuh (huruf berbunyi ganda ikut konteks); null bila tak sejajar */
+function pyKalimat(s) { try { const a = window.pinyinPro.pinyin(s, { type: 'array' }); return a.length === [...s].length ? a : null; } catch (e) { return null; } }
 async function translate(q, sl, tl, signal, fresh, ctx) {
   pfPause();
+  { const at = artiTetap(sl, tl, q); if (at) return { text: at, baca: '', dict: [], off: 1 }; }
   const k = sl + '|' + tl + '|' + q;
   const o = await jaLookup(q, sl);
   const mix = v => { if (!o || !v) return v; const r = { ...v }; if (!r.baca && o.baca) r.baca = o.baca; if (!r.base && o.base) r.base = o.base; return r; };

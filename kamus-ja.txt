@@ -16,7 +16,7 @@
 か||prt|penanda tanya; atau
 ね||prt|kan?; ya (minta persetujuan)
 よ||prt|lho; kok (penegasan)
-な||prt|jangan (larangan); ya
+な||prt|penghubung kata sifat ke kata benda; ya; jangan (larangan)
 だけ||prt|hanya; saja
 しか||prt|hanya (dengan kata negatif)
 ほど||prt|sekitar; sampai sejauh
