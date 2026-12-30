@@ -405,3 +405,8 @@
 どうぞ||int|silakan
 お願い|おねがい|n|permohonan; tolong
 ください||exp|tolong beri; mohon
+様子|ようす|n|keadaan; gelagat
+胸|むね|n|dada
+云う|いう|v5|berkata
+埋める|うめる|v1|mengubur; menimbun
+唯一|ゆいいつ|n|satu-satunya

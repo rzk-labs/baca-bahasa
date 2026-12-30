@@ -1109,7 +1109,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v845';
+const APP_VER = 'v846';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1300,9 +1300,10 @@ function weekCard() {
   const pages = pagesWeek(); /* null (tak bisa dihitung) = chip halaman disembunyikan */
   if (db.days.length < 2) return ''; /* hari pertama pengguna: belum ada ringkasan */
   const words = kataBaruMinggu(), tot = countedVocab(null).length; /* hanya kata yang ada di koleksi Kata */
-  const parts = [[pages, 'halaman'], [words, 'kata baru']].filter(c => c[0]).map(c => `<b>${c[0]}</b> ${c[1]}`);
+  const sama = tot > 0 && words === tot; /* #16: angka kembar cukup sekali */
+  const parts = [[pages, 'halaman'], [words, sama ? 'kata tersimpan' : 'kata baru']].filter(c => c[0]).map(c => `<b>${c[0]}</b> ${c[1]}`);
   if (!parts.length) return '';
-  return `<div class="wk card" id="wkCard"><div class="wk-h"><span class="wk-g"><span class="wk-t">7 hari terakhir:</span> ${parts.join(' · ')}${tot ? `<br>Total <b>${tot}</b> kata tersimpan` : ''}</span><button class="ghost wk-x" id="wkX" aria-label="Tutup ringkasan minggu ini (sementara, bukan hapus)">Sembunyikan</button></div></div>`;
+  return `<div class="wk card" id="wkCard"><div class="wk-h"><span class="wk-g"><span class="wk-t">7 hari terakhir:</span> ${parts.join(' · ')}${tot && !sama ? `<br>Total <b>${tot}</b> kata tersimpan` : ''}</span><button class="ghost wk-x" id="wkX" aria-label="Tutup ringkasan minggu ini (sementara, bukan hapus)">Sembunyikan</button></div></div>`;
 }
 /* 7 titik: terisi = hari dalam streak berturut sekarang; cincin = hari ini belum baca; pudar = aktif di luar streak */
 function dayAgo(k) { const d = new Date(); d.setDate(d.getDate() - k); return d; } /* aman saat jam musim panas berganti, sama seperti streak() */
@@ -1372,6 +1373,8 @@ function viewRak() {
       <div class="add-grid${noUp ? ' one' : ''}">${noUp ? '' : `<button class="main" id="up"><span class="em">${ico('upload')}</span>Tambah cerita</button>`}<button id="paste"><span class="em">${ico('clip')}</span>Tempel teks</button>${noUp ? '' : `<button id="sample"><span class="em">${ico('sparkle')}</span>Cerita contoh</button>`}</div>
       ${noUp ? '' : '<div class="mut sm center" style="margin-top:10px">TXT · EPUB · PDF (yang ada teksnya)</div>'}
     </div>`;
+  const ulangHtml = () => { const n = dueList().length; if (n) return `<button type="button" class="fw-nudge due-nudge" id="dueNudge" aria-label="${n} kata siap diulang${dueNote(cur && cur.lang)}. Ulang sekarang">${ico('cards')}<span>${n} kata siap diulang${dueNote(cur && cur.lang)}<small>${dueSub(n)}</small></span><b>Ulang sekarang</b></button><button type="button" class="due-list" id="dueList" aria-label="Lihat daftar ${n} kata siap diulang">Lihat daftar</button>`; const x = extraPick().length; if (x) return `<button type="button" class="fw-nudge due-nudge soft-nudge" id="xtraBtn" aria-label="Latihan ekstra, ${x} kata. Belum waktunya, tapi boleh latihan lagi">${ico('cards')}<span>Latihan ekstra · ${x} kata<small>Belum waktunya, tapi boleh latihan lagi</small></span><b>Mulai</b></button>`; if (extraRounds() >= 2) return `<button type="button" class="fw-nudge due-nudge soft-nudge" id="xtraDone" aria-label="Cukup hari ini, latihan ekstra lanjut besok. Baca lanjut: buka bacaan terakhir">${ico('book')}<span>Cukup hari ini, latihan ekstra lanjut besok.</span><b>Baca lanjut</b></button>`; const k = quickPick().length; if (k >= Q_MIN && k < 3) return `<button type="button" class="fw-nudge due-nudge" id="q1Go" aria-label="Ulang ${k} kata. ${k === 1 ? 'Sebentar aja, cuma 1 kata' : 'Dua kata, sebentar aja'}">${ico('cards')}<span>Ulang ${k} kata<small>${k === 1 ? 'Sebentar aja, cuma 1 kata.' : 'Dua kata, sebentar aja.'}</small></span><b>Ulang</b></button>`; if (k < Q_MIN) return `<button type="button" class="fw-nudge q3-lock" id="q3Lock" aria-label="Ulang kata masih terkunci. Simpan ${Q_MIN} kata dulu, baru ${k} dari ${Q_MIN}. ${pctOf(cur) >= 100 ? 'Ketuk kata di buku berikutnya, lalu Simpan' : 'Ketuk untuk buka bacaan'}">${ico('cards')}<span class="q3-t">Simpan ${Q_MIN} kata dulu</span><span class="q3-n">${k}/${Q_MIN}</span><small class="q3-s">${pctOf(cur) >= 100 ? 'Ketuk kata di buku berikutnya, lalu Simpan.' : 'Ketuk kata di bacaan, lalu Simpan.'}</small><span class="q3-seg" role="progressbar" aria-valuemin="0" aria-valuemax="${Q_MIN}" aria-valuenow="${k}">${[0].map(j => `<i${j < k ? ' class="on"' : ''}></i>`).join('')}</span>${pctOf(cur) >= 100 ? '' : '<span class="q3-go">Buka bacaan <span aria-hidden="true">→</span></span>'}</button>`; /* #1745: judul 1 baris + angka kanan, bar 3 segmen, tombol pindah ke bawah */ return ''; };
+  const ulangAtas = !!cur && pctOf(cur) >= 100 && dueList().length > 0; /* #16: setelah tamat, 'Ulang sekarang' di atas streak supaya tak terpotong menu */
   if (!cur && typeof bkState !== 'undefined' && bkState) {
     refreshPills();
     $('#view').innerHTML = `<h1 class="big bk-h">Kepoin bahasa <span class="hl-txt">baru.</span></h1><div class="bk-skel${bkState === 'fail' ? ' still' : ''}" aria-hidden="true"><i></i><i></i><i></i></div><div class="mut sm" id="bkStatus" role="status" style="margin:14px 2px">${bkState === 'load' ? 'Memuat bukumu…' : 'Belum bisa terhubung ke akunmu. Cek internet, lalu coba lagi.'}</div><div class="mut sm bk-off" id="bkOff">Bacaanmu tetap bisa dibuka offline.</div><div class="row bk-act">${bkState === 'fail' ? '<button class="sec" id="bkRetry" type="button">Coba lagi</button>' : ''}<button class="${bkState === 'fail' ? 'ghost' : 'sec'}" id="bkSkip" type="button">Lanjut tanpa menunggu</button></div>`;
@@ -1400,6 +1403,7 @@ function viewRak() {
         <div class="hero-act"><button class="pri" id="hRead">Gas baca →</button>${other ? `<button class="sec nx-bk" id="hOther" aria-label="${nextBkLabel(cur, other)}: ${esc(other.title)}"><span class="nx-v">${nextBkLabel(cur, other)}</span><span class="nx-t${nextBkCjk(other)}" lang="${esc(other.lang)}">${esc(nextBkShort(other))}</span></button>` : ''}</div></div>`}
     </div>
     <div class="mut sm" style="margin:14px 0 4px">${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+    ${ulangAtas ? ulangHtml() : ''}
     ${weekCard()}
     <div class="stat3">
       <div class="t-sun streak1"><div class="eyebrow">Streak</div><div class="num sbig" role="img" aria-label="Beruntun ${streak()} hari. Hari dihitung bila kamu baca atau ulang kata. Target menit terpisah. 7 hari terakhir, hari ini paling kanan">${ico('flame', 'numi')}${streak() ? `<b>${streak()}</b><small>hari</small>` : '<small>Mulai hari ini</small>'}</div><div class="sdots" aria-hidden="true">${streakDots()}</div><div class="sdn" aria-hidden="true">Hari dihitung bila baca atau ulang kata</div><div class="lbl2">${streakInfo()}</div></div>
@@ -1409,7 +1413,7 @@ function viewRak() {
     ${nextBadgeHtml()}
     <div id="hskSlot">${hskHomeHtml()}</div>
     ${firstWordNudge() && pctOf(cur) < 100 ? `<button type="button" class="fw-nudge" id="fwNudge" aria-label="${NUDGE_TXT}. Buka bacaan sekarang">${ico('book')}<span>${NUDGE_TXT}</span></button>` : ''}
-    ${(() => { const n = dueList().length; if (n) return `<button type="button" class="fw-nudge due-nudge" id="dueNudge" aria-label="${n} kata siap diulang${dueNote(cur && cur.lang)}. Ulang sekarang">${ico('cards')}<span>${n} kata siap diulang${dueNote(cur && cur.lang)}<small>${dueSub(n)}</small></span><b>Ulang sekarang</b></button><button type="button" class="due-list" id="dueList" aria-label="Lihat daftar ${n} kata siap diulang">Lihat daftar</button>`; const x = extraPick().length; if (x) return `<button type="button" class="fw-nudge due-nudge soft-nudge" id="xtraBtn" aria-label="Latihan ekstra, ${x} kata. Belum waktunya, tapi boleh latihan lagi">${ico('cards')}<span>Latihan ekstra · ${x} kata<small>Belum waktunya, tapi boleh latihan lagi</small></span><b>Mulai</b></button>`; if (extraRounds() >= 2) return `<button type="button" class="fw-nudge due-nudge soft-nudge" id="xtraDone" aria-label="Cukup hari ini, latihan ekstra lanjut besok. Baca lanjut: buka bacaan terakhir">${ico('book')}<span>Cukup hari ini, latihan ekstra lanjut besok.</span><b>Baca lanjut</b></button>`; const k = quickPick().length; if (k >= Q_MIN && k < 3) return `<button type="button" class="fw-nudge due-nudge" id="q1Go" aria-label="Ulang ${k} kata. ${k === 1 ? 'Sebentar aja, cuma 1 kata' : 'Dua kata, sebentar aja'}">${ico('cards')}<span>Ulang ${k} kata<small>${k === 1 ? 'Sebentar aja, cuma 1 kata.' : 'Dua kata, sebentar aja.'}</small></span><b>Ulang</b></button>`; if (k < Q_MIN) return `<button type="button" class="fw-nudge q3-lock" id="q3Lock" aria-label="Ulang kata masih terkunci. Simpan ${Q_MIN} kata dulu, baru ${k} dari ${Q_MIN}. ${pctOf(cur) >= 100 ? 'Ketuk kata di buku berikutnya, lalu Simpan' : 'Ketuk untuk buka bacaan'}">${ico('cards')}<span class="q3-t">Simpan ${Q_MIN} kata dulu</span><span class="q3-n">${k}/${Q_MIN}</span><small class="q3-s">${pctOf(cur) >= 100 ? 'Ketuk kata di buku berikutnya, lalu Simpan.' : 'Ketuk kata di bacaan, lalu Simpan.'}</small><span class="q3-seg" role="progressbar" aria-valuemin="0" aria-valuemax="${Q_MIN}" aria-valuenow="${k}">${[0].map(j => `<i${j < k ? ' class="on"' : ''}></i>`).join('')}</span>${pctOf(cur) >= 100 ? '' : '<span class="q3-go">Buka bacaan <span aria-hidden="true">→</span></span>'}</button>`; /* #1745: judul 1 baris + angka kanan, bar 3 segmen, tombol pindah ke bawah */ return ''; })()}
+    ${ulangAtas ? '' : ulangHtml()}
     ${(() => { const n = hardPick().length; return n && !dueList().length ? `<button type="button" class="fw-nudge soft-nudge hard-nudge" id="hHardGo" aria-label="Ulang yang sulit saja, ${n} kata. Langsung mulai">${ico('flag')}<span>Ulang yang sulit saja · ${n} kata</span></button>` : ''; })()}
     ${pctOf(cur) < 100 && !firstWordNudge() && a2hsShow() ? a2hsHtml() : ''}
     ${(() => { const n = hardPick().length; return n && dueList().length ? `<button type="button" class="fw-nudge due-nudge" id="hHardGo" style="margin:-2px 0 14px;min-height:44px" aria-label="Ulang ${n} kata sulit. Langsung mulai">${ico('flag')}<span>Ulang ${n} kata sulit</span><b>Mulai</b></button>` : ''; })()}
@@ -2681,7 +2685,7 @@ function endCard(b, last) {
   if (b.doneAt) { /* #16: rayakan di halaman terakhir; 'Baca buku lain' sudah ada di bar bawah */
     const nk = countedVocab(b.lang, 0, b.title).length, tot = countedVocab(null).length;
     c.classList.add('ec-done');
-    c.innerHTML = `<p class="ec-win"><b>Tamat! Keren banget 🎉</b><span>${nk ? `${tot} kata tersimpan, ${nk === tot ? 'semua' : nk} dari buku ini.` : 'Kamu sudah baca buku ini sampai akhir.'}</span></p><button class="sec" id="ecr" aria-label="Baca ulang dari awal">Baca ulang</button>`;
+    c.innerHTML = `<p class="ec-win"><b>Tamat! Keren banget 🎉</b><span>${nk ? `Total ${tot} kata tersimpan.` : 'Kamu sudah baca buku ini sampai akhir.'}</span></p><button class="sec" id="ecr" aria-label="Baca ulang dari awal">Baca ulang</button>`;
   }
   c.onclick = c.onpointerdown = c.ontouchstart = e => e.stopPropagation();
   vp.append(c);
@@ -3029,11 +3033,11 @@ async function onWord(el, lastEl) {
   const qWord = () => { const k = b.lang === 'ko' && lo === hi ? koSplit(word) : null; return k ? k.stem : word; };
   const partNote = () => { const k = b.lang === 'ko' && lo === hi ? koSplit(word) : null; return k ? k.stem + ' + ' + k.part : ''; };
   const isSaved =() => db.vocab.some(v => sameVocab(v, b.lang, word));
-  const saveLbl = () => isSaved() ? `${ico('bmcheck')} <span class="svd">Tersimpan<small>ketuk untuk hapus</small></span>` : `${ico('bmplus')} Simpan`;
+  const saveLbl = () => isSaved() ? `${ico('bmcheck')} <span class="svd">Tersimpan</span>` : `${ico('bmplus')} Simpan`;
   openSheet(`
     <div class="sh-head"><span class="stepchip">Arti kata</span>${closeBtn}</div>
     <div class="wd"><b id="wword" dir="auto" lang="${esc(b.lang)}">${esc(word)}</b><button class="icon tint" id="sw" aria-label="Dengerin kata">${ico('vol')}</button></div>
-    <div class="wexrow"><span class="wex" role="group" aria-label="Perluas jadi frasa"><button class="icon tint wexb" id="wexl" aria-label="Tambah kata sebelumnya" title="Tambah kata sebelumnya">‹</button><span class="wexlbl" aria-hidden="true">Gabung kata</span><button class="icon tint wexb" id="wexp" aria-label="Tambah kata berikutnya" title="Tambah kata berikutnya">›</button></span>${['ja', 'zh-CN', 'zh'].includes(b.lang) && [...word].length > 1 ? '<button class="wsplitb" id="wsplit" type="button">✂ Pecah per huruf</button>' : ''}</div>
+    <div id="wexatas"></div>
     ${b.lang === 'ja' && !/\p{Script=Han}/u.test(word) ? '' : ttsNote(b.lang)}
     <div class="wmeta"><span class="pos" id="wpos"></span><span class="hskc" id="whsk"></span><span id="wbaca"></span><span id="wbase"></span><span id="wpart"></span></div>
     <div class="wkira" id="wkira" hidden></div>
@@ -3045,7 +3049,7 @@ async function onWord(el, lastEl) {
     <div class="wsug" id="wsug" hidden></div>
     <div class="dict" id="wdict"></div>
     <div class="walt" id="walt"></div>
-    <div class="wact2"><button class="ghost" id="wnext">${ico('eye')} Lihat kalimatnya</button><details class="wlain"><summary>Lainnya</summary><div class="wlain-b"><button class="sec" id="wkenal" hidden></button><button class="sec" id="whafal" type="button" hidden></button><button class="sec" id="wnama" type="button" hidden></button><button class="sec" id="wtanda" type="button">Simpan &amp; tutup</button></div></details></div>`, 'Arti kata');
+    <div class="wact2"><button class="ghost" id="wnext">${ico('eye')} Lihat kalimatnya</button><details class="wlain"><summary>Lainnya</summary><div class="wexrow" id="wexrow"><span class="wex" role="group" aria-label="Perluas jadi frasa"><button class="icon tint wexb" id="wexl" aria-label="Tambah kata sebelumnya" title="Tambah kata sebelumnya">‹</button><span class="wexlbl" aria-hidden="true">Gabung dengan kata sebelahnya</span><button class="icon tint wexb" id="wexp" aria-label="Tambah kata berikutnya" title="Tambah kata berikutnya">›</button></span>${['ja', 'zh-CN', 'zh'].includes(b.lang) && [...word].length > 1 ? '<button class="wsplitb" id="wsplit" type="button">✂ Pecah per huruf</button>' : ''}</div><div class="wlain-b"><button class="sec" id="wkenal" hidden></button><button class="sec" id="whafal" type="button" hidden></button><button class="sec" id="wnama" type="button" hidden></button><button class="sec" id="wtanda" type="button">Simpan &amp; tutup</button></div></details></div>`, 'Arti kata');
   const kenalLbl = () => isKenal(b.lang, word) ? `${ico('bmcheck')} Belum kenal` : 'Sudah kenal';
   const updHard = () => { const h = $('#whard'); if (!h) return; h.hidden = isNama(b, word); const on = db.vocab.some(v => v.hard && sameVocab(v, b.lang, word)), t = on ? 'Batal ulang besok' : 'Ulang besok'; h.classList.toggle('on', on); h.setAttribute('aria-pressed', String(on)); h.setAttribute('aria-label', t); h.title = t; const sp = h.querySelector('span'); if (sp) sp.textContent = t; };
   const updKenal = () => { updHard(); const k = $('#wkenal'); if (!k) return; k.hidden = isSaved() || isNama(b, word); k.innerHTML = kenalLbl(); updHafal(); };
@@ -3057,7 +3061,7 @@ async function onWord(el, lastEl) {
     const k = b.lang + '|' + word.toLowerCase();
     g.hidden = true; g.innerHTML = ''; /* banner 'Simpan' dihapus (30 Nov): tombol Simpan di bawah sudah cukup */
   };
-  const showTap = n => { const t = $('#wtap'); if (t) t.textContent = n >= 1 ? `Diketuk ${n}×` : ''; if (n >= 3 && !isParticle(b.lang, word) && !isUmum(b.lang, word)) $$('.cols .w').forEach(x => { if (x.textContent.toLowerCase() === word.toLowerCase()) x.classList.add('often'); }); showSug(n); };
+  const showTap = n => { const t = $('#wtap'); if (t) t.textContent = n >= 3 ? `Sudah ${n}× kamu cek` : ''; if (n >= 3 && !isParticle(b.lang, word) && !isUmum(b.lang, word)) $$('.cols .w').forEach(x => { if (x.textContent.toLowerCase() === word.toLowerCase()) x.classList.add('often'); }); showSug(n); };
   showTap(countTap(b.lang, word)); recSess(b, word, sent); tapPaham(b, word);
   keepVisible('.w.sel');
   $('#sw').onclick = () => speak(word, b.lang, 0.8);
@@ -3120,6 +3124,7 @@ async function onWord(el, lastEl) {
     const h = $('#whint'); if (h) { h.hidden = true; h.innerHTML = ''; }
     const d = db.plain ? 0 : hintDir();
     [['#wexl', -1], ['#wexp', 1]].forEach(([id, k]) => { const e = $(id); if (e) e.classList.toggle('sug', d === k); });
+    const a = $('#wexatas'), rw = $('#wexrow'); if (d && a && rw && !a.contains(rw)) a.append(rw); /* #16: panah gabung hanya di atas bila memang mungkin frasa; selain itu di 'Lainnya' */
   };
   /* #16: arti sesuai kalimat. Ungkapan tetap (had best) didahulukan; selain itu kata diterjemahkan bersama kalimatnya. Hanya saran: arti utama & kartu tak berubah sebelum diketuk */
   const showKonteks = async (r, my, sig) => {
@@ -3366,6 +3371,8 @@ async function onWord(el, lastEl) {
   $('#wsave').onclick = async () => {
     const mark = (w, on) => paintSaved(b.lang, w, on);
     if (isSaved()) {
+      const yk = $('#wsave'); if (yk.dataset.yakin !== word) { yk.dataset.yakin = word; yk.innerHTML = 'Ketuk lagi untuk hapus'; setTimeout(() => { if (yk.isConnected && yk.dataset.yakin) { delete yk.dataset.yakin; yk.innerHTML = saveLbl(); } }, 3000); return; } /* #16: cegah terhapus karena salah pencet */
+      delete yk.dataset.yakin;
       /* ketuk lagi = hapus dari kata tersimpan, bisa diurungkan */
       const w = word, lang = b.lang, gone = db.vocab.filter(v => sameVocab(v, lang, w)), at = db.vocab.indexOf(gone[0]);
       db.vocab = db.vocab.filter(v => !gone.includes(v)); tombVocab(lang, w); save(); vib(8); mark(w, false);

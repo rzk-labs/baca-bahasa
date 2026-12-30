@@ -248,9 +248,23 @@ function sentences(text, lang) {
   for (const x of out) { if (res.length && /^\s*\S{0,3}\s*$/.test(x)) res[res.length - 1] += x; else res.push(x); }
   return res.filter(x => x.trim());
 }
+/* #16: pemisah bawaan memecah kata kerja Jepang (行|って, 云|え|ず), jadi artinya salah ('garis', 'angka'). Satukan 1 kanji + akhirannya. Partikel (が に は) & kata ganti tak disatukan */
+const JA_AKHIR = /^(?:っ[てた]|い[てた]|ん[でだ]|[いえきぎけげしせちてねびべみめりれ]?(?:て|た|ず|ない|なかった|ます|ました|ません|たい)|[わかさたなばまら](?:ない|なかった|ず|れる|れた|れて))$/, JA_BUKAN_KERJA = /[私俺僕君彼人何誰]/;
+function jaSatukan(tk) {
+  const out = [];
+  for (let i = 0; i < tk.length; i++) {
+    let t = tk[i].t, akhir = i;
+    if (/^\p{Script=Han}$/u.test(t) && !JA_BUKAN_KERJA.test(t)) {
+      let s = '';
+      for (let j = i + 1; j < tk.length && j <= i + 4 && /^[ぁ-ゖ]+$/.test(tk[j].t); j++) { s += tk[j].t; if (JA_AKHIR.test(s)) { akhir = j; t = tk[i].t + s; } }
+    }
+    out.push(akhir > i ? { t, w: true } : tk[i]); i = akhir;
+  }
+  return out;
+}
 function tokens(text, lang) {
   const s = seg(lang, 'word');
-  if (s) return [...s.segment(text)].map(x => ({ t: x.segment, w: !!x.isWordLike }));
+  if (s) { const tk = [...s.segment(text)].map(x => ({ t: x.segment, w: !!x.isWordLike })); return lang === 'ja' ? jaSatukan(tk) : tk; }
   return text.split(/([\p{L}\p{N}\p{M}'’-]+)/u).filter(Boolean).map(t => ({ t, w: /[\p{L}\p{N}]/u.test(t) }));
 }
 /* Kunci kata: harakat Arab & niqqud Ibrani diabaikan (berharakat = tanpa harakat). Kata lama tersimpan tak diubah. */
@@ -1189,8 +1203,9 @@ async function ctxPart(q, sent, sl, tl, signal) {
   } catch (e) { if (signal && signal.aborted) throw e; return ''; }
 }
 /* #16: arti tetap Inggris -> Indonesia untuk kata/ungkapan yang selalu salah bila diterjemahkan lepas ('am' jadi 'pagi') */
-const ARTI_TETAP = { am: 'adalah', 'had best': 'sebaiknya', 'had better': 'sebaiknya', 'would rather': 'lebih suka', 'ought to': 'seharusnya', 'at once': 'segera', 'at all': 'sama sekali' };
-const artiTetap = (sl, tl, q) => { const s = String(q || '').trim(); return sl === 'en' && tl === 'id' && s !== 'AM' && Object.hasOwn(ARTI_TETAP, s.toLowerCase()) ? ARTI_TETAP[s.toLowerCase()] : ''; };
+const ARTI_TETAP = { am: 'adalah', was: 'adalah (lampau)', were: 'adalah (lampau)', it: 'itu; ia (benda/hewan)', 'had best': 'sebaiknya', 'had better': 'sebaiknya', 'would rather': 'lebih suka', 'ought to': 'seharusnya', 'at once': 'segera', 'at all': 'sama sekali' };
+const ARTI_TETAP_ZH = { 的: 'penanda milik/sifat ("-nya", "yang")', 了: 'penanda sudah terjadi', 吗: 'penanda pertanyaan', 着: 'sedang (penanda keadaan)', 得: 'penghubung kata kerja & keterangannya', 地: 'dengan (penanda cara)' };
+const artiTetap = (sl, tl, q) => { const s = String(q || '').trim(); if (sl === 'zh-CN' && tl === 'id' && Object.hasOwn(ARTI_TETAP_ZH, s)) return ARTI_TETAP_ZH[s]; return sl === 'en' && tl === 'id' && s !== 'AM' && Object.hasOwn(ARTI_TETAP, s.toLowerCase()) ? ARTI_TETAP[s.toLowerCase()] : ''; };
 /* ungkapan 2+ kata yang memuat kata ke-i; null bila tak ada */
 function ungkapanDi(lang, kata, i) {
   if (lang !== 'en') return null;
