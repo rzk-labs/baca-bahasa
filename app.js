@@ -754,6 +754,7 @@ function bacaShow(w, baca, lang) {
   if (NONLATIN.test(w || '') || !lang || !db.showBaca) return '';
   const ws = String(w).trim().split(/\s+/); if (ws.length > 3) return '';
   const r = ws.map(x => idBaca1(x, lang)); if (r.some(x => !x)) return '';
+  if (r.join(' ').replace(/[~-]/g, '').toLowerCase() === ws.join(' ').toLowerCase()) return ''; /* #16: '~his' untuk 'his' tak menambah apa-apa */
   return r.join(' ');
 }
 /* bentuk dasar: hanya dari data kamus gtx (d[3]); kosong bila tidak ada / sama dengan kata */
@@ -1203,8 +1204,8 @@ async function ctxPart(q, sent, sl, tl, signal) {
   } catch (e) { if (signal && signal.aborted) throw e; return ''; }
 }
 /* #16: arti tetap Inggris -> Indonesia untuk kata/ungkapan yang selalu salah bila diterjemahkan lepas ('am' jadi 'pagi') */
-const ARTI_TETAP = { am: 'adalah', was: 'adalah (lampau)', were: 'adalah (lampau)', it: 'itu; ia (benda/hewan)', 'had best': 'sebaiknya', 'had better': 'sebaiknya', 'would rather': 'lebih suka', 'ought to': 'seharusnya', 'at once': 'segera', 'at all': 'sama sekali' };
-const ARTI_TETAP_ZH = { 的: 'penanda milik/sifat ("-nya", "yang")', 了: 'penanda sudah terjadi', 吗: 'penanda pertanyaan', 着: 'sedang (penanda keadaan)', 得: 'penghubung kata kerja & keterangannya', 地: 'dengan (penanda cara)' };
+const ARTI_TETAP = { a: 'sebuah; seorang; seekor', an: 'sebuah; seorang; seekor', am: 'adalah', was: 'adalah (lampau)', were: 'adalah (lampau)', it: 'itu; ia (benda/hewan)', 'had best': 'sebaiknya', 'had better': 'sebaiknya', 'would rather': 'lebih suka', 'ought to': 'seharusnya', 'at once': 'segera', 'at all': 'sama sekali' };
+const ARTI_TETAP_ZH = { 上: 'di atas; naik', 下: 'di bawah; turun', 里: 'di dalam', 的: 'penanda milik/sifat ("-nya", "yang")', 了: 'penanda sudah terjadi', 吗: 'penanda pertanyaan', 着: 'sedang (penanda keadaan)', 得: 'penghubung kata kerja & keterangannya', 地: 'dengan (penanda cara)' };
 const artiTetap = (sl, tl, q) => { const s = String(q || '').trim(); if (sl === 'zh-CN' && tl === 'id' && Object.hasOwn(ARTI_TETAP_ZH, s)) return ARTI_TETAP_ZH[s]; return sl === 'en' && tl === 'id' && s !== 'AM' && Object.hasOwn(ARTI_TETAP, s.toLowerCase()) ? ARTI_TETAP[s.toLowerCase()] : ''; };
 /* ungkapan 2+ kata yang memuat kata ke-i; null bila tak ada */
 function ungkapanDi(lang, kata, i) {
@@ -1232,7 +1233,7 @@ const pyLoad = () => window.pinyinPro ? Promise.resolve(true) : loadScript('piny
 function pyKalimat(s) { try { const a = window.pinyinPro.pinyin(s, { type: 'array' }); return a.length === [...s].length ? a : null; } catch (e) { return null; } }
 async function translate(q, sl, tl, signal, fresh, ctx) {
   pfPause();
-  { const at = artiTetap(sl, tl, q); if (at) return { text: at, baca: '', dict: [], off: 1 }; }
+  { const at = artiTetap(sl, tl, q); if (at) { const py = sl === 'zh-CN' && await pyLoad() ? pyKalimat(q) : null; return { text: at, baca: py ? py.join('') : '', dict: [], off: 1 }; } }
   const k = sl + '|' + tl + '|' + q;
   const o = await jaLookup(q, sl);
   const mix = v => { if (!o || !v) return v; const r = { ...v }; if (!r.baca && o.baca) r.baca = o.baca; if (!r.base && o.base) r.base = o.base; return r; };

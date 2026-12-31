@@ -120,7 +120,7 @@ try {
   await page.evaluate(() => setTab('rak')); await wait(3000); await shot('4-beranda-SESUDAH-baca');
   await page.evaluate(u => openProfile(u), sesi.user.username); await wait(2500); await shot('5-profil-SESUDAH-baca');
   L('Profil sudah disinkron dan publik.');
-  L('CATATAN: 1-beranda dipotret SEBELUM sesi, 4-beranda dan 5-profil SESUDAH sesi. Bandingkan angka (streak, kata, level) hanya antara 4 dan 5.');
+  L('CATATAN: 1-beranda dan 2-baca dipotret SEBELUM kata disimpan, 4-beranda dan 5-profil SESUDAH sesi. Bandingkan angka (streak, kata, level) hanya antara 4 dan 5.');
 } catch (e) { L('Ada langkah yang gagal: ' + e.message.split('\n')[0]); await shot('x-gagal'); }
 if (errs.length) L('Error JavaScript di halaman: ' + [...new Set(errs)].slice(0, 3).join(' | '));
 await browser.close();

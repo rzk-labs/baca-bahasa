@@ -1,6 +1,6 @@
 # Kamus Jepang kecil Keepo. Format: kata|kana|jenis|arti (arti dipisah ;). Kata tanpa kanji: kana dikosongkan.
 # Jenis: v1=kata kerja -ru, v5=kata kerja -u, vk=kuru, vs=suru, adj=sifat -i, na=sifat -na, n, pron, prt, adv, conj, int, num, exp, aux
-は||prt|penanda topik (dibaca "wa"); sebagai
+は||prt|penanda topik; sebagai
 が||prt|penanda subjek; tetapi
 を||prt|penanda objek (dibaca "o")
 に||prt|ke; di; pada (arah/waktu/tujuan)
@@ -8,7 +8,7 @@
 で||prt|di (tempat tindakan); dengan (alat)
 と||prt|dan; dengan; kutipan
 も||prt|juga; pun
-へ||prt|ke (arah, dibaca "e")
+へ||prt|ke (arah)
 から||prt|dari; sejak; karena
 まで||prt|sampai
 より||prt|daripada; dari
