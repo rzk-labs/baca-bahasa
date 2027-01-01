@@ -1792,3 +1792,15 @@ body.reading #toast.ttop{top:auto} /* toast dari Home yang masih tampil saat pin
 .bg-li{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:var(--radius-lg);background:var(--color-surface);color:var(--color-text);font:700 13px/16px var(--font-ui)}
 .bg-li img,.bg-li svg.i{flex:none;width:28px;height:28px}
 .bg-li span{min-width:0;overflow-wrap:anywhere}
+/* #16 putaran 6: Home ringkas (Target & Level terlihat tanpa gulir), tombol 'Baca ulang' tegas, catatan mesin berjarak */
+#hero.hero-done{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#hero.hero-done .hd-row{grid-column:1/-1}
+#hero.hero-done .hero-act,#hero.hero-done .hd-re{display:flex;flex-direction:column;margin:0;min-width:0}
+#hero.hero-done .hero-act button,#hero.hero-done .hd-re #hRead{flex:1 1 auto;min-height:48px;padding-left:10px;padding-right:10px}
+#hero.hero-done .hd-re #hRead,#endcard #ecr{background:#fff;border:1.5px solid var(--ink);color:var(--ink)}
+.due-box{margin:0 0 12px;border-left:4px solid var(--hl);border-radius:var(--radius-xl);background:var(--ice)}
+.due-box #dueNudge{margin:0;border-left:0;background:none;padding-bottom:2px}
+.due-box #dueList{margin:0;padding:0 14px 0 44px}
+#wdict{margin-top:10px}
+#hero.hero-done .nx-bk .nx-v{white-space:normal;line-height:1.2}
+@media(max-width:340px){#hero.hero-done{grid-template-columns:minmax(0,1fr)}}
