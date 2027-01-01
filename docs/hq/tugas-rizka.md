@@ -30,3 +30,15 @@ Selesai satu → bilang ke Claude "tugas N beres". Jangan kirim kode/password di
 - Program guru: agen menyiapkan pesan ke 20 guru, kamu setujui sekali per batch.
 - Iklan: **tidak dulu** (model: peluang rugi 65–82%).
 - Premium buka akhir Februari walau aturan fase 2 belum terpenuhi.
+
+## 6. Domain keepo.id (±15 menit, ±Rp190–250 rb/tahun) — ditambah 2 Jan 2027
+- Cek 2 Jan: **keepo.id belum terdaftar** (RDAP PANDI 404). keepo.app sudah milik orang.
+- Beli di registrar resmi PANDI (mis. Hostinger Rp189.900 tahun pertama, perpanjang ±Rp252.900). .id biasa tidak butuh dokumen khusus (aturan bisa beda per registrar).
+- Setelah beli: ganti nameserver ke Cloudflare (gratis) → Claude pasang:
+  - `keepo.id` = web app; `keepo.id/unduh?s=<sumber>` = hitung klik lalu arahkan iPhone → App Store, Android → Play Store/web.
+- Membuka: link rapi di Threads/DM, angka klik per sumber kembali terlihat di /hitung.
+
+## 7. Google Play Console (±30 menit + 14 hari uji)
+- Daftar akun developer **perorangan** US$25 (sekali bayar) + verifikasi identitas.
+- ⚠️ Aturan akun perorangan baru: **uji tertutup minimal 12 penguji selama 14 hari berturut-turut** sebelum boleh terbit. Siapkan 12 email Gmail (keluarga/tim/teman).
+- Claude bikin versi Android (pembungkus web resmi Google, Bubblewrap/TWA) dan unggah lewat GitHub Actions.
