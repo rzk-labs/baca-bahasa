@@ -66,7 +66,8 @@ jobs:
           - Hanya link yang benar-benar kamu buka/lihat. JANGAN mengarang link atau isi.
           - Jangan ulangi link yang sudah ada di .kepo-tmp/lalu.txt.
           - Draf balasan: jujur, membantu dulu (jawab pertanyaannya, sebut 1-2 alternatif lain juga bila wajar), baru sebut Keepo sekali,
-            ungkapkan "aku yang bikin" (tanpa pura-pura pengguna biasa), maks 60 kata, bahasa sesuai thread.
+            ungkapkan "aku yang bikin" (tanpa pura-pura pengguna biasa), maks 60 kata. WAJIB ditulis dalam BAHASA POSTING ASLINYA (posting Inggris = draf Inggris, "I made Keepo"; posting Indonesia = draf Indonesia).
+            Pakai link persis dari kandidat.json/halaman asli, jangan diubah.
             Link di draf WAJIB pakai ?ref=cari-<sumber> (contoh ?ref=cari-reddit, cari-quora, cari-x, cari-threads, cari-kaskus, cari-yt).
           - Tandai bila subforum melarang promosi ("⚠️ aturan: no self-promo, cukup jawab tanpa link").
 
