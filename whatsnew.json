@@ -1,5 +1,11 @@
 [
   {
+    "n": 2125,
+    "judul": "Sheet Tamat: 'Cari kata di buku ini' jadi 'Simpan kata dari buku ini'",
+    "poin": "Tombol di layar Tamat sekarang bertuliskan \"Simpan kata dari buku ini\".",
+    "tgl": "2027-01-01"
+  },
+  {
     "n": 2131,
     "judul": "Efek suara: bawaan senyap untuk pengguna baru, tak bangunin malam",
     "poin": "Pengguna baru kini mulai dengan efek suara mati, aman dibaca malam.",
@@ -171,12 +177,6 @@
     "n": 2078,
     "judul": "[peta 207] Arti lain gagal: pesan jujur, tanpa 'batas layanan gratis'",
     "poin": "Pesan gagal arti lain kini jujur: \"layanan sibuk\" atau \"lagi offline\".",
-    "tgl": "2026-11-29"
-  },
-  {
-    "n": 2076,
-    "judul": "Sheet Tamat: satu angka 'siap diulang', tombol Ulang sebut bahasanya",
-    "poin": "Layar Tamat sekarang cuma menampilkan satu angka \"siap diulang\", sama dengan Home.",
     "tgl": "2026-11-29"
   }
 ]
