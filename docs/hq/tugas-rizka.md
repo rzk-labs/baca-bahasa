@@ -21,7 +21,7 @@ Selesai satu → bilang ke Claude "tugas N beres". Jangan kirim kode/password di
 - Daftar **App Store Small Business Program** (potongan 15%, bukan 30%).
 - Membuka: langganan Premium di iPhone + kirim v1.1 ke App Review.
 
-## 4. Akun TikTok @keepo_id (±5 menit, opsional)
+## 4. Akun TikTok (belum ada akun; ±5 menit, opsional)
 - Daftar pakai email Keepo; foto profil `keepo-ios/icon-src.png`.
 - Membuka: video cerita otomatis di TikTok.
 

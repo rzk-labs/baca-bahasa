@@ -92,8 +92,16 @@ jobs:
           {"sendiri": "<1 posting akun Keepo hari ini: tip baca/kata menarik/progres build, maks 250 huruf, WAJIB bahasa Indonesia santai, boleh 1 link ?ref=bsky-keepo>",
            "balas": [{"uri": "<at:// uri dari kandidat.json>", "teks": "<balasan>"}],
            "threads": {"teks": "<1 posting Threads @keepo_id, bahasa Indonesia santai, maks 400 huruf, TANPA link>", "balasan": "<balasan sendiri maks 200 huruf: aku yang bikin Keepo + https://rzk-labs.github.io/baca-bahasa/?ref=threads-keepo>"}}
+          Tambahkan juga "threads_balas": [{"url": "<link posting Threads ORANG dari LANGKAH 2>", "teks": "<balasan>"}] untuk maks 2 calon Threads
+          berbahasa Indonesia yang JELAS bertanya/minta rekomendasi dan kode link-nya baru (<=14 hari). Teks: jawab dulu pertanyaannya, lalu
+          "aku yang bikin Keepo" + https://rzk-labs.github.io/baca-bahasa/?ref=cari-threads, maks 280 huruf, santai. Tidak ada yang jelas bertanya = [].
+          Di "threads" boleh tambah "topik": "<1 topik Threads, mis. Belajar Bahasa Inggris>" (tanpa titik/&).
+          FORMULA VIRAL THREADS (baca docs/hq/formula-viral-threads.md): baris pertama = pengait (pertanyaan/pernyataan relate, maks 12 kata);
+          ajak orang MEMBALAS (pilihan A/B, "spill", "kalian tim mana?"); 1 gagasan per posting; pendek (1-4 baris); jujur, bukan jualan.
           Posting Threads pakai salah satu pola viral (ganti-ganti tiap jalan): T-1 pertanyaan polos ke komunitas ("kalian belajar bahasa dari apa?"),
-          T-2 kalimat yang pernah didengar pelajar bahasa, T-3 ajakan spill + info di balasan sendiri, T-4 keresahan kecil yang tulus + humor.
+          T-2 kalimat yang pernah didengar pelajar bahasa, T-3 ajakan spill + info di balasan sendiri, T-4 keresahan kecil yang tulus + humor,
+          T-5 pilihan A vs B ("belajar dari drama atau novel?"), T-6 daftar pendek 3 kata unik (mis. kata Jepang tanpa padanan) + "ada yang tahu lagi?",
+          T-7 salah kaprah umum ("dulu kukira ... ternyata ..."), T-8 tantangan kecil ("tebak arti kata ini").
           Topik: belajar bahasa lewat membaca (Inggris/Jepang/Korea/Mandarin). Jangan promosi di teks utama; jangan karang pengalaman pribadi founder.
           Isi "balas" HANYA kandidat sumber bluesky yang SECARA JELAS bertanya/minta saran (app, cara latihan baca, rekomendasi) — bukan yang sekadar bercerita.
           Maks 3, urut paling cocok. Teks maks 280 huruf, WAJIB bahasa Indonesia, wajib "aku yang bikin" + link ?ref=cari-bluesky.
@@ -123,10 +131,23 @@ jobs:
           [ -s .kepo-tmp/posting.json ] || [ -s .github/data/antrean-balas.json ] || exit 0
           npm i --no-save --no-audit --no-fund @atproto/api@0.35 >/dev/null 2>&1
           node .github/scripts/posting-bsky.mjs || echo "❌ Skrip posting gagal" >> .kepo-tmp/posting-log.md
-      - name: Posting otomatis ke Threads @keepo_id
+      - name: Ambil token Threads tersandi (jalan sebelumnya)
+        uses: actions/cache/restore@v4
+        with:
+          path: .kepo-token
+          key: threads-token-${{ github.run_id }}
+          restore-keys: threads-token-
+      - name: Posting + balasan otomatis Threads @keepo_id
         env:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_KUNCI: ${{ secrets.THREADS_KUNCI }}
         run: node .github/scripts/posting-threads.mjs || echo "❌ Skrip Threads gagal" >> .kepo-tmp/posting-log.md
+      - name: Simpan token Threads tersandi
+        if: always() && hashFiles('.kepo-token/threads.enc') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .kepo-token
+          key: threads-token-${{ github.run_id }}
       - name: Buang calon Threads basi (>30 hari)
         run: node .github/scripts/saring-basi.mjs || true
       - name: Kirim daftar ke issue
