@@ -172,9 +172,11 @@ function fracOf(b) {
   if (b.pgN > 0 && Number.isInteger(b.pg) && b.pg >= 0 && b.pg < b.pgN && b.pgPos === pos) return (b.pg + 1) / b.pgN;
   return 0;
 }
+/* cerita 1 halaman: halaman terakhir langsung tampil saat dibuka, jadi baru 100% setelah ditandai tamat (Tamatkan / geser maju) */
+const satuHal = b => !b.doneAt && (b.total || 1) === 1 && b.pgN === 1;
 function pctCalc(b, f) {
   const total = b.total || 1, pos = b.pos || 0;
-  if (pos >= total - 1 && f >= 1) return 100;
+  if (pos >= total - 1 && f >= 1) return satuHal(b) ? 1 : 100;
   const uOk = Array.isArray(b.units) && b.units.length === total && total > 1, uSum = uOk ? b.units.reduce((a, x) => a + x, 0) : 0;
   return uOk && uSum > 0
     ? Math.max(1, Math.min(100, Math.ceil((b.units.slice(0, pos).reduce((a, x) => a + x, 0) + (b.units[pos] || 0) * f) / uSum * 100 - 1e-9)))
@@ -1110,7 +1112,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v849';
+const APP_VER = 'v850';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -2604,7 +2606,7 @@ function showPage(p, anim = true) {
     const fill = parts => { pgn.innerHTML = parts.filter(Boolean).map(t => t === sec && secFull ? `<span class="nw" title="${esc(secFull)}" aria-label="${esc(secFull)}">${esc(t)}</span>` : nw(t)).join(' · '); };
     const bs = statusPct(bp);
     /* #1757 + #1760: 'Tamat' + centang HANYA bila b.doneAt (sama dengan tombol 'Baca ulang'); persen 100% tanpa doneAt = 'Halaman terakhir' netral + tombol 'Tamatkan' */
-    const tamat = !!b.doneAt, akhir = bs.done && !b.doneAt;
+    const tamat = !!b.doneAt, akhir = !b.doneAt && (bs.done || (lastPg && b.pos >= (b.total || 1) - 1));
     if (akhir) bs.txt = '100%';
     pgn.classList.toggle('tamat', tamat);
     if (akhir) {
