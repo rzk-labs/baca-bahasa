@@ -31,4 +31,4 @@ Dibuat 2 Jan 2027 dari pola posting viral asli (lihat gaya-threads.md bagian 6).
 > 2/4 Hafal di dalam kata, bukan sendirian. 生 susah diingat, tapi 先生 (sensei) langsung kebayang.
 > 3/4 Ketemu kata yang sama di bacaan berkali-kali. Otak ingat yang sering muncul, bukan yang dipaksa.
 > 4/4 Ulang besoknya, bukan minggu depan. Lupa sedikit lalu diingat lagi bikin lebih awet.
-> (balasan di ujung) Aku yang bikin Keepo, app gratis buat latihan baca kayak gini: ketuk kata, muncul arti + furigana, ulang besok → link ?ref=threads-keepo
+> (balasan di ujung) Aku yang bikin Keepo, app gratis buat latihan baca kayak gini: ketuk kata, muncul arti + furigana, ulang besok → https://apps.apple.com/id/app/id6835356338?ct=threads-keepo

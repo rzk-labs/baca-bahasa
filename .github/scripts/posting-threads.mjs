@@ -4,8 +4,8 @@
 //   "threads_balas": [{ "url": "https://www.threads.com/@org/post/KODE", "teks": "<balasan ke posting orang>" }]
 // Rahasia: THREADS_TOKEN (token awal), THREADS_KUNCI (kunci sandi token perpanjangan). KERING=1 = hanya cek.
 // Token perpanjangan disimpan TERSANDI di .kepo-token/threads.enc (dibawa antar-jalan lewat cache GitHub), jadi tidak perlu isi ulang tiap 60 hari.
-// Rem: 1 posting per jalan; teks utama TANPA link; link hanya di balasan sendiri (?ref=threads-keepo).
-// Balasan ke orang: maks 2 per jalan, posting ≤14 hari, tiap posting sekali, wajib "aku yang bikin" + ?ref=cari-threads.
+// Rem: 1 posting per jalan; teks utama TANPA link; link hanya di balasan sendiri (App Store ?ct=threads-keepo).
+// Balasan ke orang: maks 2 per jalan, posting ≤14 hari, tiap posting sekali, wajib "aku yang bikin" + link App Store ?ct=cari-threads.
 // Balas komentar di posting sendiri: "node posting-threads.mjs ambil-komentar" menulis .kepo-tmp/komentar.json SEBELUM agen;
 //   agen menulis "threads_komentar": [{ "id": "<id komentar>", "teks": "<balasan nyambung, gaya docs/hq/gaya-threads.md>" }].
 //   Maks 5 per jalan, tanpa link, hanya id yang ada di komentar.json. Tidak ada template: tanpa tulisan agen = tidak dibalas.
@@ -44,7 +44,7 @@ export function sah(p) {
   }
   if (p.balasan != null) {
     if (typeof p.balasan !== 'string' || p.balasan.length > 500) return 'balasan tidak sah';
-    if (!/\?ref=threads-keepo/.test(p.balasan)) return 'balasan wajib link ?ref=threads-keepo';
+    if (!/apps\.apple\.com\/id\/app\/id6835356338\?ct=threads-keepo/.test(p.balasan)) return 'balasan wajib link App Store ?ct=threads-keepo';
   }
   return null;
 }
@@ -64,7 +64,7 @@ export function sahBalasOrang(b) {
   if (!(u.hari >= 0 && u.hari <= BATAS_HARI)) return `posting ${Math.round(u.hari)} hari (maks ${BATAS_HARI})`;
   if (typeof b.teks !== 'string' || !b.teks.trim() || b.teks.length > 500) return 'teks tidak sah';
   if (!/aku yang bikin/i.test(b.teks)) return 'wajib jujur "aku yang bikin"';
-  if (!/\?ref=cari-threads/.test(b.teks)) return 'wajib link ?ref=cari-threads';
+  if (!/apps\.apple\.com\/id\/app\/id6835356338\?ct=cari-threads/.test(b.teks)) return 'wajib link App Store ?ct=cari-threads';
   return null;
 }
 

@@ -51,6 +51,7 @@ jobs:
           (Inggris, Mandarin+pinyin, Jepang+furigana, Korea). Ketuk kata = arti + cara baca,
           simpan kata, ulang besok, impor buku sendiri (.txt/.epub/.pdf), ada cerita bawaan.
           Web: https://rzk-labs.github.io/baca-bahasa/  iOS: https://apps.apple.com/id/app/id6835356338
+          LINK UNTUK PENGGUNA INDONESIA (Threads, guru): SELALU link App Store di atas + ?ct=<sumber>, jangan link github.io.
           Konteks produk: baca CLAUDE.md dan docs/marketing-komunitas.md bila perlu.
 
           LANGKAH 1: baca .kepo-tmp/kandidat.json = posting publik NYATA dari Bluesky, Stack Exchange, Mastodon
@@ -60,7 +61,7 @@ jobs:
           minimal 6 kueri bahasa Indonesia, mis.: "rekomendasi aplikasi belajar bahasa inggris", "aplikasi belajar bahasa jepang",
           "belajar mandarin HSK aplikasi", "belajar bahasa korea baca", "rekomen novel bahasa inggris pemula", "cara belajar bahasa inggris dari baca", "belajar kanji", "baca webtoon bahasa korea".
           Utamakan posting yang BERTANYA/minta rekomendasi. Taruh kandidat Threads PALING ATAS di daftar; draf balasan bahasa Indonesia santai untuk akun Threads @keepo_id,
-          link ?ref=cari-threads. Tanggal Threads sering tak terlihat: tulis "tanggal tak jelas" bila begitu (jangan dikarang).
+          link https://apps.apple.com/id/app/id6835356338?ct=cari-threads (App Store, BUKAN link github). Tanggal Threads sering tak terlihat: tulis "tanggal tak jelas" bila begitu (jangan dikarang).
           Calon Threads >30 hari otomatis DIBUANG sesudahmu (tanggal dibaca dari kode link). Jadi kejar yang BARU: tambahkan kata bulan/tahun terbaru di kueri (mis. "januari 2027", "2027") dan cari 10+ calon.
           LANGKAH 3 (tambahan): pakai WebSearch/WebFetch untuk menemukan 8-10 percakapan PUBLIK yang
           BARU (usahakan <= 14 hari, maks 60 hari) tempat orang nyata butuh Keepo, mis.:
@@ -91,10 +92,10 @@ jobs:
           POSTING OTOMATIS (akun Bluesky Keepo). Tulis juga .kepo-tmp/posting.json:
           {"sendiri": "<1 posting akun Keepo hari ini: tip baca/kata menarik/progres build, maks 250 huruf, WAJIB bahasa Indonesia santai, boleh 1 link ?ref=bsky-keepo>",
            "balas": [{"uri": "<at:// uri dari kandidat.json>", "teks": "<balasan>"}],
-           "threads": {"teks": "<1 posting Threads @keepo_id, bahasa Indonesia santai, maks 400 huruf, TANPA link>", "balasan": "<balasan sendiri maks 200 huruf: aku yang bikin Keepo + https://rzk-labs.github.io/baca-bahasa/?ref=threads-keepo>"}}
+           "threads": {"teks": "<1 posting Threads @keepo_id, bahasa Indonesia santai, maks 400 huruf, TANPA link>", "balasan": "<balasan sendiri maks 200 huruf: aku yang bikin Keepo + https://apps.apple.com/id/app/id6835356338?ct=threads-keepo>"}}
           Tambahkan juga "threads_balas": [{"url": "<link posting Threads ORANG dari LANGKAH 2>", "teks": "<balasan>"}] untuk maks 2 calon Threads
           berbahasa Indonesia yang JELAS bertanya/minta rekomendasi dan kode link-nya baru (<=14 hari). Teks: jawab dulu pertanyaannya, lalu
-          "aku yang bikin Keepo" + https://rzk-labs.github.io/baca-bahasa/?ref=cari-threads, maks 280 huruf, santai. Tidak ada yang jelas bertanya = [].
+          "aku yang bikin Keepo" + https://apps.apple.com/id/app/id6835356338?ct=cari-threads, maks 280 huruf, santai. Tidak ada yang jelas bertanya = [].
           BALAS KOMENTAR: baca .kepo-tmp/komentar.json (komentar orang di posting @keepo_id yang belum dibalas) dan docs/hq/gaya-threads.md.
           Tulis "threads_komentar": [{"id": "<id dari komentar.json>", "teks": "<balasan>"}] maks 5. Balasan harus NYAMBUNG ke isi komentar itu
           (tanggapi hal spesifik yang dia tulis, boleh bercanda balik / tambah info kecil / tanya lanjutan yang spesifik), gaya obrolan Threads Indonesia,
