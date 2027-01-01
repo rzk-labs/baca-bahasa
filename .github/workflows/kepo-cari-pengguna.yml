@@ -51,7 +51,10 @@ jobs:
           Web: https://rzk-labs.github.io/baca-bahasa/  iOS: https://apps.apple.com/id/app/id6835356338
           Konteks produk: baca CLAUDE.md dan docs/marketing-komunitas.md bila perlu.
 
-          TUGAS: pakai WebSearch/WebFetch untuk menemukan 8-10 percakapan PUBLIK yang
+          LANGKAH 1: baca .kepo-tmp/kandidat.json = posting publik NYATA dari Bluesky, Stack Exchange, Mastodon
+          (sudah diambil lewat API; Reddit diblokir). Pilih yang benar-benar orang sedang belajar/butuh latihan baca
+          bahasa asing (bukan bot, bukan akun promosi, bukan konten pelajaran otomatis). Link di file ini sah dipakai.
+          LANGKAH 2 (tambahan): pakai WebSearch/WebFetch untuk menemukan 8-10 percakapan PUBLIK yang
           BARU (usahakan <= 14 hari, maks 60 hari) tempat orang nyata butuh Keepo, mis.:
           - tanya "app untuk latihan membaca bahasa Inggris/Mandarin/Jepang/Korea", "graded reader", "LingQ/Readlang alternative murah/gratis"
           - pembaca web novel/manhwa/light novel yang ingin paham bahasa aslinya
@@ -78,6 +81,8 @@ jobs:
             > <teks>
           Tutup dengan 1 baris **Saran hari ini:** <satu ide akuisisi terbaik berdasarkan yang kamu lihat, maks 25 kata>.
           EOF
+      - name: Kumpulkan kandidat (Bluesky, Stack Exchange, Mastodon)
+        run: node .github/scripts/cari-kandidat.mjs || true
       - name: Mencari calon pengguna
         uses: anthropics/claude-code-action@v1
         with:
