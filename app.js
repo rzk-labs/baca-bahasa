@@ -47,6 +47,38 @@ let db = (() => {
   try { return Object.assign(DEF(), JSON.parse(raw || '{}')); }
   catch (e) { try { localStorage.setItem(KEY + '.rusak', raw); } catch (e2) { } return DEF(); }
 })();
+/* #2168: tampilan bahasa Inggris. Satu kamus: kunci = teks Indonesia (tak diubah), nilai = Inggris. Teks yang tak ada di kamus tetap Indonesia. */
+const UI_EN = {
+  'Home': 'Home', 'Baca': 'Read', 'Ngomong': 'Speak', 'Kata': 'Words', 'Sosial': 'Social',
+  'Navigasi utama': 'Main navigation', 'Pengaturan': 'Settings', 'Atur': 'Settings', 'Masukan': 'Feedback', 'Kirim masukan': 'Send feedback',
+  'Kepoin<br>bahasa <span class="hl-txt">baru.</span>': 'Get curious<br>about a <span class="hl-txt">new language.</span>',
+  'Baca buku atau cerita sendiri. Ketuk kata yang bikin kepo, artinya langsung muncul.': 'Read your own books or stories. Tap any word you\'re curious about and its meaning pops up.',
+  'Coba 1 cerita · 3 kalimat': 'Try 1 story · 3 sentences', 'Punya bacaan sendiri?': 'Got your own reading?', 'Tambah cerita': 'Add a story',
+  'TXT · EPUB · PDF. Kata yang sering kamu ketuk otomatis masuk ulangan.': 'TXT · EPUB · PDF. Words you tap often go into your review automatically.',
+  'Tambah cerita favoritmu': 'Add your favorite story', 'Ketuk kata yang membingungkan': 'Tap the words that confuse you', 'Ucapkan kalimatnya, dapat skor & XP': 'Say the sentence out loud, get a score & XP',
+  'Atau mulai dengan': 'Or start with', 'Tempel teks': 'Paste text', 'Cerita contoh': 'Sample story', 'Bahasa cerita': 'Story language', 'Terjemahkan ke': 'Translate to', 'Ganti bahasa': 'Change language',
+  'Buku terbuka dengan satu kata disorot stabilo dan kartu arti muncul di halaman': 'An open book with one word highlighted and a meaning card popping up on the page',
+  'Ketuk satu kata untuk mulai': 'Tap one word to start', 'Ketuk kata yang belum kamu tahu': 'Tap a word you don\'t know yet', 'Lewati': 'Skip', 'Lewati petunjuk': 'Skip the tip', 'Paham': 'Got it', 'Paham, tutup petunjuk': 'Got it, close the tip',
+  '<b>Ketuk kata</b> = artinya': '<b>Tap a word</b> = its meaning', '<b>Tahan kalimat</b> = arti kalimat': '<b>Hold a sentence</b> = its translation', '<b>Ketuk tengah</b> = menu': '<b>Tap the middle</b> = menu',
+  'Ada kata yang bikin bingung? Ketuk aja, artinya muncul.': 'A confusing word? Just tap it and the meaning shows up.',
+  'Ketuk tengah layar untuk menu & balik ke Home': 'Tap the middle of the screen for the menu & back to Home',
+  'Bahasa tampilan': 'Display language', 'Tampilan baca': 'Reading look', 'Tema': 'Theme', 'Kertas': 'Paper', 'Sepia': 'Sepia', 'Hijau': 'Green', 'Malam': 'Night',
+  'Ukuran huruf baca': 'Reading text size', 'Perkecil huruf': 'Smaller text', 'Perbesar huruf': 'Bigger text', 'Bahasa cerita ini': 'Language of this story',
+  'Target baca harian': 'Daily reading goal', 'Pilih waktu yang benar-benar kamu punya. Mulai kecil aja.': 'Pick the time you really have. Start small.', ' menit': ' min',
+  'Lanjutan': 'Advanced', 'Huruf, bantuan kata, suara, layar. Bawaan sudah pas untuk kebanyakan orang.': 'Font, word help, sound, screen. The defaults suit most people.',
+  'Inggris': 'English', 'Jepang': 'Japanese', 'Korea': 'Korean', 'Mandarin': 'Mandarin', 'Indonesia': 'Indonesian', 'Contoh · HSK 1-3': 'Sample · HSK 1-3',
+  'Pilih bahasa ceritanya': 'Pick the story language', 'Coba 1 cerita ': 'Try 1 story: '
+};
+/* Bahasa HP id* → Indonesia, lainnya → English. Link ?ref=cari-bluesky|lemmy|hn ikut aturan yang sama (bahasa HP non-Indonesia → English). */
+const uiAuto = () => /^(id|in)\b/.test(String(navigator.language || 'id').toLowerCase().replace('-', ' ')) ? 'id' : 'en';
+if (!db.ui) { /* hanya pengguna baru dipilihkan otomatis; pengguna lama tetap Indonesia */
+  const baru = !db.books.length && !db.xp && !(db.vocab || []).length && !db.cur;
+  db.ui = baru ? uiAuto() : 'id';
+  if (db.ui === 'en' && db.my === 'id') db.my = 'en'; /* orang asing: terjemahan ke Inggris */
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { }
+}
+const uiT = s => (db.ui === 'en' && UI_EN[s]) || s;
+try { document.documentElement.lang = db.ui === 'en' ? 'en' : 'id'; } catch (e) { }
 let fullWarn = 0, trTimer = 0;
 const save = () => {
   try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
