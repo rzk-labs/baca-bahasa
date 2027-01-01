@@ -61,6 +61,7 @@ jobs:
           "belajar mandarin HSK aplikasi", "belajar bahasa korea baca", "rekomen novel bahasa inggris pemula", "cara belajar bahasa inggris dari baca", "belajar kanji", "baca webtoon bahasa korea".
           Utamakan posting yang BERTANYA/minta rekomendasi. Taruh kandidat Threads PALING ATAS di daftar; draf balasan bahasa Indonesia santai untuk akun Threads @keepo.id,
           link ?ref=cari-threads. Tanggal Threads sering tak terlihat: tulis "tanggal tak jelas" bila begitu (jangan dikarang).
+          Calon Threads >30 hari otomatis DIBUANG sesudahmu (tanggal dibaca dari kode link). Jadi kejar yang BARU: tambahkan kata bulan/tahun terbaru di kueri (mis. "januari 2027", "2027") dan cari 10+ calon.
           LANGKAH 3 (tambahan): pakai WebSearch/WebFetch untuk menemukan 8-10 percakapan PUBLIK yang
           BARU (usahakan <= 14 hari, maks 60 hari) tempat orang nyata butuh Keepo, mis.:
           - tanya "app untuk latihan membaca bahasa Inggris/Mandarin/Jepang/Korea", "graded reader", "LingQ/Readlang alternative murah/gratis"
@@ -115,6 +116,8 @@ jobs:
           [ -s .kepo-tmp/posting.json ] || [ -s .github/data/antrean-balas.json ] || exit 0
           npm i --no-save --no-audit --no-fund @atproto/api@0.35 >/dev/null 2>&1
           node .github/scripts/posting-bsky.mjs || echo "❌ Skrip posting gagal" >> .kepo-tmp/posting-log.md
+      - name: Buang calon Threads basi (>30 hari)
+        run: node .github/scripts/saring-basi.mjs || true
       - name: Kirim daftar ke issue
         if: always()
         run: |
