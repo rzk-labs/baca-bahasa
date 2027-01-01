@@ -15,7 +15,9 @@ const log = [];
 const catat = (s) => { console.log(s); log.push(s); };
 
 let rencana;
-try { rencana = JSON.parse(readFileSync('.kepo-tmp/posting.json', 'utf8')); } catch { catat('Tidak ada posting.json, lewati.'); process.exit(0); }
+try { rencana = JSON.parse(readFileSync('.kepo-tmp/posting.json', 'utf8')); } catch { rencana = {}; }
+// Antrean balasan pilihan manual (.github/data/antrean-balas.json) didahulukan; yang sudah dibalas otomatis dilewati.
+try { const q = JSON.parse(readFileSync('.github/data/antrean-balas.json', 'utf8')); rencana.balas = [...q, ...(rencana.balas || [])]; } catch { }
 if (!KERING && (!H || !P)) { catat('BSKY_HANDLE/BSKY_APP_PASSWORD belum diisi: posting dilewati.'); writeFileSync('.kepo-tmp/posting-log.md', log.join('\n')); process.exit(0); }
 
 const agent = new AtpAgent({ service: 'https://bsky.social' });
