@@ -95,7 +95,13 @@ jobs:
           Tambahkan juga "threads_balas": [{"url": "<link posting Threads ORANG dari LANGKAH 2>", "teks": "<balasan>"}] untuk maks 2 calon Threads
           berbahasa Indonesia yang JELAS bertanya/minta rekomendasi dan kode link-nya baru (<=14 hari). Teks: jawab dulu pertanyaannya, lalu
           "aku yang bikin Keepo" + https://rzk-labs.github.io/baca-bahasa/?ref=cari-threads, maks 280 huruf, santai. Tidak ada yang jelas bertanya = [].
+          BALAS KOMENTAR: baca .kepo-tmp/komentar.json (komentar orang di posting @keepo_id yang belum dibalas) dan docs/hq/gaya-threads.md.
+          Tulis "threads_komentar": [{"id": "<id dari komentar.json>", "teks": "<balasan>"}] maks 5. Balasan harus NYAMBUNG ke isi komentar itu
+          (tanggapi hal spesifik yang dia tulis, boleh bercanda balik / tambah info kecil / tanya lanjutan yang spesifik), gaya obrolan Threads Indonesia,
+          pendek (1-2 kalimat), tanpa link, tanpa kalimat template ("makasih udah mampir", "relate banget"), jangan mengarang pengalaman pribadi.
+          Akun promosi/jualan atau spam: jangan dibalas. Tidak ada yang layak = [].
           Di "threads" boleh tambah "topik": "<1 topik Threads, mis. Belajar Bahasa Inggris>" (tanpa titik/&).
+          SEMUA teks Threads (posting, balasan sendiri, balas orang, balas komentar) ikuti gaya di docs/hq/gaya-threads.md: ngobrol, bukan iklan/bot.
           FORMULA VIRAL THREADS (baca docs/hq/formula-viral-threads.md): baris pertama = pengait (pertanyaan/pernyataan relate, maks 12 kata);
           ajak orang MEMBALAS (pilihan A/B, "spill", "kalian tim mana?"); 1 gagasan per posting; pendek (1-4 baris); jujur, bukan jualan.
           Posting Threads pakai salah satu pola viral (ganti-ganti tiap jalan): T-1 pertanyaan polos ke komunitas ("kalian belajar bahasa dari apa?"),
@@ -113,6 +119,17 @@ jobs:
           EOF
       - name: Kumpulkan kandidat (Bluesky, Stack Exchange, Mastodon)
         run: node .github/scripts/cari-kandidat.mjs || true
+      - name: Ambil token Threads tersandi (jalan sebelumnya)
+        uses: actions/cache/restore@v4
+        with:
+          path: .kepo-token
+          key: threads-token-${{ github.run_id }}
+          restore-keys: threads-token-
+      - name: Ambil komentar Threads yang belum dibalas
+        env:
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_KUNCI: ${{ secrets.THREADS_KUNCI }}
+        run: node .github/scripts/posting-threads.mjs ambil-komentar || echo '[]' > .kepo-tmp/komentar.json
       - name: Mencari calon pengguna
         uses: anthropics/claude-code-action@v1
         with:
@@ -131,12 +148,6 @@ jobs:
           [ -s .kepo-tmp/posting.json ] || [ -s .github/data/antrean-balas.json ] || exit 0
           npm i --no-save --no-audit --no-fund @atproto/api@0.35 >/dev/null 2>&1
           node .github/scripts/posting-bsky.mjs || echo "❌ Skrip posting gagal" >> .kepo-tmp/posting-log.md
-      - name: Ambil token Threads tersandi (jalan sebelumnya)
-        uses: actions/cache/restore@v4
-        with:
-          path: .kepo-token
-          key: threads-token-${{ github.run_id }}
-          restore-keys: threads-token-
       - name: Posting + balasan otomatis Threads @keepo_id
         env:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}

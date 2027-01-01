@@ -6,7 +6,9 @@
 // Token perpanjangan disimpan TERSANDI di .kepo-token/threads.enc (dibawa antar-jalan lewat cache GitHub), jadi tidak perlu isi ulang tiap 60 hari.
 // Rem: 1 posting per jalan; teks utama TANPA link; link hanya di balasan sendiri (?ref=threads-keepo).
 // Balasan ke orang: maks 2 per jalan, posting ≤14 hari, tiap posting sekali, wajib "aku yang bikin" + ?ref=cari-threads.
-// Balas komentar di posting sendiri: maks 5 per jalan (memancing percakapan = jangkauan naik), tanpa link.
+// Balas komentar di posting sendiri: "node posting-threads.mjs ambil-komentar" menulis .kepo-tmp/komentar.json SEBELUM agen;
+//   agen menulis "threads_komentar": [{ "id": "<id komentar>", "teks": "<balasan nyambung, gaya docs/hq/gaya-threads.md>" }].
+//   Maks 5 per jalan, tanpa link, hanya id yang ada di komentar.json. Tidak ada template: tanpa tulisan agen = tidak dibalas.
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 
@@ -78,7 +80,41 @@ async function terbit(teks, balasKe, topik) {
   return (await api('/me/threads_publish', { creation_id: c.id }, 'POST')).id;
 }
 
-if (process.argv[1]?.endsWith('posting-threads.mjs')) await utama();
+if (process.argv[1]?.endsWith('posting-threads.mjs')) await (process.argv[2] === 'ambil-komentar' ? ambilKomentar() : utama());
+
+async function siapToken() {
+  const K = process.env.THREADS_KUNCI;
+  if (K && existsSync(FILE_TOKEN)) { try { T = buka(readFileSync(FILE_TOKEN, 'utf8').trim(), K); } catch { catat('⚠️ Threads: token tersimpan tak bisa dibuka, pakai THREADS_TOKEN.'); } }
+  if (!T) { catat('Threads: THREADS_TOKEN belum diisi, dilewati.'); return false; }
+  try {
+    const me = await api('/me', { fields: 'username' });
+    if (me.username !== AKUN) { catat(`❌ Threads: token milik @${me.username}, bukan @${AKUN}. Tidak memposting.`); return false; }
+  } catch (err) { catat(`❌ Threads: token ditolak (${err.message}).`); return false; }
+  return true;
+}
+
+// Komentar orang di 10 posting terakhir yang belum dibalas → .kepo-tmp/komentar.json (bahan agen).
+export async function ambilKomentar() {
+  mkdirSync('.kepo-tmp', { recursive: true });
+  const hasil = [];
+  try {
+    if (!(await siapToken())) return;
+    const { data: posts = [] } = await api('/me/threads', { fields: 'id,text', limit: 10 });
+    for (const p of posts) {
+      const { data: conv = [] } = await api(`/${p.id}/conversation`, { fields: 'id,text,username,replied_to', reverse: false });
+      const sudah = new Set(conv.filter((c) => c.username === AKUN).map((c) => c.replied_to?.id));
+      for (const c of conv) if (c.username !== AKUN && !sudah.has(c.id)) hasil.push({ id: c.id, dari: c.username, komentar: c.text || '', posting_kita: (conv.find((x) => x.id === c.replied_to?.id)?.text || p.text || '').slice(0, 300) });
+    }
+  } catch (err) { catat(`⚠️ Threads: ambil komentar gagal (${err.message}).`); }
+  writeFileSync('.kepo-tmp/komentar.json', JSON.stringify(hasil, null, 1));
+  console.log(`Threads: ${hasil.length} komentar belum dibalas.`);
+}
+export function sahKomentar(b, ids) {
+  if (!b || !ids.has(String(b.id))) return 'id tidak ada di komentar.json';
+  if (typeof b.teks !== 'string' || !b.teks.trim() || b.teks.length > 300) return 'teks tidak sah';
+  if (/https?:\/\/|www\./i.test(b.teks)) return 'tanpa link';
+  return null;
+}
 
 async function utama() {
   let semua = {};
@@ -89,15 +125,8 @@ async function utama() {
   if (KERING) { console.log('KERING posting:', e || 'lolos'); balasOrang.forEach((b) => console.log('KERING balas', b.url, '→', b.salah || 'lolos')); return; }
   mkdirSync('.kepo-tmp', { recursive: true });
 
-  // Pakai token perpanjangan tersandi bila ada (lebih baru dari THREADS_TOKEN).
   const K = process.env.THREADS_KUNCI;
-  if (K && existsSync(FILE_TOKEN)) { try { T = buka(readFileSync(FILE_TOKEN, 'utf8').trim(), K); } catch { catat('⚠️ Threads: token tersimpan tak bisa dibuka, pakai THREADS_TOKEN.'); } }
-  if (!T) { catat('Threads: THREADS_TOKEN belum diisi, dilewati.'); return; }
-
-  try {
-    const me = await api('/me', { fields: 'username' });
-    if (me.username !== AKUN) { catat(`❌ Threads: token milik @${me.username}, bukan @${AKUN}. Tidak memposting.`); return; }
-  } catch (err) { catat(`❌ Threads: token ditolak (${err.message}).`); return; }
+  if (!(await siapToken())) return;
 
   // Perpanjang token & simpan tersandi (dibawa ke jalan berikutnya lewat cache).
   try {
@@ -119,25 +148,17 @@ async function utama() {
     } catch (err) { catat(`❌ Threads posting gagal: ${err.message}`); }
   }
 
-  // 2) Balas komentar orang di posting sendiri (ucapan terima kasih/lanjutkan obrolan, tanpa link).
-  try {
-    let n = 0;
-    const { data: posts = [] } = await api('/me/threads', { fields: 'id,timestamp', limit: 10 });
-    for (const p of posts) {
-      if (n >= MAKS_BALAS_KOMENTAR) break;
-      const { data: conv = [] } = await api(`/${p.id}/conversation`, { fields: 'id,text,username,replied_to,is_reply_owned_by_me', reverse: false });
-      const sudah = new Set(conv.filter((c) => c.username === AKUN).map((c) => c.replied_to?.id));
-      for (const c of conv) {
-        if (n >= MAKS_BALAS_KOMENTAR) break;
-        if (c.username === AKUN || sudah.has(c.id) || c.replied_to?.id !== p.id) continue;
-        const teks = balasKomentar(c.text || '');
-        await terbit(teks, c.id); n++;
-        catat(`✅ Threads: balas komentar @${c.username}`);
-        await jeda(4000);
-      }
-    }
-    if (!n) console.log('Threads: tidak ada komentar baru.');
-  } catch (err) { catat(`⚠️ Threads: cek komentar gagal (${err.message}).`); }
+  // 2) Balas komentar orang di posting sendiri (teks ditulis agen, nyambung ke isi komentar).
+  let ids = new Set();
+  try { ids = new Set(JSON.parse(readFileSync('.kepo-tmp/komentar.json', 'utf8')).map((c) => String(c.id))); } catch { }
+  let nk = 0;
+  for (const b of (Array.isArray(semua.threads_komentar) ? semua.threads_komentar : [])) {
+    if (nk >= MAKS_BALAS_KOMENTAR) break;
+    const salah = sahKomentar(b, ids);
+    if (salah) { catat(`Threads: balas komentar ${b?.id} dilewati (${salah}).`); continue; }
+    try { await terbit(b.teks.trim(), String(b.id)); nk++; ids.delete(String(b.id)); catat(`✅ Threads: balas komentar: "${b.teks.trim().slice(0, 60)}"`); await jeda(4000); }
+    catch (err) { catat(`❌ Threads: balas komentar gagal (${err.message}).`); }
+  }
 
   // 3) Balas posting orang (calon pengguna yang bertanya).
   let n = 0;
@@ -151,14 +172,4 @@ async function utama() {
       await jeda(5000);
     } catch (err) { catat(`❌ Threads: balas @${u.org} gagal (${err.message}).`); }
   }
-}
-
-// Balasan komentar sederhana & variatif (tanpa link): terima kasih + pertanyaan balik supaya obrolan jalan.
-export function balasKomentar(teks) {
-  const t = teks.toLowerCase();
-  const tanya = /\?|gimana|apa|mana|berapa|bisa/.test(t);
-  const pilihan = tanya
-    ? ['Pertanyaan bagus! Info lengkapnya ada di balasan pertamaku ya 🙏', 'Bisa banget. Kamu lagi belajar bahasa apa sekarang?']
-    : ['Makasih udah mampir! Kamu lagi belajar bahasa apa nih?', 'Setuju 😆 Kalau kamu, biasanya belajar dari apa?', 'Relate banget. Udah berapa lama belajar bahasanya?'];
-  return pilihan[teks.length % pilihan.length];
 }
