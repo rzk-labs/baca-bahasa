@@ -1818,6 +1818,7 @@ function finishBook(b) {
   const ulang = !!b.doneAt;
   if (!ulang) creditPageTime(b, true);
   if (!ulang) { b.doneAt = Date.now(); markDay(); award(10, 'done'); } /* #2103: tamat pertama kali selalu menghitung hari ini (streak); baca ulang tidak (#1743) */
+  if (!ulang) { try { if (window.kepoMark) window.kepoMark('baca'); } catch (e) { } } /* #2165 */
   b.pct = 100; /* Tamat = 100% di Home, profil, catatan sesi */
   save();
   $$('#gtip,#tip').forEach(x => x.remove()); RD.quiet = true; showPage(RD.page, false); /* #16: tombol 'Tamatkan' & petunjuk langsung hilang */
@@ -2076,7 +2077,7 @@ async function viewBaca() {
       ${['ja', 'ko', 'zh-CN'].includes(b.lang) ? '<div class="lisnote" id="lisNote" role="note" hidden>Suara ' + suaraMeleset(b.lang) + '</div>' : ''}
       <div class="rhead" title="${esc(b.title)}">${esc(b.title)}</div>
       <div class="vp" id="vp"><div class="page cols" id="cols" style="font-size:${readFs(b.lang)}px">${intip}${html}</div></div>
-      ${guideOn(b) ? `<div class="rtip gtip" id="gtip" role="note"><span>${ico('pointer')}<span class="rtt">Ketuk kata yang menyala</span></span><button id="gskip" type="button" aria-label="Lewati petunjuk">Lewati</button></div>` : tipOn() ? `<div class="rtip" id="tip" role="note"><span>${ico('pointer')}<span class="rtt">${TIPS[tipStepNow()]}</span></span><button id="tipx" aria-label="Paham, tutup petunjuk">Paham</button></div>` : ''}
+      ${guideOn(b) ? `<div class="rtip gtip" id="gtip" role="note"><span>${ico('pointer')}<span class="rtt">Ketuk kata yang belum kamu tahu</span></span><button id="gskip" type="button" aria-label="Lewati petunjuk">Lewati</button></div>` : tipOn() ? `<div class="rtip" id="tip" role="note"><span>${ico('pointer')}<span class="rtt">${TIPS[tipStepNow()]}</span></span><button id="tipx" aria-label="Paham, tutup petunjuk">Paham</button></div>` : ''}
       <div class="rfoot"><button class="pg" id="pv" aria-label="Halaman sebelumnya" title="Halaman sebelumnya">${ico('left')}</button>
         <div class="rmid"><span id="pgn"></span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Posisi baca"><i id="pbar"></i></div><span id="pgLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span></div>
         <button class="icon rmark" id="rMark" type="button" aria-pressed="false" aria-label="Tandai halaman ini" title="Tandai halaman ini">${ico('bm')}</button>
@@ -2086,6 +2087,8 @@ async function viewBaca() {
   /* gambar isi buku: kotak sudah berukuran pasti (aspect-ratio), jadi isi gambar boleh datang belakangan tanpa menggeser halaman */
   $$('#cols img[data-g]').forEach(im => { const bid = b.id; getImg(bid, im.dataset.g).then(u => { if (!im.isConnected) return; if (u) im.src = u; else im.closest('figure').classList.add('kosong'); }).catch(() => { if (im.isConnected) im.closest('figure').classList.add('kosong'); }); });
   tipN = 0; tipDone = false; nudgePg = new Set();
+  /* #2165: penanda 'baca' juga untuk cerita 1 halaman: halaman pertama terbuka >= 20 dtk (tamat dikirim di finishBook) */
+  clearTimeout(bacaMarkT); if (!localStorage.getItem('kepo.m.baca') && (b.pos || 0) === 0) { const bid = b.id; bacaMarkT = setTimeout(() => { if (db.cur === bid && document.body.classList.contains('reading') && document.visibilityState === 'visible') { try { if (window.kepoMark) window.kepoMark('baca'); } catch (e) { } } }, 20000); }
   if (guideOn(b)) { tipDone = true; guideMark(b); if ($('#gskip')) $('#gskip').onclick = () => guideEnd('skip'); }
   if (tipStepNow() > 0 && (!$('#toast').classList.contains('hide') || $('#nchip'))) { tipDone = true; const t = $('#tip'); if (t) t.remove(); } /* tak bareng toast/chip; dicoba lagi kunjungan berikut */
   if (tipOn()) setTimeout(dismissTip, 12000); /* hilang sendiri ±12 dtk, dianggap sudah dilihat */
@@ -2904,7 +2907,7 @@ function toggleMenu(keep) {
 }
 /* #1507: pemandu kata pertama. Hanya cerita contoh pendek, sekali per perangkat (db.fwGuide: 'seen' → 'tap' | 'skip'; data lama tanpa field = belum pernah).
    Satu kata berdenyut + bar petunjuk di luar teks. Hilang saat kata diketuk / Lewati / pindah halaman. */
-let guideLive = '';
+let guideLive = '', bacaMarkT = 0;
 function guideOn(b) {
   if (!b || b.doneAt || !isShortSample(b)) return false;
   if (guideLive === b.id) return true;
@@ -4365,6 +4368,9 @@ window.addEventListener('online', () => { syncOff(); const o = $('#sheet #woff')
 window.addEventListener('online', () => { if (rekapAktif && $('#rsl')) isiArtiRekap(rekapAktif); });
 window.addEventListener('online', () => { refillVocab().then(ok => { if (ok) toast('Arti kata sudah keisi'); }); });
 samakanTamat();
-setTab(db.tab && db.tab !== 'sosial' && (db.tab === 'rak' || db.cur) ? db.tab : 'rak');
+/* #2165: HP yang belum pernah membuka Keepo (belum ada buku, belum ada jejak) langsung masuk halaman baca cerita contoh pendek. Sekali saja; jalan keluar ke Home tetap ada. */
+const firstOpen = !db.books.length && !db.fwGuide && !db.autoOpen && !db.xp && !(db.vocab || []).length && !db.cur && !navigator.webdriver && !/[?&](test|api)/.test(location.search) && !!SAMPLES_SHORT['zh-CN'];
+if (firstOpen) { db.autoOpen = 1; save(); setTab('rak'); startSample('zh-CN'); }
+else setTab(db.tab && db.tab !== 'sosial' && (db.tab === 'rak' || db.cur) ? db.tab : 'rak');
 bersihYatim(); muatCover();
 setTimeout(() => { const b = book(); if (b && db.tab !== 'baca') sesiSisa(b); }, 600);
