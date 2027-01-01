@@ -90,6 +90,9 @@ export default {
 
       // Hitungan anonim: 1 kali/hari per HP, tanpa ID/IP. Isi: hari ini, hari pertama buka, sumber link pertama.
       if (p === '/hitung' && req.method === 'POST') {
+        // Saring bot/crawler/pratinjau link: tidak dihitung (balas ok supaya klien diam).
+        const ua = req.headers.get('user-agent') || '';
+        if (!ua || /bot|crawl|spider|slurp|headless|preview|externalhit|bsky|cardyb|python|curl|wget|node-fetch|undici|axios|go-http|java\/|phantom|puppeteer|playwright|lighthouse/i.test(ua)) return json(req, { ok: true, dilewati: 'bot' });
         const b = await body(req), D = /^\d{4}-\d{2}-\d{2}$/;
         const day = String(b.day || ''), first = String(b.first || ''), src = String(b.src || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'langsung';
         if (!D.test(day) || !D.test(first) || first > day) return json(req, { ok: false }, 400);
@@ -127,12 +130,12 @@ export default {
         const uid = r.meta.last_row_id;
         return json(req, { token: await newSession(env, uid), user: { username: un, nick: nk, xp: 0, hidden: false, publik: true, hideTitles: false, premium: dipesan }, data: null });
       }
-      // Akun uji AI (Tari, Bima, Nadia, Raka, Dina): dibuat/masuk hanya dengan kunci rahasia BOT_KEY (wrangler secret).
+      // Akun uji AI (Tari, Bima, Nadia, Raka, Dina, Sinta, Ilham): dibuat/masuk hanya dengan kunci rahasia BOT_KEY (wrangler secret).
       // Tanpa password (tidak bisa login biasa), publik, label "Uji AI", tidak ikut leaderboard.
       if (p === '/bot/sesi' && req.method === 'POST') {
         if (!env.BOT_KEY || req.headers.get('X-Bot-Key') !== env.BOT_KEY) return err(req, 'Tidak boleh.', 403);
         const nm = String((await body(req)).nama || '').toLowerCase();
-        if (!['tari', 'bima', 'nadia', 'raka', 'dina'].includes(nm)) return err(req, 'Nama uji tidak dikenal.');
+        if (!['tari', 'bima', 'nadia', 'raka', 'dina', 'sinta', 'ilham'].includes(nm)) return err(req, 'Nama uji tidak dikenal. Pilih: tari, bima, nadia, raka, dina, sinta, atau ilham.');
         const un = 'uji_' + nm, nk = 'Uji AI · ' + nm[0].toUpperCase() + nm.slice(1), now = Date.now();
         let u = await env.DB.prepare('SELECT * FROM users WHERE username=?').bind(un).first();
         if (!u) {

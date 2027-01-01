@@ -1,6 +1,6 @@
 # Kamus Jepang kecil Keepo. Format: kata|kana|jenis|arti (arti dipisah ;). Kata tanpa kanji: kana dikosongkan.
 # Jenis: v1=kata kerja -ru, v5=kata kerja -u, vk=kuru, vs=suru, adj=sifat -i, na=sifat -na, n, pron, prt, adv, conj, int, num, exp, aux
-は||prt|penanda topik (dibaca "wa"); sebagai
+は||prt|penanda topik; sebagai
 が||prt|penanda subjek; tetapi
 を||prt|penanda objek (dibaca "o")
 に||prt|ke; di; pada (arah/waktu/tujuan)
@@ -8,7 +8,7 @@
 で||prt|di (tempat tindakan); dengan (alat)
 と||prt|dan; dengan; kutipan
 も||prt|juga; pun
-へ||prt|ke (arah, dibaca "e")
+へ||prt|ke (arah)
 から||prt|dari; sejak; karena
 まで||prt|sampai
 より||prt|daripada; dari
@@ -16,7 +16,7 @@
 か||prt|penanda tanya; atau
 ね||prt|kan?; ya (minta persetujuan)
 よ||prt|lho; kok (penegasan)
-な||prt|jangan (larangan); ya
+な||prt|penghubung kata sifat ke kata benda; ya; jangan (larangan)
 だけ||prt|hanya; saja
 しか||prt|hanya (dengan kata negatif)
 ほど||prt|sekitar; sampai sejauh
@@ -40,6 +40,7 @@
 じゃ||aux|bentuk lisan dari では
 ではない||exp|bukan
 ない||aux|tidak; tidak ada
+なく||aux|tanpa; tidak ... dan (bentuk sambung ない)
 これ||pron|ini
 それ||pron|itu
 あれ||pron|itu (jauh)
@@ -404,3 +405,11 @@
 どうぞ||int|silakan
 お願い|おねがい|n|permohonan; tolong
 ください||exp|tolong beri; mohon
+様子|ようす|n|keadaan; gelagat
+胸|むね|n|dada
+云う|いう|v5|berkata
+埋める|うめる|v1|mengubur; menimbun
+唯一|ゆいいつ|n|satu-satunya
+円|えん|n|yen; lingkaran
+知らせる|しらせる|v1|memberi tahu; mengabari
+知らせ|しらせ|n|kabar; pemberitahuan

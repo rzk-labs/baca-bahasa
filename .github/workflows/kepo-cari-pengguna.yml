@@ -1,0 +1,130 @@
+name: Keepo Cari Pengguna
+
+# Tiap pagi 07.00 WIB: agen "Pencari" mencari orang NYATA di internet yang sedang
+# butuh Keepo (tanya cara latihan baca bahasa asing, cari graded reader, pembaca
+# web novel/manhwa yang mau belajar bahasanya, dsb), lalu menulis daftar calon
+# pengguna + draf balasan siap tempel di issue "Calon pengguna".
+# Agen TIDAK memposting sendiri: founder tinggal salin-tempel (1 ketuk per link),
+# supaya akun tidak kena blokir spam. Tiap link memakai ?ref=cari-<sumber>
+# sehingga hasilnya terlihat di /hitung (sumber_pengguna_baru).
+
+on:
+  schedule:
+    - cron: '0 0 * * *'   # 07.00 WIB
+    - cron: '0 5 * * *'   # 12.00 WIB
+    - cron: '0 12 * * *'  # 19.00 WIB
+  workflow_dispatch:
+
+concurrency:
+  group: kepo-cari-pengguna
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  cari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Siapkan issue, data, dan instruksi
+        id: s
+        run: |
+          mkdir -p .kepo-tmp; echo ".kepo-tmp/" >> .git/info/exclude
+          gh label create calon-pengguna --color 7CC6A4 2>/dev/null || true
+          N=$(gh issue list --label calon-pengguna --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -z "$N" ]; then
+            URL=$(gh issue create --title "Calon pengguna (agen Pencari)" --label calon-pengguna \
+              --body "Tiap pagi agen Pencari menaruh 8-10 calon pengguna nyata + draf balasan di sini. Founder: buka link, tempel balasan, centang. Hasil terlihat di /hitung (sumber cari-*).")
+            N=${URL##*/}
+          fi
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          gh issue view "$N" --json comments --jq '[.comments[-14:][] | .body] | join("\n---\n")' > .kepo-tmp/lalu.txt 2>/dev/null || true
+          curl -s --max-time 20 https://kepo-api.rizkachoirunnisa0403.workers.dev/hitung > .kepo-tmp/hitung.json || echo '{}' > .kepo-tmp/hitung.json
+          cat > .kepo-tmp/prompt.md <<'EOF'
+          Kamu agen "Pencari" untuk Keepo: app gratis belajar bahasa asing lewat MEMBACA
+          (Inggris, Mandarin+pinyin, Jepang+furigana, Korea). Ketuk kata = arti + cara baca,
+          simpan kata, ulang besok, impor buku sendiri (.txt/.epub/.pdf), ada cerita bawaan.
+          Web: https://rzk-labs.github.io/baca-bahasa/  iOS: https://apps.apple.com/id/app/id6835356338
+          Konteks produk: baca CLAUDE.md dan docs/marketing-komunitas.md bila perlu.
+
+          LANGKAH 1: baca .kepo-tmp/kandidat.json = posting publik NYATA dari Bluesky, Stack Exchange, Mastodon
+          (sudah diambil lewat API; Reddit diblokir). Pilih yang benar-benar orang sedang belajar/butuh latihan baca
+          bahasa asing (bukan bot, bukan akun promosi, bukan konten pelajaran otomatis). Link di file ini sah dipakai.
+          LANGKAH 2 (UTAMA, THREADS): pengguna Indonesia paling banyak di Threads. Jalankan WebSearch dengan allowed_domains ["threads.com"]
+          minimal 6 kueri bahasa Indonesia, mis.: "rekomendasi aplikasi belajar bahasa inggris", "aplikasi belajar bahasa jepang",
+          "belajar mandarin HSK aplikasi", "belajar bahasa korea baca", "rekomen novel bahasa inggris pemula", "cara belajar bahasa inggris dari baca", "belajar kanji", "baca webtoon bahasa korea".
+          Utamakan posting yang BERTANYA/minta rekomendasi. Taruh kandidat Threads PALING ATAS di daftar; draf balasan bahasa Indonesia santai untuk akun Threads @keepo.id,
+          link ?ref=cari-threads. Tanggal Threads sering tak terlihat: tulis "tanggal tak jelas" bila begitu (jangan dikarang).
+          Calon Threads >30 hari otomatis DIBUANG sesudahmu (tanggal dibaca dari kode link). Jadi kejar yang BARU: tambahkan kata bulan/tahun terbaru di kueri (mis. "januari 2027", "2027") dan cari 10+ calon.
+          LANGKAH 3 (tambahan): pakai WebSearch/WebFetch untuk menemukan 8-10 percakapan PUBLIK yang
+          BARU (usahakan <= 14 hari, maks 60 hari) tempat orang nyata butuh Keepo, mis.:
+          - tanya "app untuk latihan membaca bahasa Inggris/Mandarin/Jepang/Korea", "graded reader", "LingQ/Readlang alternative murah/gratis"
+          - pembaca web novel/manhwa/light novel yang ingin paham bahasa aslinya
+          - pelajar HSK/JLPT/TOPIK/IELTS yang kesulitan kosakata dari bacaan
+          Sumber: Reddit (r/languagelearning, r/ChineseLanguage, r/LearnJapanese, r/Korean, r/indonesia, r/EnglishLearning), Quora, X/Threads, Kaskus, forum, komentar YouTube, Stack Exchange bahasa.
+          Utamakan orang Indonesia / berbahasa Indonesia bila ada, tapi bahasa Inggris juga boleh.
+
+          ATURAN:
+          - Hanya link yang benar-benar kamu buka/lihat. JANGAN mengarang link atau isi.
+          - Jangan ulangi link yang sudah ada di .kepo-tmp/lalu.txt.
+          - Draf balasan: jujur, membantu dulu (jawab pertanyaannya, sebut 1-2 alternatif lain juga bila wajar), baru sebut Keepo sekali,
+            ungkapkan "aku yang bikin" (tanpa pura-pura pengguna biasa), maks 60 kata. WAJIB ditulis dalam BAHASA POSTING ASLINYA (posting Inggris = draf Inggris, "I made Keepo"; posting Indonesia = draf Indonesia).
+            Pakai link persis dari kandidat.json/halaman asli, jangan diubah.
+            Link di draf WAJIB pakai ?ref=cari-<sumber> (contoh ?ref=cari-reddit, cari-quora, cari-x, cari-threads, cari-kaskus, cari-yt).
+          - Tandai bila subforum melarang promosi ("⚠️ aturan: no self-promo, cukup jawab tanpa link").
+
+          Lalu baca .kepo-tmp/hitung.json (angka pemakaian nyata) dan tulis 1 baris ringkas: pengguna baru 7 hari terakhir, yang kembali (h2/h7), dan untuk TIAP sumber cari-* di per_sumber: baru / baca / kata (baca & kata = tanda orang sungguhan memakai, bukan bot).
+
+          Jangan ubah file repo. Tulis HANYA .kepo-tmp/hasil.md, format:
+          **Angka:** <1 baris>
+          Lalu daftar bernomor, tiap item:
+          - [ ] **<judul singkat>** · <sumber> · <tanggal>  <link>
+            Kenapa cocok: <maks 15 kata>
+            Draf balasan:
+            > <teks>
+          POSTING OTOMATIS (akun Bluesky Keepo). Tulis juga .kepo-tmp/posting.json:
+          {"sendiri": "<1 posting akun Keepo hari ini: tip baca/kata menarik/progres build, maks 250 huruf, bahasa Indonesia ATAU Inggris, boleh 1 link ?ref=bsky-keepo>",
+           "balas": [{"uri": "<at:// uri dari kandidat.json>", "teks": "<balasan>"}]}
+          Isi "balas" HANYA kandidat sumber bluesky yang SECARA JELAS bertanya/minta saran (app, cara latihan baca, rekomendasi) — bukan yang sekadar bercerita.
+          Maks 3, urut paling cocok. Teks maks 280 huruf, bahasa posting asli, wajib "I made"/"aku yang bikin" + link ?ref=cari-bluesky.
+          Kalau tidak ada yang jelas bertanya, "balas": []. Lebih baik 0 daripada terasa spam.
+          PENTING (audit 1 Jan 2027): tampilan Keepo masih HANYA bahasa Indonesia (6 pengunjung asing dari Bluesky, 0 membaca). Maka "balas" HANYA untuk posting BERBAHASA INDONESIA
+          atau penulis jelas orang Indonesia. Posting bahasa lain: boleh masuk daftar hasil.md dengan tanda "(asing, tunggu tampilan Inggris)", JANGAN dibalas.
+          Di daftar hasil.md, urutkan calon berbahasa Indonesia paling atas.
+          Tutup hasil.md dengan 1 baris **Saran hari ini:** <satu ide akuisisi terbaik berdasarkan yang kamu lihat, maks 25 kata>.
+          EOF
+      - name: Kumpulkan kandidat (Bluesky, Stack Exchange, Mastodon)
+        run: node .github/scripts/cari-kandidat.mjs || true
+      - name: Mencari calon pengguna
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_bots: github-actions
+          prompt: Baca file .kepo-tmp/prompt.md lalu kerjakan instruksinya.
+          claude_args: >-
+            --max-turns 60
+            --allowedTools "Read,Glob,Grep,Write,WebSearch,WebFetch"
+      - name: Posting otomatis ke Bluesky (rem 3 balasan/hari)
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+        run: |
+          [ -s .kepo-tmp/posting.json ] || [ -s .github/data/antrean-balas.json ] || exit 0
+          npm i --no-save --no-audit --no-fund @atproto/api@0.35 >/dev/null 2>&1
+          node .github/scripts/posting-bsky.mjs || echo "❌ Skrip posting gagal" >> .kepo-tmp/posting-log.md
+      - name: Buang calon Threads basi (>30 hari)
+        run: node .github/scripts/saring-basi.mjs || true
+      - name: Kirim daftar ke issue
+        if: always()
+        run: |
+          [ -s .kepo-tmp/hasil.md ] || { echo "Tidak ada hasil."; exit 0; }
+          LOG=""; [ -s .kepo-tmp/posting-log.md ] && LOG="$(printf '\n\n**📣 Posting otomatis:**\n%s' "$(sed 's/^/- /' .kepo-tmp/posting-log.md)")"
+          gh issue comment "${{ steps.s.outputs.n }}" --body-file <(printf '**🔎 Pencari** · %s\n\n%s%s' \
+            "$(TZ=Asia/Jakarta date +%d-%m-%Y)" "$(cat .kepo-tmp/hasil.md)" "$LOG")
