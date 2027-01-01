@@ -24,6 +24,19 @@ const agent = new AtpAgent({ service: 'https://bsky.social' });
 const publik = new AtpAgent({ service: 'https://api.bsky.app' });
 if (!KERING) await agent.login({ identifier: H, password: P });
 
+// Profil akun: pasang logo, nama, dan bio bila belum ada (supaya tidak terlihat seperti bot).
+if (!KERING) {
+  try {
+    const pr = await agent.getProfile({ actor: agent.session.did });
+    if (!pr.data.avatar || !pr.data.description) {
+      const up = await agent.uploadBlob(readFileSync('icon-512.png'), { encoding: 'image/png' });
+      await agent.upsertProfile((old = {}) => ({ ...old, avatar: old.avatar || up.data.blob, displayName: old.displayName && !old.displayName.includes('.bsky.social') ? old.displayName : 'Keepo',
+        description: old.description || 'Learn languages by reading 📖 Tap a word = meaning + reading (pinyin, furigana). English · 中文 · 日本語 · 한국어. Free.\nBelajar bahasa lewat membaca. Dibuat founder indie 🇮🇩\nhttps://rzk-labs.github.io/baca-bahasa/?ref=bsky-profil' }));
+      catat('✅ Profil dipasang: logo + nama Keepo + bio');
+    }
+  } catch (err) { catat(`❌ Profil gagal: ${err.message}`); }
+}
+
 // Orang yang sudah pernah dibalas akun ini (dari 100 posting terakhir) = jangan dibalas lagi.
 const sudahDibalas = new Set();
 if (!KERING) {
