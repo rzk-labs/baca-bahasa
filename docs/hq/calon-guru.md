@@ -47,22 +47,41 @@ Halo Sensei/Songsaengnim/Laoshi [nama], aku Rizka, yang bikin Keepo: app gratis 
 **(C) Kursus/lembaga kecil**
 Halo tim [nama kursus], aku Rizka, yang bikin Keepo: app gratis belajar bahasa asing lewat membaca, dengan arti dan cara baca tiap kata, plus simpan kata dan ulangan besok. Guru kalian bisa impor teks materi sendiri jadi bacaan untuk murid. Kami beri akses gratis untuk kelas, dan minta masukan 1 minggu saja. Boleh kami kirim detailnya? https://rzk-labs.github.io/baca-bahasa/?ref=guru
 
-## Pesan uji pertama: 5 guru (DRAF, belum dikirim; kirim lewat DM Threads @keepo_id setelah Rizka setuju)
-Disesuaikan dari profil/posting terbaru tiap guru (dibaca 2 Jan 2027). Gaya: ngobrol, menyebut hal spesifik dari akunnya, jujur "aku yang bikin".
+## Pesan uji pertama: 5 guru (DRAF v2 sopan, belum dikirim)
+DM = bahasa sopan (beda dengan gaya posting Threads). Dikirim manual dari app Threads @keepo_id: Threads API tidak punya fitur DM.
 
-1. **@rima.muryantina** (guru Inggris, suka sastra, aktif tiap hari)
-> Halo Kak Rima, aku Rizka, yang bikin Keepo 🙏 Lihat bio Kakak English teacher yang cinta literature, jadi pengen nanya langsung. Keepo itu app gratis buat latihan baca: ketuk kata langsung muncul artinya, bisa disimpan buat diulang besok, dan cerpen/teks sendiri bisa diimpor. Kira-kira kepake nggak buat murid Kakak? Kalau mau coba seminggu, aku seneng banget dapat masukan jujurnya. https://rzk-labs.github.io/baca-bahasa/?ref=guru
+1. **@rima.muryantina** (guru Inggris, pencinta sastra)
+> Selamat siang, Kak Rima. Mohon maaf mengganggu waktunya 🙏
+> Perkenalkan, saya Rizka, pembuat Keepo, aplikasi gratis untuk latihan membaca bahasa asing. Saya melihat Kakak guru bahasa Inggris yang mencintai sastra, jadi saya ingin meminta pendapat Kakak.
+> Di Keepo, murid cukup mengetuk kata untuk melihat artinya, lalu menyimpannya untuk diulang besok. Guru juga bisa memasukkan cerpen atau teks sendiri.
+> Jika Kakak berkenan mencoba selama seminggu dan memberi masukan, saya akan sangat berterima kasih. Tidak ada biaya apa pun.
+> https://rzk-labs.github.io/baca-bahasa/?ref=guru
+> Terima kasih banyak, Kak.
 
-2. **@rilandazahra** (Riza sensei, JLPT, ngajar sejak 2008, rajin bagi materi gratis)
-> Halo Riza sensei, aku Rizka, yang bikin Keepo. Lihat seri Polisemi sensei, contoh kalimatnya pas banget buat latihan baca. Keepo itu app gratis baca bahasa Jepang pakai furigana: ketuk kata langsung muncul arti dan cara bacanya, bisa disimpan buat diulang. Contoh kalimat kayak di seri itu bisa diimpor jadi bacaan murid. Boleh minta sensei coba seminggu dan kasih kritik? https://rzk-labs.github.io/baca-bahasa/?ref=guru
+2. **@rilandazahra** (Riza sensei, JLPT, mengajar sejak 2008)
+> Selamat siang, Riza sensei. Mohon maaf mengganggu waktunya 🙏
+> Perkenalkan, saya Rizka, pembuat Keepo, aplikasi gratis untuk latihan membaca bahasa Jepang dengan furigana. Saya melihat seri Polisemi yang sensei bagikan, dan contoh kalimatnya sangat cocok untuk latihan membaca.
+> Di Keepo, murid cukup mengetuk kata untuk melihat arti dan cara bacanya. Sensei juga bisa memasukkan contoh kalimat sendiri menjadi bahan bacaan.
+> Jika sensei berkenan mencoba selama seminggu dan memberi kritik, saya akan sangat berterima kasih. Gratis sepenuhnya.
+> https://rzk-labs.github.io/baca-bahasa/?ref=guru
+> Arigatou gozaimasu 🙏
 
 3. **@roza_amelia00** (sensei N1, punya e-book Jepang)
-> Halo Sensei Roza, aku Rizka, yang bikin Keepo. Keepo app gratis buat latihan baca bahasa Jepang, ada furigana dan arti tiap kata tinggal ketuk. Kepikiran, teks dari materi Sensei bisa diimpor jadi bacaan murid di situ. Mau coba seminggu buat kelas Sensei? Masukan dari guru N1 bakal ngebantu banget 😁 https://rzk-labs.github.io/baca-bahasa/?ref=guru
+> Selamat siang, Sensei Roza. Mohon maaf mengganggu waktunya 🙏
+> Perkenalkan, saya Rizka, pembuat Keepo, aplikasi gratis untuk latihan membaca bahasa Jepang. Setiap kata bisa diketuk untuk melihat furigana dan artinya, lalu disimpan untuk diulang.
+> Teks dari materi Sensei juga bisa dimasukkan menjadi bahan bacaan murid. Masukan dari pengajar bersertifikat N1 akan sangat berarti bagi kami.
+> Jika Sensei berkenan mencobanya selama seminggu, saya akan sangat berterima kasih. Tidak ada biaya apa pun.
+> https://rzk-labs.github.io/baca-bahasa/?ref=guru
+> Terima kasih banyak, Sensei.
 
-4. **@chenying_hui** (guru Mandarin, buka kelas conversation mulai 4 Jan 2027)
-> Halo Laoshi Chen, aku Rizka, yang bikin Keepo. Lihat Laoshi mau buka kelas conversation 4 Januari, semoga rame ya! Keepo app gratis buat latihan baca Mandarin: ketuk hanzi langsung muncul pinyin dan artinya, bisa disimpan buat diulang. Bisa jadi PR baca murid di luar jam kelas. Mau coba gratis seminggu? Masukan Laoshi berarti banget. https://rzk-labs.github.io/baca-bahasa/?ref=guru
+4. **@chenying_hui** (guru Mandarin, kelas conversation mulai 4 Jan 2027)
+> Selamat siang, Laoshi Chen. Mohon maaf mengganggu waktunya 🙏
+> Perkenalkan, saya Rizka, pembuat Keepo, aplikasi gratis untuk latihan membaca bahasa Mandarin. Saya melihat Laoshi akan membuka kelas conversation pada 4 Januari. Semoga lancar, ya.
+> Di Keepo, murid cukup mengetuk hanzi untuk melihat pinyin dan artinya, lalu menyimpannya untuk diulang. Aplikasi ini bisa menjadi latihan membaca murid di luar jam kelas.
+> Jika Laoshi berkenan mencobanya selama seminggu dan memberi masukan, saya akan sangat berterima kasih. Gratis sepenuhnya.
+> https://rzk-labs.github.io/baca-bahasa/?ref=guru
+> Xièxie 🙏
 
-5. **@arullangit** (Bro Arule, 12 th di Kampung Inggris) ⚠️ jual app pesaing "InggriskuAI", posting terakhir 19 Sep 2026
-> Halo Bro Arule, aku Rizka, yang bikin Keepo. Lihat Bro udah 12 tahun ngajar di Kampung Inggris, pengen banget dapat kritik dari yang jam terbangnya segitu. Keepo app gratis buat latihan baca: ketuk kata langsung muncul artinya, simpan kata, ulang besok, teks sendiri bisa diimpor. Mau coba seminggu dan kasih masukan? https://rzk-labs.github.io/baca-bahasa/?ref=guru
+5. **@arullangit**: ⏸️ DITAHAN. Dia menjual app pesaing (InggriskuAI), dan posting terakhirnya 19 Sep 2026. Cadangan: 12 guru lain di tabel.
 
-Ukur: klik `?ref=guru` di /hitung. Lanjut ke 12 guru sisanya kalau ≥2 dari 5 mau mencoba.
+Ukur: klik `?ref=guru` di /hitung. Kalau minimal 2 dari 4 guru mau mencoba, lanjut ke guru lain.
