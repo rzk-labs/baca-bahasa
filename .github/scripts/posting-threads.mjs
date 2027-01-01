@@ -38,6 +38,10 @@ export function sah(p) {
   if (!p || typeof p.teks !== 'string' || !p.teks.trim()) return 'teks kosong';
   if (p.teks.length > 500) return `teks ${p.teks.length} huruf (maks 500)`;
   if (/https?:\/\/|www\./i.test(p.teks)) return 'teks utama tidak boleh berisi link (taruh di balasan)';
+  if (p.utas != null) {
+    if (!Array.isArray(p.utas) || p.utas.length > 6) return 'utas maks 6 sambungan';
+    for (const u of p.utas) if (typeof u !== 'string' || !u.trim() || u.length > 500 || /https?:\/\/|www\./i.test(u)) return 'sambungan utas tidak sah (kosong/>500/berisi link)';
+  }
   if (p.balasan != null) {
     if (typeof p.balasan !== 'string' || p.balasan.length > 500) return 'balasan tidak sah';
     if (!/\?ref=threads-keepo/.test(p.balasan)) return 'balasan wajib link ?ref=threads-keepo';
@@ -144,7 +148,10 @@ async function utama() {
       const id = await terbit(rencana.teks, null, (rencana.topik || '').replace(/[.&]/g, '').slice(0, 50) || null);
       const { permalink } = await api(`/${id}`, { fields: 'permalink' });
       catat(`✅ Threads @${AKUN}: ${permalink || id}`);
-      if (rencana.balasan) { await jeda(2000); await terbit(rencana.balasan, id); catat('✅ Threads: link ditaruh di balasan sendiri'); }
+      let ujung = id;
+      for (const u of rencana.utas || []) { await jeda(2000); ujung = await terbit(u.trim(), ujung); }
+      if (rencana.utas?.length) catat(`✅ Threads: utas ${rencana.utas.length + 1} bagian`);
+      if (rencana.balasan) { await jeda(2000); await terbit(rencana.balasan, ujung); catat('✅ Threads: link ditaruh di balasan sendiri'); }
     } catch (err) { catat(`❌ Threads posting gagal: ${err.message}`); }
   }
 

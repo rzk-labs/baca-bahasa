@@ -98,8 +98,11 @@ jobs:
           BALAS KOMENTAR: baca .kepo-tmp/komentar.json (komentar orang di posting @keepo_id yang belum dibalas) dan docs/hq/gaya-threads.md.
           Tulis "threads_komentar": [{"id": "<id dari komentar.json>", "teks": "<balasan>"}] maks 5. Balasan harus NYAMBUNG ke isi komentar itu
           (tanggapi hal spesifik yang dia tulis, boleh bercanda balik / tambah info kecil / tanya lanjutan yang spesifik), gaya obrolan Threads Indonesia,
-          pendek (1-2 kalimat), tanpa link, tanpa kalimat template ("makasih udah mampir", "relate banget"), jangan mengarang pengalaman pribadi.
+          SANGAT pendek seperti pembuat akun viral asli (3-15 kata; contoh nyata: "Untilanak.. 😅✌️", "Iya kak, jangan lupa pake nada yaa",
+          "Waahh makasih kak, aku cek ya"); komentar bercanda = balas candaan/plesetan atau cukup emoji; tanpa link, tanpa kalimat template ("makasih udah mampir", "relate banget"), jangan mengarang pengalaman pribadi.
           Akun promosi/jualan atau spam: jangan dibalas. Tidak ada yang layak = [].
+          UTAS: 1 dari 3 posting boleh berupa utas bersambung (pola viral asli, mis. "1/5 ..."): isi "utas": ["2/5 ...", ...] maks 5 sambungan,
+          tiap sambungan 1 poin konkret (kosakata/contoh kalimat/salah kaprah), tanpa link; link tetap di "balasan" (dipasang di ujung utas).
           Di "threads" boleh tambah "topik": "<1 topik Threads, mis. Belajar Bahasa Inggris>" (tanpa titik/&).
           SEMUA teks Threads (posting, balasan sendiri, balas orang, balas komentar) ikuti gaya di docs/hq/gaya-threads.md: ngobrol, bukan iklan/bot.
           FORMULA VIRAL THREADS (baca docs/hq/formula-viral-threads.md): baris pertama = pengait (pertanyaan/pernyataan relate, maks 12 kata);

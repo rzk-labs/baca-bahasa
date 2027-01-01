@@ -104,3 +104,27 @@ Tanpa link, tanpa klaim pengalaman pribadi. Nada: aku/kami-santai, 1-2 kalimat, 
     "Makasih infonya, kak. Kami app gratis buat belajar lewat baca, jadi beda jalur. Semoga kelasnya ramai ya 🙏"
 
 **Aturan pakai:** variasikan panjang dan pembuka; jangan taruh pertanyaan di setiap balasan; kalau komentar memakai singkatan/"gw-lo", boleh ikut santai, tapi tetap sopan; jangan menyebut fitur app yang belum ada.
+
+## 6. Bukti dari thread ASLI (dibaca langsung 2 Jan 2027, 30 halaman posting, 47 balasan pembuat)
+Dibaca lewat browser tanpa login (halaman posting Threads menampilkan balasan). Ini mengoreksi bagian 3 yang tadinya hanya dari hasil pencarian.
+
+**Balasan pembuat ke komentar orang = sangat pendek, main-main:**
+| Komentar orang | Balasan pembuat | Link |
+|---|---|---|
+| "yang penting the message is until." → "Until-nya gak pakai anak kan?" / "I dont get it" | "Untilanak.. 😅✌️" | threads.com/@awas41/post/DEG7S3_PA3H |
+| "Dulu paling gemes kalau denger 'aku boring... Main yuk!'" | "Mungkin dia sadar kalau dia membosankan ,🤣🤣🤣" | (sama) |
+| "Anjing kamu berarti diam kamu ya oalah sekarang saya paham" | "Iya kak, jangan lupa pake nada yaa" | threads.com/@daniellathresdy/post/DW6iJ_6EQek |
+| (orang kasih saran cara latihan speaking) | "Waahh terima kasih kak, aku cek ya." | threads.com/@fathinbasha/post/DZHR45hESHR |
+| "Thank u ka" | "Most welcome dek🙏" | threads.com/@missririn_english/post/DVJCVyWk5qC |
+| "you're welcome" (candaan "kamu keset") | "😂" | threads.com/@aarons.english/post/DEwNt98S0qC |
+
+Pola: 3-10 kata, ikut bercanda/plesetan, boleh cuma emoji, sapaan kak/dek, tidak ada pertanyaan balik yang dipaksakan, tidak ada promosi.
+
+**Posting viral sering berupa UTAS (pembuat membalas posting sendiri bersambung):**
+- @uloh0893 "1/8 Ada yang lagi belajar bahasa Jepang? Tahun lalu gw lulus JLPT N1…" lalu 2/8 … 8/8.
+- @prim.ald "Belajar bahasa jepang itu gampang. Pernyataan ini nggak sesuai…" + "A Thread 🧵", lalu sambungan berisi tips + nama alat (Yomitan).
+- @aarons.english "Macam-macam istilah 'take'" lalu tiap sambungan 1 frasa + contoh kalimat + arti.
+- @promptjepang "Lo hafal hiragana seminggu. Katakana seminggu berikutnya." lalu sambungan per masalah (kanji, cara baca, rutinitas 5 kanji/hari).
+- @renrisu_ membagi tips JFT bernomor, lalu mengarahkan ke saluran WA di sambungan terakhir (ajakan ditaruh di UJUNG, bukan di awal).
+
+**Dipakai agen mulai 2 Jan:** balas komentar 3-15 kata gaya di atas; 1 dari 3 posting boleh utas (maks 6 bagian), link di ujung utas.
