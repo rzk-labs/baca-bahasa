@@ -68,13 +68,13 @@ jobs:
           - pembaca web novel/manhwa/light novel yang ingin paham bahasa aslinya
           - pelajar HSK/JLPT/TOPIK/IELTS yang kesulitan kosakata dari bacaan
           Sumber: Reddit (r/languagelearning, r/ChineseLanguage, r/LearnJapanese, r/Korean, r/indonesia, r/EnglishLearning), Quora, X/Threads, Kaskus, forum, komentar YouTube, Stack Exchange bahasa.
-          Utamakan orang Indonesia / berbahasa Indonesia bila ada, tapi bahasa Inggris juga boleh.
+          Utamakan orang Indonesia / berbahasa Indonesia.
 
           ATURAN:
           - Hanya link yang benar-benar kamu buka/lihat. JANGAN mengarang link atau isi.
           - Jangan ulangi link yang sudah ada di .kepo-tmp/lalu.txt.
           - Draf balasan: jujur, membantu dulu (jawab pertanyaannya, sebut 1-2 alternatif lain juga bila wajar), baru sebut Keepo sekali,
-            ungkapkan "aku yang bikin" (tanpa pura-pura pengguna biasa), maks 60 kata. WAJIB ditulis dalam BAHASA POSTING ASLINYA (posting Inggris = draf Inggris, "I made Keepo"; posting Indonesia = draf Indonesia).
+            ungkapkan "aku yang bikin" (tanpa pura-pura pengguna biasa), maks 60 kata. WAJIB BAHASA INDONESIA santai ("aku yang bikin Keepo"). Posting bahasa asing: JANGAN dibuatkan draf, cukup tandai "(asing, tunggu tampilan Inggris)".
             Pakai link persis dari kandidat.json/halaman asli, jangan diubah.
             Link di draf WAJIB pakai ?ref=cari-<sumber> (contoh ?ref=cari-reddit, cari-quora, cari-x, cari-threads, cari-kaskus, cari-yt).
           - Tandai bila subforum melarang promosi ("⚠️ aturan: no self-promo, cukup jawab tanpa link").
@@ -89,14 +89,14 @@ jobs:
             Draf balasan:
             > <teks>
           POSTING OTOMATIS (akun Bluesky Keepo). Tulis juga .kepo-tmp/posting.json:
-          {"sendiri": "<1 posting akun Keepo hari ini: tip baca/kata menarik/progres build, maks 250 huruf, bahasa Indonesia ATAU Inggris, boleh 1 link ?ref=bsky-keepo>",
+          {"sendiri": "<1 posting akun Keepo hari ini: tip baca/kata menarik/progres build, maks 250 huruf, WAJIB bahasa Indonesia santai, boleh 1 link ?ref=bsky-keepo>",
            "balas": [{"uri": "<at:// uri dari kandidat.json>", "teks": "<balasan>"}],
            "threads": {"teks": "<1 posting Threads @keepo.id, bahasa Indonesia santai, maks 400 huruf, TANPA link>", "balasan": "<balasan sendiri maks 200 huruf: aku yang bikin Keepo + https://rzk-labs.github.io/baca-bahasa/?ref=threads-keepo>"}}
           Posting Threads pakai salah satu pola viral (ganti-ganti tiap jalan): T-1 pertanyaan polos ke komunitas ("kalian belajar bahasa dari apa?"),
           T-2 kalimat yang pernah didengar pelajar bahasa, T-3 ajakan spill + info di balasan sendiri, T-4 keresahan kecil yang tulus + humor.
           Topik: belajar bahasa lewat membaca (Inggris/Jepang/Korea/Mandarin). Jangan promosi di teks utama; jangan karang pengalaman pribadi founder.
           Isi "balas" HANYA kandidat sumber bluesky yang SECARA JELAS bertanya/minta saran (app, cara latihan baca, rekomendasi) — bukan yang sekadar bercerita.
-          Maks 3, urut paling cocok. Teks maks 280 huruf, bahasa posting asli, wajib "I made"/"aku yang bikin" + link ?ref=cari-bluesky.
+          Maks 3, urut paling cocok. Teks maks 280 huruf, WAJIB bahasa Indonesia, wajib "aku yang bikin" + link ?ref=cari-bluesky.
           Kalau tidak ada yang jelas bertanya, "balas": []. Lebih baik 0 daripada terasa spam.
           PENTING (audit 1 Jan 2027): tampilan Keepo masih HANYA bahasa Indonesia (6 pengunjung asing dari Bluesky, 0 membaca). Maka "balas" HANYA untuk posting BERBAHASA INDONESIA
           atau penulis jelas orang Indonesia. Posting bahasa lain: boleh masuk daftar hasil.md dengan tanda "(asing, tunggu tampilan Inggris)", JANGAN dibalas.
