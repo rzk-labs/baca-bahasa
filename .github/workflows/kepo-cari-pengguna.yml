@@ -59,7 +59,7 @@ jobs:
           LANGKAH 2 (UTAMA, THREADS): pengguna Indonesia paling banyak di Threads. Jalankan WebSearch dengan allowed_domains ["threads.com"]
           minimal 6 kueri bahasa Indonesia, mis.: "rekomendasi aplikasi belajar bahasa inggris", "aplikasi belajar bahasa jepang",
           "belajar mandarin HSK aplikasi", "belajar bahasa korea baca", "rekomen novel bahasa inggris pemula", "cara belajar bahasa inggris dari baca", "belajar kanji", "baca webtoon bahasa korea".
-          Utamakan posting yang BERTANYA/minta rekomendasi. Taruh kandidat Threads PALING ATAS di daftar; draf balasan bahasa Indonesia santai untuk akun Threads @keepo.id,
+          Utamakan posting yang BERTANYA/minta rekomendasi. Taruh kandidat Threads PALING ATAS di daftar; draf balasan bahasa Indonesia santai untuk akun Threads @keepo_id,
           link ?ref=cari-threads. Tanggal Threads sering tak terlihat: tulis "tanggal tak jelas" bila begitu (jangan dikarang).
           Calon Threads >30 hari otomatis DIBUANG sesudahmu (tanggal dibaca dari kode link). Jadi kejar yang BARU: tambahkan kata bulan/tahun terbaru di kueri (mis. "januari 2027", "2027") dan cari 10+ calon.
           LANGKAH 3 (tambahan): pakai WebSearch/WebFetch untuk menemukan 8-10 percakapan PUBLIK yang
@@ -91,7 +91,7 @@ jobs:
           POSTING OTOMATIS (akun Bluesky Keepo). Tulis juga .kepo-tmp/posting.json:
           {"sendiri": "<1 posting akun Keepo hari ini: tip baca/kata menarik/progres build, maks 250 huruf, WAJIB bahasa Indonesia santai, boleh 1 link ?ref=bsky-keepo>",
            "balas": [{"uri": "<at:// uri dari kandidat.json>", "teks": "<balasan>"}],
-           "threads": {"teks": "<1 posting Threads @keepo.id, bahasa Indonesia santai, maks 400 huruf, TANPA link>", "balasan": "<balasan sendiri maks 200 huruf: aku yang bikin Keepo + https://rzk-labs.github.io/baca-bahasa/?ref=threads-keepo>"}}
+           "threads": {"teks": "<1 posting Threads @keepo_id, bahasa Indonesia santai, maks 400 huruf, TANPA link>", "balasan": "<balasan sendiri maks 200 huruf: aku yang bikin Keepo + https://rzk-labs.github.io/baca-bahasa/?ref=threads-keepo>"}}
           Posting Threads pakai salah satu pola viral (ganti-ganti tiap jalan): T-1 pertanyaan polos ke komunitas ("kalian belajar bahasa dari apa?"),
           T-2 kalimat yang pernah didengar pelajar bahasa, T-3 ajakan spill + info di balasan sendiri, T-4 keresahan kecil yang tulus + humor.
           Topik: belajar bahasa lewat membaca (Inggris/Jepang/Korea/Mandarin). Jangan promosi di teks utama; jangan karang pengalaman pribadi founder.
@@ -123,7 +123,7 @@ jobs:
           [ -s .kepo-tmp/posting.json ] || [ -s .github/data/antrean-balas.json ] || exit 0
           npm i --no-save --no-audit --no-fund @atproto/api@0.35 >/dev/null 2>&1
           node .github/scripts/posting-bsky.mjs || echo "❌ Skrip posting gagal" >> .kepo-tmp/posting-log.md
-      - name: Posting otomatis ke Threads @keepo.id
+      - name: Posting otomatis ke Threads @keepo_id
         env:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
         run: node .github/scripts/posting-threads.mjs || echo "❌ Skrip Threads gagal" >> .kepo-tmp/posting-log.md

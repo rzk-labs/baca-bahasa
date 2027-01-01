@@ -6,10 +6,10 @@ Selesai satu → bilang ke Claude "tugas N beres". Jangan kirim kode/password di
 ## 1. Kunci Meta untuk Threads ⭐ paling penting (±15 menit)
 - developers.facebook.com → **My Apps → Create App** → pilih use case **"Access the Threads API"**.
 - Use cases → Threads API → **Customize**: centang `threads_basic`, `threads_content_publish`, `threads_manage_replies`.
-- App roles → Roles → **Add Threads Tester** → `keepo.id`. Terima undangan di app Threads (Pengaturan → Akun → Izin situs web).
-- Kembali ke Use cases → Threads API → Settings → **User Token Generator → Generate** (login sebagai @keepo.id, bukan akun pribadi).
+- App roles → Roles → **Add Threads Tester** → `keepo_id`. Terima undangan di app Threads (Pengaturan → Akun → Izin situs web).
+- Kembali ke Use cases → Threads API → Settings → **User Token Generator → Generate** (login sebagai @keepo_id, bukan akun pribadi).
 - Salin token → github.com/rzk-labs/baca-bahasa/settings/secrets/actions/new → Name `THREADS_TOKEN`.
-- Skrip menolak memposting bila token bukan milik @keepo.id. Token berlaku 60 hari; agen memberi tanda di #2164 bila hampir habis.
+- Skrip menolak memposting bila token bukan milik @keepo_id. Token berlaku 60 hari; agen memberi tanda di #2164 bila hampir habis.
 
 ## 2. Akun penerima pembayaran Midtrans (±20 menit + verifikasi beberapa hari)
 - Daftar di midtrans.com sebagai **perorangan** (KTP + rekening bank).
@@ -21,7 +21,7 @@ Selesai satu → bilang ke Claude "tugas N beres". Jangan kirim kode/password di
 - Daftar **App Store Small Business Program** (potongan 15%, bukan 30%).
 - Membuka: langganan Premium di iPhone + kirim v1.1 ke App Review.
 
-## 4. Akun TikTok @keepo.id (±5 menit, opsional)
+## 4. Akun TikTok @keepo_id (±5 menit, opsional)
 - Daftar pakai email Keepo; foto profil `keepo-ios/icon-src.png`.
 - Membuka: video cerita otomatis di TikTok.
 

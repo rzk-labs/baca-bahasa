@@ -1,12 +1,12 @@
-// Posting otomatis ke Threads akun @keepo.id (Threads API resmi Meta, tanpa pustaka tambahan).
+// Posting otomatis ke Threads akun @keepo_id (Threads API resmi Meta, tanpa pustaka tambahan).
 // Masukan: .kepo-tmp/posting.json → "threads": { "teks": "<posting, pola Buku Formula T-x>", "balasan": "<balasan sendiri berisi link>" }
 // Rahasia: THREADS_TOKEN (token jangka panjang). Kosong = lewati (aman). KERING=1 = hanya cek, tidak memposting.
 // Rem: 1 posting per jalan (agen jalan 3x sehari), teks utama maks 500 huruf TANPA link,
-// link hanya di balasan sendiri (formula T-3) dan wajib ?ref=threads-keepo. Akun WAJIB @keepo.id.
+// link hanya di balasan sendiri (formula T-3) dan wajib ?ref=threads-keepo. Akun WAJIB @keepo_id.
 import { readFileSync, appendFileSync } from 'node:fs';
 
 const API = 'https://graph.threads.net/v1.0';
-const AKUN = 'keepo.id';
+const AKUN = 'keepo_id';
 const KERING = process.env.KERING === '1';
 const T = process.env.THREADS_TOKEN;
 const FILE = process.env.POSTING_JSON || '.kepo-tmp/posting.json';
