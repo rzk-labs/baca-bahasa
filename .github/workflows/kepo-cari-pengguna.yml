@@ -106,6 +106,8 @@ jobs:
           tiap sambungan 1 poin konkret (kosakata/contoh kalimat/salah kaprah), tanpa link; link tetap di "balasan" (dipasang di ujung utas).
           Di "threads" boleh tambah "topik": "<1 topik Threads, mis. Belajar Bahasa Inggris>" (tanpa titik/&).
           SEMUA teks Threads (posting, balasan sendiri, balas orang, balas komentar) ikuti gaya di docs/hq/gaya-threads.md: ngobrol, bukan iklan/bot.
+          JANGAN MENGULANG: baca .kepo-tmp/threads-lalu.json (10 posting terakhir @keepo_id). Pola T-x dan topik yang dipakai di 3 posting terakhir DILARANG
+          (mis. sudah ada "A vs B / tim mana" → pakai pola lain). Posting yang kata-katanya mirip posting lama otomatis ditolak skrip.
           POSTING HARUS BERPOTENSI VIRAL: baca docs/hq/draf-posting-threads.md (contoh + cek 5 ciri). Sebelum menulis "threads", buat 3 calon, cek 5 ciri,
           pilih yang paling kuat; kalau tidak ada yang lolos kelima ciri, tulis ulang. Jangan menyalin contoh mentah-mentah; cek kebenaran arti kata asing.
           FORMULA VIRAL THREADS (baca docs/hq/formula-viral-threads.md): baris pertama = pengait (pertanyaan/pernyataan relate, maks 12 kata);

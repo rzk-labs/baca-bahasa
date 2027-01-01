@@ -88,6 +88,17 @@ export default {
     try {
       if (p === '/' || p === '/health') return json(req, { ok: true, app: 'kepo-api', week: isoWeek() });
 
+      // Link pintar: /unduh?s=<sumber> → catat klik (anonim) lalu arahkan: iPhone/iPad → App Store, lainnya → web app.
+      if (p === '/unduh' && req.method === 'GET') {
+        const ua = req.headers.get('user-agent') || '';
+        const src = String(url.searchParams.get('s') || 'langsung').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'langsung';
+        const os = /iphone|ipad|ipod/i.test(ua) ? 'ios' : /android/i.test(ua) ? 'android' : 'lain';
+        const bot = !ua || /bot|crawl|spider|slurp|headless|preview|externalhit|bsky|cardyb|python|curl|wget|node-fetch|undici|axios|go-http|java\/|phantom|puppeteer|playwright|lighthouse|facebookexternal|meta-externalagent/i.test(ua);
+        if (!bot) { try { await env.DB.prepare('INSERT INTO klik (day, src, os, n) VALUES (?,?,?,1) ON CONFLICT(day, src, os) DO UPDATE SET n = n + 1').bind(new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), src, os).run(); } catch (e) { } }
+        const ke = os === 'ios' ? 'https://apps.apple.com/id/app/id6835356338?ct=' + src : 'https://rzk-labs.github.io/baca-bahasa/?ref=' + src;
+        return new Response(null, { status: 302, headers: { Location: ke, 'Cache-Control': 'no-store' } });
+      }
+
       // Hitungan anonim: 1 kali/hari per HP, tanpa ID/IP. Isi: hari ini, hari pertama buka, sumber link pertama.
       if (p === '/hitung' && req.method === 'POST') {
         // Saring bot/crawler/pratinjau link: tidak dihitung (balas ok supaya klien diam).
@@ -110,7 +121,9 @@ export default {
         const s = await env.DB.prepare("SELECT src, SUM(n) baru FROM hitung WHERE first = day GROUP BY src ORDER BY baru DESC").all();
         // Per sumber (menurut hari pertama buka, 30 hari): baru, aktivasi, H2, H7.
         const q = await env.DB.prepare("SELECT src, SUM(CASE WHEN first = day THEN n ELSE 0 END) baru, SUM(akt) aktivasi, SUM(baca) baca, SUM(kata) kata, SUM(CASE WHEN julianday(day) - julianday(first) = 1 THEN n ELSE 0 END) h2, SUM(CASE WHEN julianday(day) - julianday(first) = 7 THEN n ELSE 0 END) h7 FROM hitung WHERE first >= date('now','-30 day') GROUP BY src ORDER BY baru DESC").all();
-        return json(req, { hari: r.results, sumber_pengguna_baru: s.results, per_sumber: q.results });
+        let klik = [];
+        try { klik = (await env.DB.prepare("SELECT src, os, SUM(n) n FROM klik WHERE day >= date('now','-30 day') GROUP BY src, os ORDER BY n DESC").all()).results; } catch (e) { }
+        return json(req, { hari: r.results, sumber_pengguna_baru: s.results, per_sumber: q.results, klik_unduh_30hari: klik });
       }
       if (p === '/signup' && req.method === 'POST') {
         const { username = '', password = '', nick = '' } = await body(req);

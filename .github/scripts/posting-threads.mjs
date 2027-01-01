@@ -103,7 +103,8 @@ export async function ambilKomentar() {
   const hasil = [];
   try {
     if (!(await siapToken())) return;
-    const { data: posts = [] } = await api('/me/threads', { fields: 'id,text', limit: 10 });
+    const { data: posts = [] } = await api('/me/threads', { fields: 'id,text,is_reply', limit: 25 });
+    writeFileSync('.kepo-tmp/threads-lalu.json', JSON.stringify(posts.filter((x) => !x.is_reply && x.text).slice(0, 10).map((x) => x.text), null, 1));
     for (const p of posts) {
       const { data: conv = [] } = await api(`/${p.id}/conversation`, { fields: 'id,text,username,replied_to', reverse: false });
       const sudah = new Set(conv.filter((c) => c.username === AKUN).map((c) => c.replied_to?.id));
@@ -112,6 +113,13 @@ export async function ambilKomentar() {
   } catch (err) { catat(`⚠️ Threads: ambil komentar gagal (${err.message}).`); }
   writeFileSync('.kepo-tmp/komentar.json', JSON.stringify(hasil, null, 1));
   console.log(`Threads: ${hasil.length} komentar belum dibalas.`);
+}
+// Kemiripan kata (0-1) untuk menolak posting kembar.
+export function mirip(a, b) {
+  const k = (t) => new Set(String(t).toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}]{3,}/gu) || []);
+  const A = k(a), B = k(b); if (!A.size || !B.size) return 0;
+  let sama = 0; for (const w of A) if (B.has(w)) sama++;
+  return sama / Math.min(A.size, B.size);
 }
 export function sahKomentar(b, ids) {
   if (!b || !ids.has(String(b.id))) return 'id tidak ada di komentar.json';
@@ -142,7 +150,11 @@ async function utama() {
   } catch { }
 
   // 1) Posting sendiri
+  let lalu = [];
+  try { lalu = JSON.parse(readFileSync('.kepo-tmp/threads-lalu.json', 'utf8')); } catch { }
+  const kembar = !e && lalu.find((t) => mirip(rencana.teks, t) >= 0.5);
   if (e) catat(`Threads: posting dilewati (${e}).`);
+  else if (kembar) catat(`Threads: posting dilewati (mirip posting lama: "${kembar.slice(0, 50)}…").`);
   else {
     try {
       const id = await terbit(rencana.teks, null, (rencana.topik || '').replace(/[.&]/g, '').slice(0, 50) || null);
