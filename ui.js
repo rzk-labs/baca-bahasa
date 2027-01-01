@@ -4369,8 +4369,8 @@ window.addEventListener('online', () => { if (rekapAktif && $('#rsl')) isiArtiRe
 window.addEventListener('online', () => { refillVocab().then(ok => { if (ok) toast('Arti kata sudah keisi'); }); });
 samakanTamat();
 /* #2165: HP yang belum pernah membuka Keepo (belum ada buku, belum ada jejak) langsung masuk halaman baca cerita contoh pendek. Sekali saja; jalan keluar ke Home tetap ada. */
-const firstOpen = !db.books.length && !db.fwGuide && !db.autoOpen && !db.xp && !(db.vocab || []).length && !db.cur && !navigator.webdriver && !/[?&](test|api)/.test(location.search) && !!SAMPLES_SHORT['zh-CN'];
-if (firstOpen) { db.autoOpen = 1; save(); setTab('rak'); startSample('zh-CN'); }
+const firstOpen = !db.books.length && !db.fwGuide && !db.autoOpen && !db.xp && !(db.vocab || []).length && !db.cur && !navigator.webdriver && !/[?&](test|api)/.test(location.search) && !!SAMPLES_SHORT.en;
+if (firstOpen) { db.autoOpen = 1; save(); setTab('rak'); startSample('en'); } /* Inggris: bahasa yang paling banyak dipelajari pengguna Indonesia */
 else setTab(db.tab && db.tab !== 'sosial' && (db.tab === 'rak' || db.cur) ? db.tab : 'rak');
 bersihYatim(); muatCover();
 setTimeout(() => { const b = book(); if (b && db.tab !== 'baca') sesiSisa(b); }, 600);
