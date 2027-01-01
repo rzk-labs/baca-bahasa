@@ -22,11 +22,12 @@ const TUAS={
   soft:   {nama:'Gratis 1 buku/7 hari, lalu Premium (soft paywall)', jam:0, grup:'harga'},
   h49:    {nama:'Harga Rp49 rb/bulan', jam:0, grup:'harga'},
   feb:    {nama:'Premium mulai Feb (bukan Mar)', jam:0},
+  viral:  {nama:'Kejar viral Threads: Buku Formula T-1..T-10, 3x/hari, link di balasan sendiri', jam:0.3},
 };
 function sim(S){
   const has=k=>S.includes(k); const laba=[],kum=[],baru6=[],pay6=[],pend6=[];
   for(let i=0;i<N;i++){
-    const P=+process.env.P||1; const tumbuh=u(1.1,1.5);
+    const P=+process.env.P||1, G=+(process.env.G||1); let boost=1; const tumbuh=u(1.1,1.5);
     let akt=u(0.10,0.35)+(has('aktiv')?u(0.05,0.15):0);
     let tahan=u(0.15,0.35)+(has('tahan')?u(0.05,0.12):0);
     let konv=u(0.04,0.12);            // pembaca -> bayar (setara 1-3% unduh->bayar, acuan freemium 2,2%)
@@ -39,13 +40,15 @@ function sim(S){
     let wau=0,pay=0,payAsing=0,cash=0,guru=0;
     for(let m=0;m<6;m++){
       const g=Math.pow(tumbuh,m); let baru=lu(15,30)+lu(2,40)*g, asing=0, belanja=0, aktEx=0, baruGuru=0;
-      if(has('meta')) baru+=(300*u(.05,.25)*u(.4,.7)+90*lu(50,500)*u(.002,.01)+30*lu(100,2000)*u(.001,.005))*g*P;
+      if(has('meta')) baru+=boost*(300*u(.05,.25)*u(.4,.7)+90*lu(50,500)*u(.002,.01)+30*lu(100,2000)*u(.001,.005))*g*P;
       if(has('inggris')&&m>=1) asing+=(90*u(.1,.3)+lu(10,150))*g;   // balasan asing + Reddit/HN/Product Hunt
       if(has('seo')&&m>=2) baru+=lu(10,200)*Math.pow(tumbuh,m-2);
+      if(has('viral')){ const pv=u(0.05,0.30)*(has('meta')?1:0.33)*(P<1?0.6:1);
+        if(Math.random()<pv){ baru+=lu(5e4,1e6)*u(0.0005,0.003); boost*=u(1.2,1.8); } }
       if(has('aso')) baru+=lu(5,40)*g;
       if(has('infl')){ baru+=4*lu(20,250); belanja+=1.2e6; }
       for(const [k,rp] of [['ads25',25e3],['ads75',75e3],['ads200',200e3]]) if(has(k)){ belanja+=rp*30; baru+=rp*30/lu(2000,10000)*(m>0?1:0.7); } // Rp2-10 rb per pengguna web
-      if(has('guru')){ guru+=u(1,6)*Math.pow(1.2,m); baruGuru=guru*u(10,30)*0.5*P; baru+=baruGuru; aktEx=baruGuru*u(0.3,0.6); }
+      if(has('guru')){ guru+=u(1,6)*Math.pow(1.2,m); baruGuru=guru*u(10,30)*0.5*P*G; baru+=baruGuru; aktEx=baruGuru*u(0.3,0.6); }
       baru*=1+kRef; asing*=1+kRef;
       const pembaca=baru*akt+aktEx+asing*akt*0.8;
       wau=wau*tahan+pembaca*u(0.3,0.6);

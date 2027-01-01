@@ -35,3 +35,10 @@
 ## Target baru yang disarankan
 - Juni: **Rp2 jt (batas bawah) · Rp5 jt (target) · Rp7 jt (mimpi, peluang <20%)**.
 - Ulangi iterasi tiap akhir bulan dengan angka nyata.
+
+## Iterasi 2 (1 Jan sore): + viral Threads, + uji asumsi guru
+- Tuas baru **kejar viral Threads** (Buku Formula T-1..T-10): terpilih di kedua skenario, +Rp0,9 jt (normal) / +Rp0,14 jt (pesimis).
+- Kenapa viral tidak paling besar: peluang viral 5–30%/bulan, dan Threads jarang memberi klik link (0,05–0,3% dari penonton).
+- Strategi akhir normal: laba Juni **Rp6,8 jt** (240 pembayar); pesimis **Rp1,9 jt**.
+- **Uji guru:** hasil guru cuma ¼ perkiraan → Juni Rp5,0 jt, guru turun ke urutan 6. Guru nol → Rp4,0 jt, kunci Meta jadi #1.
+- Artinya: guru #1 hanya karena asumsinya; strategi tetap jalan tanpa guru. Target Rp5 jt butuh guru ≥¼ perkiraan **atau** 1 posting viral.
