@@ -80,7 +80,13 @@ jobs:
             Kenapa cocok: <maks 15 kata>
             Draf balasan:
             > <teks>
-          Tutup dengan 1 baris **Saran hari ini:** <satu ide akuisisi terbaik berdasarkan yang kamu lihat, maks 25 kata>.
+          POSTING OTOMATIS (akun Bluesky Keepo). Tulis juga .kepo-tmp/posting.json:
+          {"sendiri": "<1 posting akun Keepo hari ini: tip baca/kata menarik/progres build, maks 250 huruf, bahasa Indonesia ATAU Inggris, boleh 1 link ?ref=bsky-keepo>",
+           "balas": [{"uri": "<at:// uri dari kandidat.json>", "teks": "<balasan>"}]}
+          Isi "balas" HANYA kandidat sumber bluesky yang SECARA JELAS bertanya/minta saran (app, cara latihan baca, rekomendasi) — bukan yang sekadar bercerita.
+          Maks 3, urut paling cocok. Teks maks 280 huruf, bahasa posting asli, wajib "I made"/"aku yang bikin" + link ?ref=cari-bluesky.
+          Kalau tidak ada yang jelas bertanya, "balas": []. Lebih baik 0 daripada terasa spam.
+          Tutup hasil.md dengan 1 baris **Saran hari ini:** <satu ide akuisisi terbaik berdasarkan yang kamu lihat, maks 25 kata>.
           EOF
       - name: Kumpulkan kandidat (Bluesky, Stack Exchange, Mastodon)
         run: node .github/scripts/cari-kandidat.mjs || true
@@ -94,9 +100,18 @@ jobs:
           claude_args: >-
             --max-turns 60
             --allowedTools "Read,Glob,Grep,Write,WebSearch,WebFetch"
+      - name: Posting otomatis ke Bluesky (rem 3 balasan/hari)
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+        run: |
+          [ -s .kepo-tmp/posting.json ] || exit 0
+          npm i --no-save --no-audit --no-fund @atproto/api@0.35 >/dev/null 2>&1
+          node .github/scripts/posting-bsky.mjs || echo "❌ Skrip posting gagal" >> .kepo-tmp/posting-log.md
       - name: Kirim daftar ke issue
         if: always()
         run: |
           [ -s .kepo-tmp/hasil.md ] || { echo "Tidak ada hasil."; exit 0; }
-          gh issue comment "${{ steps.s.outputs.n }}" --body-file <(printf '**🔎 Pencari** · %s\n\n%s' \
-            "$(TZ=Asia/Jakarta date +%d-%m-%Y)" "$(cat .kepo-tmp/hasil.md)")
+          LOG=""; [ -s .kepo-tmp/posting-log.md ] && LOG="$(printf '\n\n**📣 Posting otomatis:**\n%s' "$(sed 's/^/- /' .kepo-tmp/posting-log.md)")"
+          gh issue comment "${{ steps.s.outputs.n }}" --body-file <(printf '**🔎 Pencari** · %s\n\n%s%s' \
+            "$(TZ=Asia/Jakarta date +%d-%m-%Y)" "$(cat .kepo-tmp/hasil.md)" "$LOG")

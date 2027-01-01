@@ -36,7 +36,8 @@ for (const q of Q_BSKY) {
     const id = p.uri.split('/').pop();
     tambah({ sumber: 'bluesky', kueri: q, tanggal: p.record?.createdAt, penulis: p.author?.handle,
       link: `https://bsky.app/profile/${p.author?.handle}/post/${id}`, teks: pendek(p.record?.text),
-      balasan: p.replyCount, suka: p.likeCount });
+      balasan: p.replyCount, suka: p.likeCount, uri: p.uri, cid: p.cid,
+      root: p.record?.reply?.root || null, bahasa: (p.record?.langs || []).join(',') });
   }
 }
 for (const [site, q] of SE) {
