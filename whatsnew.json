@@ -1,5 +1,11 @@
 [
   {
+    "n": 2148,
+    "judul": "Home HP: baris Lencana & 'Lihat daftar' tak terpotong bar menu",
+    "poin": "Baris lencana di Home HP sekarang dua baris, tulisan tak terpotong lagi.",
+    "tgl": "2027-01-01"
+  },
+  {
     "n": 2136,
     "judul": "Profil: tiap lencana punya ikon sendiri, tak ada yang kembar",
     "poin": "Setiap lencana di Profil sekarang punya ikon sendiri, tidak ada yang kembar.",
@@ -171,12 +177,6 @@
     "n": 2084,
     "judul": "Home HP: kartu 'Simpan 1 kata dulu' tak terpotong bar menu",
     "poin": "Kartu \"Simpan 1 kata dulu\" di Home HP kini punya ruang di atas bar menu.",
-    "tgl": "2026-11-29"
-  },
-  {
-    "n": 2080,
-    "judul": "Bar bawah reader: panah bulat 44px, 'Menu' jelas, label 'Akhir' lengkap",
-    "poin": "Tombol panah di bawah layar baca sekarang bulat dan mudah ditekan.",
     "tgl": "2026-11-29"
   }
 ]

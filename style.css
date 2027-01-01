@@ -1700,6 +1700,10 @@ body:not(.reading) #view{padding-bottom:var(--view-gap-bawah)}
 .nb-line .nb-go{flex:none;margin-left:auto;font-weight:700}
 .nb-line .nb-t{flex:1;min-width:0;overflow-wrap:anywhere} /* teks utuh: turun ke baris kedua, bukan dipotong titik-titik */
 .nb-line .nb-n,.nb-line .nb-r{display:inline}
+.nb-line .nb-t{flex:1;min-width:0;display:flex;flex-direction:column;white-space:normal}
+.nb-line .nb-n{display:block;overflow-wrap:anywhere;font-weight:800}
+.nb-line .nb-r{display:block;overflow-wrap:anywhere;font-weight:600}
+body:not(.reading) #view:has(.nb-line,.due-list,.q3-lock){padding-bottom:max(calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 58px),var(--view-gap-bawah))}
 .nb-line:active{transform:scale(.98)}
 .nb-line:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* #2007: tombol buku berikutnya seragam (Home, kartu akhir reader, sheet Tamat) */
