@@ -90,6 +90,9 @@ export default {
 
       // Hitungan anonim: 1 kali/hari per HP, tanpa ID/IP. Isi: hari ini, hari pertama buka, sumber link pertama.
       if (p === '/hitung' && req.method === 'POST') {
+        // Saring bot/crawler/pratinjau link: tidak dihitung (balas ok supaya klien diam).
+        const ua = req.headers.get('user-agent') || '';
+        if (!ua || /bot|crawl|spider|slurp|headless|preview|externalhit|bsky|cardyb|python|curl|wget|node-fetch|undici|axios|go-http|java\/|phantom|puppeteer|playwright|lighthouse/i.test(ua)) return json(req, { ok: true, dilewati: 'bot' });
         const b = await body(req), D = /^\d{4}-\d{2}-\d{2}$/;
         const day = String(b.day || ''), first = String(b.first || ''), src = String(b.src || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'langsung';
         if (!D.test(day) || !D.test(first) || first > day) return json(req, { ok: false }, 400);

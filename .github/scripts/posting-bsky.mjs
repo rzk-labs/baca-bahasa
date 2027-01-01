@@ -39,9 +39,14 @@ if (!KERING) {
 
 // Orang yang sudah pernah dibalas akun ini (dari 100 posting terakhir) = jangan dibalas lagi.
 const sudahDibalas = new Set();
+const hariWIB = (t) => new Date(Date.parse(t) + 7 * 36e5).toISOString().slice(0, 10);
+let balasHariIni = 0;
 if (!KERING) {
   const feed = await agent.getAuthorFeed({ actor: agent.session.did, limit: 100, filter: 'posts_with_replies' });
-  for (const f of feed.data.feed) { const p = f.reply?.parent; if (p?.author?.did) sudahDibalas.add(p.author.did); }
+  for (const f of feed.data.feed) {
+    const p = f.reply?.parent; if (p?.author?.did) sudahDibalas.add(p.author.did);
+    if (f.post?.record?.reply && f.post.author?.did === agent.session.did && hariWIB(f.post.record.createdAt) === hariWIB(new Date().toISOString())) balasHariIni++;
+  }
 }
 
 const sah = (t, balasan) => {
@@ -65,7 +70,8 @@ if (rencana.sendiri) {
   else catat(`✅ Posting sendiri: ${await kirim(rencana.sendiri)}`);
 }
 
-let n = 0;
+let n = balasHariIni; /* rem berlaku per hari WIB (agen jalan 3x sehari) */
+if (n) catat(`Sudah ${n} balasan hari ini.`);
 const orangHariIni = new Set();
 for (const b of (rencana.balas || [])) {
   if (n >= MAKS_BALAS) { catat(`⏭️ Rem ${MAKS_BALAS} balasan/hari tercapai, sisanya dilewati.`); break; }

@@ -10,7 +10,9 @@ name: Keepo Cari Pengguna
 
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '0 0 * * *'   # 07.00 WIB
+    - cron: '0 5 * * *'   # 12.00 WIB
+    - cron: '0 12 * * *'  # 19.00 WIB
   workflow_dispatch:
 
 concurrency:
@@ -54,7 +56,12 @@ jobs:
           LANGKAH 1: baca .kepo-tmp/kandidat.json = posting publik NYATA dari Bluesky, Stack Exchange, Mastodon
           (sudah diambil lewat API; Reddit diblokir). Pilih yang benar-benar orang sedang belajar/butuh latihan baca
           bahasa asing (bukan bot, bukan akun promosi, bukan konten pelajaran otomatis). Link di file ini sah dipakai.
-          LANGKAH 2 (tambahan): pakai WebSearch/WebFetch untuk menemukan 8-10 percakapan PUBLIK yang
+          LANGKAH 2 (UTAMA, THREADS): pengguna Indonesia paling banyak di Threads. Jalankan WebSearch dengan allowed_domains ["threads.com"]
+          minimal 6 kueri bahasa Indonesia, mis.: "rekomendasi aplikasi belajar bahasa inggris", "aplikasi belajar bahasa jepang",
+          "belajar mandarin HSK aplikasi", "belajar bahasa korea baca", "rekomen novel bahasa inggris pemula", "cara belajar bahasa inggris dari baca", "belajar kanji", "baca webtoon bahasa korea".
+          Utamakan posting yang BERTANYA/minta rekomendasi. Taruh kandidat Threads PALING ATAS di daftar; draf balasan bahasa Indonesia santai untuk akun Threads @keepo.id,
+          link ?ref=cari-threads. Tanggal Threads sering tak terlihat: tulis "tanggal tak jelas" bila begitu (jangan dikarang).
+          LANGKAH 3 (tambahan): pakai WebSearch/WebFetch untuk menemukan 8-10 percakapan PUBLIK yang
           BARU (usahakan <= 14 hari, maks 60 hari) tempat orang nyata butuh Keepo, mis.:
           - tanya "app untuk latihan membaca bahasa Inggris/Mandarin/Jepang/Korea", "graded reader", "LingQ/Readlang alternative murah/gratis"
           - pembaca web novel/manhwa/light novel yang ingin paham bahasa aslinya
@@ -71,7 +78,7 @@ jobs:
             Link di draf WAJIB pakai ?ref=cari-<sumber> (contoh ?ref=cari-reddit, cari-quora, cari-x, cari-threads, cari-kaskus, cari-yt).
           - Tandai bila subforum melarang promosi ("⚠️ aturan: no self-promo, cukup jawab tanpa link").
 
-          Lalu baca .kepo-tmp/hitung.json (angka pemakaian nyata) dan tulis 1 baris ringkas: pengguna baru 7 hari terakhir, yang kembali (h2/h7), sumber cari-* yang sudah menghasilkan.
+          Lalu baca .kepo-tmp/hitung.json (angka pemakaian nyata) dan tulis 1 baris ringkas: pengguna baru 7 hari terakhir, yang kembali (h2/h7), dan untuk TIAP sumber cari-* di per_sumber: baru / baca / kata (baca & kata = tanda orang sungguhan memakai, bukan bot).
 
           Jangan ubah file repo. Tulis HANYA .kepo-tmp/hasil.md, format:
           **Angka:** <1 baris>
