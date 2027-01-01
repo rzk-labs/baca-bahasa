@@ -1,0 +1,28 @@
+# Tugas Rizka (hanya bisa founder)
+
+**Inti:** hanya login, data diri, dan uang. Sisanya dikerjakan Claude + tim agent.
+Selesai satu → bilang ke Claude "tugas N beres". Jangan kirim kode/password di chat.
+
+## 1. Kunci Meta untuk Threads + Reels ⭐ paling penting (±15 menit)
+- Buka developers.facebook.com → My Apps → Create App → pilih "Access the Threads API".
+- Login pakai akun IG **@keepo.id**; tambahkan @keepo.id sebagai Threads Tester lalu terima undangan di app Threads.
+- Buat token (izin `threads_basic`, `threads_content_publish`, `threads_manage_replies`) → isi GitHub Secret `THREADS_TOKEN`.
+- Membuka: balasan + posting Threads otomatis (±160 pengguna/bulan).
+
+## 2. Akun penerima pembayaran Midtrans (±20 menit + verifikasi beberapa hari)
+- Daftar di midtrans.com sebagai **perorangan** (KTP + rekening bank).
+- Setelah aktif: isi Server Key ke GitHub Secret `MIDTRANS_SERVER_KEY`.
+- Membuka: Premium lewat QRIS/GoPay di versi web.
+
+## 3. Apple: perjanjian jualan + v1.1 (±15 menit)
+- App Store Connect → Business → tanda tangani **Paid Apps Agreement**, isi bank & pajak.
+- Daftar **App Store Small Business Program** (potongan 15%, bukan 30%).
+- Membuka: langganan Premium di iPhone + kirim v1.1 ke App Review.
+
+## 4. Akun TikTok @keepo.id (±5 menit, opsional)
+- Daftar pakai email Keepo; foto profil `keepo-ios/icon-src.png`.
+- Membuka: video cerita otomatis di TikTok.
+
+## 5. Keputusan (cukup balas ya/tidak)
+- Anggaran iklan mulai Februari (usul Rp50 rb/hari, hanya bila pengguna kembali ≥20%).
+- Premium buka akhir Februari walau aturan fase 2 belum terpenuhi.

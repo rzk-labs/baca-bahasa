@@ -94,6 +94,9 @@ jobs:
           Isi "balas" HANYA kandidat sumber bluesky yang SECARA JELAS bertanya/minta saran (app, cara latihan baca, rekomendasi) — bukan yang sekadar bercerita.
           Maks 3, urut paling cocok. Teks maks 280 huruf, bahasa posting asli, wajib "I made"/"aku yang bikin" + link ?ref=cari-bluesky.
           Kalau tidak ada yang jelas bertanya, "balas": []. Lebih baik 0 daripada terasa spam.
+          PENTING (audit 1 Jan 2027): tampilan Keepo masih HANYA bahasa Indonesia (6 pengunjung asing dari Bluesky, 0 membaca). Maka "balas" HANYA untuk posting BERBAHASA INDONESIA
+          atau penulis jelas orang Indonesia. Posting bahasa lain: boleh masuk daftar hasil.md dengan tanda "(asing, tunggu tampilan Inggris)", JANGAN dibalas.
+          Di daftar hasil.md, urutkan calon berbahasa Indonesia paling atas.
           Tutup hasil.md dengan 1 baris **Saran hari ini:** <satu ide akuisisi terbaik berdasarkan yang kamu lihat, maks 25 kata>.
           EOF
       - name: Kumpulkan kandidat (Bluesky, Stack Exchange, Mastodon)
