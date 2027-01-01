@@ -3042,7 +3042,8 @@ async function onWord(el, lastEl) {
   /* ko: kata menempel partikel (아침에) -> arti bentuk dasar; partikel disebut kecil */
   const qWord = () => { const k = b.lang === 'ko' && lo === hi ? koSplit(word) : null; return k ? k.stem : word; };
   const partNote = () => { const k = b.lang === 'ko' && lo === hi ? koSplit(word) : null; return k ? k.stem + ' + ' + k.part : ''; };
-  const isSaved =() => db.vocab.some(v => sameVocab(v, b.lang, word));
+  /* #2170: 'Tersimpan' hanya bila benar ada di db.vocab dan tidak dihapus setelah disimpan */
+  const isSaved =() => { const k = vocabKey(b.lang, word), tb = (Array.isArray(db.vocabDel) ? db.vocabDel : []).find(t => t && t.k === k); return db.vocab.some(v => v && v.w && String(v.w).trim() && sameVocab(v, b.lang, word) && !(tb && (+v.at || 0) < tb.at)); };
   const saveLbl = () => isSaved() ? `${ico('bmcheck')} <span class="svd">Tersimpan</span>` : `${ico('bmplus')} Simpan`;
   openSheet(`
     <div class="sh-head"><span class="stepchip">Arti kata</span>${closeBtn}</div>
@@ -4150,7 +4151,7 @@ function nadaLegendBind() {
 }
 function deck(kb) {
   if (db.vocab.some(needsArti)) refillVocab().then(ok => { if (ok && kb.isConnected && $('#card')) deck(kb); });
-  const cards = db.vocab.filter(v => v && v.w && !deckAns.has(v) && (quickRun ? quickRun.includes(v) && !v.known : (isDue(v) && (!deckLv || (v.lang === 'zh-CN' && hskOf(v.w) === deckLv))) || (!deckLv && deckExtra.includes(v) && !v.known))).sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, Math.max(0, DECK_MAX - deckDone));
+  const cards = db.vocab.filter(v => v && v.w && adaArti(v) && !deckAns.has(v) && /* #2170: tanpa arti tak masuk antrean */ (quickRun ? quickRun.includes(v) && !v.known : (isDue(v) && (!deckLv || (v.lang === 'zh-CN' && hskOf(v.w) === deckLv))) || (!deckLv && deckExtra.includes(v) && !v.known))).sort((a, b) => (a.due || 0) - (b.due || 0)).slice(0, Math.max(0, DECK_MAX - deckDone));
   const rdy = deckRetry.find(r => r.wait <= 0) || (!cards.length ? deckRetry[0] : null);
   if (rdy) cards.unshift(rdy.v);
   if (!cards.length) {
