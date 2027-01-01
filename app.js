@@ -258,6 +258,8 @@ function jaSatukan(tk) {
       let s = '';
       for (let j = i + 1; j < tk.length && j <= i + 4 && /^[ぁ-ゖ]+$/.test(tk[j].t); j++) { s += tk[j].t; if (JA_AKHIR.test(s)) { akhir = j; t = tk[i].t + s; } }
     }
+    /* bentuk ajakan: 知らせ|よう -> 知らせよう */
+    else if (/^\p{Script=Han}[ぁ-ゖ]*[えけげせぜてでねべめれ]$/u.test(t) && tk[i + 1] && tk[i + 1].t === 'よう') { akhir = i + 1; t += 'よう'; }
     out.push(akhir > i ? { t, w: true } : tk[i]); i = akhir;
   }
   return out;
@@ -1226,6 +1228,12 @@ async function artiKonteks(w, sent, off, sl, tl, signal) {
   const out = t && t.split(' ').length <= 3 ? (/^\p{Lu}/u.test(w) ? t : t.charAt(0).toLowerCase() + t.slice(1)) : '';
   if (KONTEKS.size > 300) KONTEKS.clear();
   KONTEKS.set(k, out); return out;
+}
+/* #16: dua arti dianggap sama bila kata-katanya sama, bukan sekadar potongan huruf ('memberi tahu' memuat huruf 'berita') */
+function artiSama(a, b) {
+  if (NONLATIN.test(a || '') || NONLATIN.test(b || '')) { const x = norm(a || ''), y = norm(b || ''); return !!x && !!y && (x.includes(y) || y.includes(x)); }
+  const kt = s => ' ' + (String(s || '').toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) || []).map(w => w.length > 5 ? w.replace(/(nya|ku|mu)$/, '') : w).join(' ') + ' ';
+  const x = kt(a), y = kt(b); return !!x.trim() && !!y.trim() && (x.includes(y) || y.includes(x));
 }
 /* #16: pinyin semua kata, offline (pinyin-pro, MIT); dimuat hanya untuk buku Mandarin */
 const pyLoad = () => window.pinyinPro ? Promise.resolve(true) : loadScript('pinyin-pro.js').then(() => !!window.pinyinPro).catch(() => false);

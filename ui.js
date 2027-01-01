@@ -417,10 +417,11 @@ window.addEventListener('error', globalErr);
 window.addEventListener('unhandledrejection', globalErr);
 /* Catatan kecil suara bawaan HP, hanya ja/zh/ko, tampil sekali per sesi */
 let ttsNoteSeen = false;
+const suaraMeleset = lang => /^ja/.test(lang) ? 'bisa meleset di kanji' : /^zh/.test(lang) ? 'bisa meleset di hanzi' : 'bisa meleset'; /* #16 */
 function ttsNote(lang) {
   if (ttsNoteSeen || !/^(ja|zh|ko)/.test(lang)) return '';
   ttsNoteSeen = true;
-  return '<div class="ttsnote">Suara bawaan HP, bisa meleset di kanji.</div>';
+  return `<div class="ttsnote">Suara bawaan HP, ${suaraMeleset(lang)}.</div>`;
 }
 /* #1773: kata yang artinya gagal dimuat (hanya memori sesi; kosong saat ganti halaman/buku) */
 const gagalSet = new Set();
@@ -1109,7 +1110,7 @@ async function muatUlangPaksa() {
 }
 /* ---------- kirim masukan (tahap 1: tanpa server) ---------- */
 /* APP_VER harus sama dengan nomor C di sw.js (kepo-vNNN): naikkan bersamaan */
-const APP_VER = 'v847';
+const APP_VER = 'v848';
 const FEEDBACK_URL = 'https://kepo-dev.rizkachoirunnisa0403.workers.dev/feedback'; // Worker HQ (dev/); token GitHub tetap di sana
 function openFeedback(opt = {}) {
   const reading = document.body.classList.contains('reading');
@@ -1860,6 +1861,8 @@ function finishBook(b) {
   else if (!ws.length && !pend && !dariBuku) actsHtml = '<button class="pri full" id="fbfind">Simpan kata dari buku ini</button>';
   else if (nx1) actsHtml = acts[0].replace('__C__', 'pri');
   else actsHtml = '<button class="pri full" id="fbadd">Buku baru</button>';
+  /* #16: tombol utama bukan cerita = cerita berikutnya tetap ditawarkan sebagai tombol kedua */
+  if (!/fb-next|fbadd/.test(actsHtml)) actsHtml += nx1 ? acts[0].replace('__C__', 'sec') : '<button class="sec full" id="fbadd">Tambah cerita</button>';
   /* 'Besok': lencana berikutnya yang belum didapat (data BADGES yang sudah ada) */
   const nb = BADGES.find(x => !badgeShown(x[0]));
   let besok = '', hariIni = false;
@@ -2062,13 +2065,13 @@ async function viewBaca() {
   const hr = new Date().getHours();
   const nightChip = db.theme === 'paper' && !db.themeSet && !!db.seenTip && (hr >= 19 || hr < 5 || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)); /* panduan dulu; saran tema malam baru setelah panduan ditutup, tak pernah bersamaan */
   $('#view').innerHTML = `
-    <div class="reader${RD.quiet ? '' : ' chrome'}${db.font === 'serif' ? ' serif' : ''}${db.focus ? ' focus' : ''}${db.markOften === true ? '' : ' no-often'}${db.plain ? ' plain' : ''}${db.progBar === false ? ' no-prog' : ''}" id="reader" data-align="${effAlign()}" lang="${esc(b.lang)}" style="--reader-lh:${readLh(b.lang)};--reader-mg:${MG[db.mg] || 24}px${db.spacing === 'w' ? ';--reader-ls:.04em;--reader-ws:.12em' : ''}">
+    <div class="reader${db.font === 'serif' ? ' serif' : ''}${db.focus ? ' focus' : ''}${db.markOften === true ? '' : ' no-often'}${db.plain ? ' plain' : ''}${db.progBar === false ? ' no-prog' : ''}" id="reader" data-align="${effAlign()}" lang="${esc(b.lang)}" style="--reader-lh:${readLh(b.lang)};--reader-mg:${MG[db.mg] || 24}px${db.spacing === 'w' ? ';--reader-ls:.04em;--reader-ws:.12em' : ''}">
       <button class="icon rback" id="rBack" type="button" aria-label="Kembali ke Home" title="Kembali ke Home">${ico('home')}</button>
       <div class="rbar"><button class="icon" id="rHome" aria-label="Kembali ke Home" title="Kembali ke Home">${ico('home')}</button>
         <div class="rtitle"><b title="${esc(b.title)}" aria-label="${esc(b.title)}">${esc(splitTitle(b.title).main)}</b>${secs.length > 1 ? `<button class="rchap" id="rChap" aria-haspopup="dialog" aria-label="Daftar ${secWord(b, b.pos).toLowerCase()}, sekarang ${secWord(b, b.pos).toLowerCase()} ${b.pos + 1} dari ${secs.length}"><span class="rcf">${secWord(b, b.pos)} ${b.pos + 1} dari ${secs.length}</span><span class="rcs" aria-hidden="true">${b.pos + 1}/${secs.length}</span> ▾</button>` : ''}<span class="rmk" id="rMk" role="status"${marksOf(b).length ? '' : ' hidden'}>${ico('bm')}<span id="rMkN">${marksOf(b).length}</span><span class="rmkl"> penanda</span></span><span class="roff" id="roff" role="status"${navigator.onLine ? ' hidden' : ''}>Offline</span></div>
         ${['ja', 'ko', 'zh-CN'].includes(b.lang) ? `<button class="icon rrt${rtOf(b.lang) ? ' on' : ''}" id="rRt" type="button" title="${b.lang === 'zh-CN' ? 'Pinyin' : 'Cara baca'}" aria-pressed="${rtOf(b.lang) ? 'true' : 'false'}" aria-label="${b.lang === 'zh-CN' ? 'Pinyin' : 'Cara baca'}: ${(b.lang === 'zh-CN' ? ['mati, hanzi saja', 'hanya di kata yang kamu ketuk', 'nyala di semua kata'] : ['mati', 'hanya kata baru', 'nyala'])[rtOf(b.lang)]}. Ketuk untuk ganti">${ico('ruby')}<span class="rrtl">${b.lang === 'zh-CN' ? 'Pinyin' : 'Cara baca'}</span></button>` : ''}${'speechSynthesis' in window ? `<button class="icon rlis" id="rLis" type="button" title="Dengar halaman" aria-pressed="false" aria-label="Dengar halaman">${ico('vol')}<span class="rrtl">Dengar</span></button>` : ''}${dueN ? `<button class="icon rrt rdueb" id="rDue" type="button" title="Ulang ${dueN > 9 ? '9+' : dueN} kata${dueNote(b.lang)}" aria-label="Ulang ${dueN > 9 ? '9+' : dueN} kata${dueNote(b.lang)}. ${dueN} kata siap diulang">${ico('cards')}<span class="rdn" aria-hidden="true">${dueN > 9 ? '9+' : dueN}</span></button>` : ''}<button class="icon rrt" id="rMore" type="button" aria-haspopup="dialog" title="Menu lainnya" aria-label="Menu lainnya">${ico('more')}<span class="rrtl">Lainnya</span></button></div>
       ${nightChip ? `<div class="nchip" id="nchip" role="note"><span>${ico('moon')} Mata capek? Pakai tema malam</span><button data-t="night">Malam</button><button class="nx" data-t="" aria-label="Tutup saran tema">${ico('x')}</button></div>` : ''}
-      ${['ja', 'ko', 'zh-CN'].includes(b.lang) ? '<div class="lisnote" id="lisNote" role="note" hidden>Suara bisa meleset di kanji</div>' : ''}
+      ${['ja', 'ko', 'zh-CN'].includes(b.lang) ? '<div class="lisnote" id="lisNote" role="note" hidden>Suara ' + suaraMeleset(b.lang) + '</div>' : ''}
       <div class="rhead" title="${esc(b.title)}">${esc(b.title)}</div>
       <div class="vp" id="vp"><div class="page cols" id="cols" style="font-size:${readFs(b.lang)}px">${intip}${html}</div></div>
       ${guideOn(b) ? `<div class="rtip gtip" id="gtip" role="note"><span>${ico('pointer')}<span class="rtt">Ketuk kata yang menyala</span></span><button id="gskip" type="button" aria-label="Lewati petunjuk">Lewati</button></div>` : tipOn() ? `<div class="rtip" id="tip" role="note"><span>${ico('pointer')}<span class="rtt">${TIPS[tipStepNow()]}</span></span><button id="tipx" aria-label="Paham, tutup petunjuk">Paham</button></div>` : ''}
@@ -2223,7 +2226,7 @@ async function viewBaca() {
     const te = db.tapEdge !== false;
     if (te && x < 0.15) turn(-1); else if (te && x > 0.85) turn(1); else toggleMenu(false);
   };
-  RD.quiet = false;
+  RD.quiet = false; /* #16: bilah atas tak dibuka sendiri saat buku dibuka (menutup baris pertama); tombol Menu memunculkannya */
   if (intipC.length) intipBind(b, intipC);
   layout();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($('#cols')) layout(); });
@@ -3142,7 +3145,7 @@ async function onWord(el, lastEl) {
       return chip('Sepertinya nama, tak dihitung sebagai kata baru', () => { const n = $('#wnama'); if (n && !isNama(b, word) && !isSaved()) n.click(); });
     }
     const a = norm(t), k = norm(r.text), c = norm(curT() || '');
-    if (!a || a === norm(word) || a.includes(k) || k.includes(a) || a === c) return;
+    if (!a || a === norm(word) || artiSama(t, r.text) || a === c) return;
     chip(`Di kalimat ini: <b>${esc(t)}</b> · pakai`, () => { pickArti(t); const h = $('#whint'); if (h) { h.hidden = true; h.innerHTML = ''; } });
   };
   const wtrEl = $('#wtr'); let slowT = 0, trAc = null, repaintDict = null;

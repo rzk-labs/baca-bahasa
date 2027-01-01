@@ -410,3 +410,6 @@
 云う|いう|v5|berkata
 埋める|うめる|v1|mengubur; menimbun
 唯一|ゆいいつ|n|satu-satunya
+円|えん|n|yen; lingkaran
+知らせる|しらせる|v1|memberi tahu; mengabari
+知らせ|しらせ|n|kabar; pemberitahuan
