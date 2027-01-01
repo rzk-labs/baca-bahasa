@@ -1,5 +1,11 @@
 [
   {
+    "n": 2134,
+    "judul": "Home & akhir buku: 'Tambah buku sendiri' jadi tombol sekunder jelas",
+    "poin": "'Tambah buku sendiri' sekarang tombol jelas dengan garis tepi, bukan teks kecil.",
+    "tgl": "2027-01-01"
+  },
+  {
     "n": 2125,
     "judul": "Sheet Tamat: 'Cari kata di buku ini' jadi 'Simpan kata dari buku ini'",
     "poin": "Tombol di layar Tamat sekarang bertuliskan \"Simpan kata dari buku ini\".",
@@ -171,12 +177,6 @@
     "n": 2082,
     "judul": "Target baca Home: teks 'Baru 39 dtk, sisa 5 menit' dibuat jelas",
     "poin": "Teks Target baca di Home sekarang jelas: \"Baru 39 dtk dari 5 menit\".",
-    "tgl": "2026-11-29"
-  },
-  {
-    "n": 2078,
-    "judul": "[peta 207] Arti lain gagal: pesan jujur, tanpa 'batas layanan gratis'",
-    "poin": "Pesan gagal arti lain kini jujur: \"layanan sibuk\" atau \"lagi offline\".",
     "tgl": "2026-11-29"
   }
 ]
