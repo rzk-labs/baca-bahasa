@@ -1,5 +1,83 @@
 [
   {
+    "n": 2136,
+    "judul": "Profil: tiap lencana punya ikon sendiri, tak ada yang kembar",
+    "poin": "Setiap lencana di Profil sekarang punya ikon sendiri, tidak ada yang kembar.",
+    "tgl": "2027-01-01"
+  },
+  {
+    "n": 2134,
+    "judul": "Home & akhir buku: 'Tambah buku sendiri' jadi tombol sekunder jelas",
+    "poin": "'Tambah buku sendiri' sekarang tombol jelas dengan garis tepi, bukan teks kecil.",
+    "tgl": "2027-01-01"
+  },
+  {
+    "n": 2125,
+    "judul": "Sheet Tamat: 'Cari kata di buku ini' jadi 'Simpan kata dari buku ini'",
+    "poin": "Tombol di layar Tamat sekarang bertuliskan \"Simpan kata dari buku ini\".",
+    "tgl": "2027-01-01"
+  },
+  {
+    "n": 2131,
+    "judul": "Efek suara: bawaan senyap untuk pengguna baru, tak bangunin malam",
+    "poin": "Pengguna baru kini mulai dengan efek suara mati, aman dibaca malam.",
+    "tgl": "2027-01-01"
+  },
+  {
+    "n": 16,
+    "judul": "Cerita pendek tidak langsung Tamat",
+    "poin": "Cerita 1 halaman baru dihitung selesai setelah kamu ketuk Tamatkan.",
+    "tgl": "2027-01-01"
+  },
+  {
+    "n": 16,
+    "judul": "Home lebih ringkas",
+    "poin": "Target Baca dan Level langsung terlihat. Tombol Baca ulang lebih jelas, daftar kata menempel di kartunya.",
+    "tgl": "2027-01-01"
+  },
+  {
+    "n": 16,
+    "judul": "Baris pertama tidak tertutup lagi",
+    "poin": "Buku langsung terbaca dari baris pertama. Arti Jepang lebih tepat, dan layar Tamat menawarkan cerita berikutnya.",
+    "tgl": "2027-01-01"
+  },
+  {
+    "n": 16,
+    "judul": "Halaman baca lebih tenang, lencana lebih ringkas",
+    "poin": "Garis bawah kata kini tipis. Arti sesuai kalimat juga jalan di buku Jepang dan Mandarin.",
+    "tgl": "2026-12-31"
+  },
+  {
+    "n": 16,
+    "judul": "Arti Jepang lebih tepat, angka lebih jelas",
+    "poin": "Kata kerja Jepang kini dibaca utuh, jadi artinya pas. Kata tersimpan tidak gampang terhapus lagi.",
+    "tgl": "2026-12-30"
+  },
+  {
+    "n": 16,
+    "judul": "Arti sesuai kalimat, pinyin lengkap",
+    "poin": "Ketuk kata untuk lihat arti di kalimatnya. Pinyin kini tampil di semua kata Mandarin.",
+    "tgl": "2026-12-27"
+  },
+  {
+    "n": 16,
+    "judul": "Kartu arti lebih ringkas, tamat lebih jelas",
+    "poin": "Kartu arti kini fokus ke Simpan dan Ulang besok. Pilihan lain ada di Lainnya.",
+    "tgl": "2026-12-26"
+  },
+  {
+    "n": 2147,
+    "judul": "Satu istilah halaman, baca ulang masuk Target Baca",
+    "poin": "Baca ulang buku tamat sekarang ikut mengisi Target Baca.",
+    "tgl": "2026-12-25"
+  },
+  {
+    "n": 2146,
+    "judul": "Layar Tamat lebih ringkas",
+    "poin": "Layar Tamat hanya mengajak mengulang kata dari bahasa buku yang baru kamu baca.",
+    "tgl": "2026-12-25"
+  },
+  {
     "n": 2129,
     "judul": "Reader HP: label halaman bar bawah tak lagi kepotong 'Halama'",
     "poin": "Label halaman di bar bawah reader HP tak lagi kepotong jadi \"Halama\".",
@@ -100,83 +178,5 @@
     "judul": "Bar bawah reader: panah bulat 44px, 'Menu' jelas, label 'Akhir' lengkap",
     "poin": "Tombol panah di bawah layar baca sekarang bulat dan mudah ditekan.",
     "tgl": "2026-11-29"
-  },
-  {
-    "n": 2082,
-    "judul": "Target baca Home: teks 'Baru 39 dtk, sisa 5 menit' dibuat jelas",
-    "poin": "Teks Target baca di Home sekarang jelas: \"Baru 39 dtk dari 5 menit\".",
-    "tgl": "2026-11-29"
-  },
-  {
-    "n": 2078,
-    "judul": "[peta 207] Arti lain gagal: pesan jujur, tanpa 'batas layanan gratis'",
-    "poin": "Pesan gagal arti lain kini jujur: \"layanan sibuk\" atau \"lagi offline\".",
-    "tgl": "2026-11-29"
-  },
-  {
-    "n": 2076,
-    "judul": "Sheet Tamat: satu angka 'siap diulang', tombol Ulang sebut bahasanya",
-    "poin": "Layar Tamat sekarang cuma menampilkan satu angka \"siap diulang\", sama dengan Home.",
-    "tgl": "2026-11-29"
-  },
-  {
-    "n": 2074,
-    "judul": "[peta 206] Arti frasa tak ngawur: terjemah dengan konteks, petunjuk terpotong",
-    "poin": "Arti frasa panjang sekarang diterjemah bareng kalimatnya, jadi lebih masuk akal.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2072,
-    "judul": "[peta 205] Arti lain frasa tak nyasar: hapus chip per kata, pesan jujur",
-    "poin": "Sorot frasa: chip \"Arti lain\" ngawur per kata sudah hilang.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2068,
-    "judul": "[peta 200] Kartu Kata & ulang: kana ketuk-untuk-lihat kata Jepang",
-    "poin": "Kata Jepang berkanji kini tampil kanji dulu; cara baca muncul setelah diketuk.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2065,
-    "judul": "[peta 202] Label 'Contoh · HSK 1-3' di cerita contoh Mandarin",
-    "poin": "Cerita contoh Mandarin sekarang punya label \"HSK 1-3\" supaya level-nya jelas.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2061,
-    "judul": "Arti gagal dimuat: toast punya tombol 'Coba lagi' & progres 3/10",
-    "poin": "Pesan \"Ada yang gagal\" sekarang punya tombol \"Coba lagi\" untuk memuat arti ulang.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2058,
-    "judul": "[peta 199] Cara baca Jepang: label 'perkiraan' & tombol Cek ulang",
-    "poin": "Cara baca kata Jepang kini jujur: ada label \"perkiraan\" kalau hasilnya tebakan.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2049,
-    "judul": "Motion: kartu latihan Kata, arti muncul halus saat 'Lihat arti'",
-    "poin": "Arti kata dan tombol di kartu latihan sekarang muncul halus.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2048,
-    "judul": "Reader: ganti halaman diumumkan pembaca layar, menu bawah min 12px",
-    "poin": "Pembaca layar kini mengumumkan halaman yang sedang dibaca.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2046,
-    "judul": "Doodle 'kartu retak' untuk layar error Tab Kata",
-    "poin": "Layar error Tab Kata sekarang punya gambar kartu retak yang ditempel plester.",
-    "tgl": "2026-11-28"
-  },
-  {
-    "n": 2045,
-    "judul": "Ngomong: kartu kalimat & mik jadi 'panggung' yang hidup",
-    "poin": "Kalimat latihan ngomong sekarang lebih besar dan jadi pusat layar.",
-    "tgl": "2026-11-28"
   }
 ]
