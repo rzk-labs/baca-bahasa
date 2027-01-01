@@ -749,7 +749,14 @@ function idBaca1(w, lang) {
   o = o.replace(/([^aeiou])\1+/g, '$1');
   return o ? '~' + idSyl(o) : '';
 }
-function bacaDisp(w, t) { return t && !NONLATIN.test(w || '') ? t + ' (perkiraan)' : t; }
+/* #2174: ejaan buatan kata Latin hanya tampil bila yakin (kata tunggal pendek & teratur, atau ada di daftar tak beraturan) */
+function bacaYakin(w, lang) {
+  const x = String(w || '').trim().toLowerCase(), L = String(lang || '').slice(0, 2).toLowerCase();
+  if (!x || /\s/.test(x) || x.length > 6) return false;
+  if (IDB_EX[L] && IDB_EX[L][x]) return true;
+  return L === 'es' || L === 'de';
+}
+function bacaDisp(w, t, lang) { return t && !NONLATIN.test(w || '') ? (bacaYakin(w, lang) ? t + ' (perkiraan)' : '') : t; }
 /* cara baca untuk tampilan: non-Latin → data romanisasi; Latin → ejaan Indonesia (perkiraan) */
 function bacaShow(w, baca, lang) {
   const b = bacaOf(w, baca); if (b) return b;

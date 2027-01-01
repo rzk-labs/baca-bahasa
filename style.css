@@ -314,6 +314,7 @@ body:has(#sheet[aria-label="Tamat"]:not(.hide)) #shade{background:rgba(53,30,40,
 .kira-tag{background:#E9F056;color:#351E28;border-radius:6px;padding:0 7px;font-size:11px;font-weight:700}
 .kira-btn{min-height:44px;padding:0 12px;font-size:13px}
 .wmeta{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:13px;line-height:20px;color:var(--color-text-muted);overflow-wrap:anywhere}
+.wbaseline{font-size:13px;line-height:20px;color:var(--color-text-muted);overflow-wrap:anywhere}.wbaseline:empty{display:none}
 .wmeta>span:empty,.wnote>span:empty{display:none}
 .wmeta>span:not(:empty)~span:not(:empty)::before,.wnote>span:not(:empty)~span:not(:empty)::before{content:"·";margin-right:6px}
 .wnote{display:flex;flex-wrap:wrap;gap:0 6px;font-size:12px;line-height:18px;font-weight:600;color:var(--color-text-muted);margin:0 0 8px}.wnote:not(:has(span:not(:empty))){display:none}
