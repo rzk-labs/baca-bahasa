@@ -1,5 +1,11 @@
 [
   {
+    "n": 2136,
+    "judul": "Profil: tiap lencana punya ikon sendiri, tak ada yang kembar",
+    "poin": "Setiap lencana di Profil sekarang punya ikon sendiri, tidak ada yang kembar.",
+    "tgl": "2027-01-01"
+  },
+  {
     "n": 2134,
     "judul": "Home & akhir buku: 'Tambah buku sendiri' jadi tombol sekunder jelas",
     "poin": "'Tambah buku sendiri' sekarang tombol jelas dengan garis tepi, bukan teks kecil.",
@@ -171,12 +177,6 @@
     "n": 2080,
     "judul": "Bar bawah reader: panah bulat 44px, 'Menu' jelas, label 'Akhir' lengkap",
     "poin": "Tombol panah di bawah layar baca sekarang bulat dan mudah ditekan.",
-    "tgl": "2026-11-29"
-  },
-  {
-    "n": 2082,
-    "judul": "Target baca Home: teks 'Baru 39 dtk, sisa 5 menit' dibuat jelas",
-    "poin": "Teks Target baca di Home sekarang jelas: \"Baru 39 dtk dari 5 menit\".",
     "tgl": "2026-11-29"
   }
 ]
