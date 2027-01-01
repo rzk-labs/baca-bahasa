@@ -24,5 +24,7 @@ Selesai satu → bilang ke Claude "tugas N beres". Jangan kirim kode/password di
 - Membuka: video cerita otomatis di TikTok.
 
 ## 5. Keputusan (cukup balas ya/tidak)
-- Anggaran iklan mulai Februari (usul Rp50 rb/hari, hanya bila pengguna kembali ≥20%).
+- Model Premium: **gratis 1 buku/7 hari, lalu Premium** (pemenang iterasi).
+- Program guru: agen menyiapkan pesan ke 20 guru, kamu setujui sekali per batch.
+- Iklan: **tidak dulu** (model: peluang rugi 65–82%).
 - Premium buka akhir Februari walau aturan fase 2 belum terpenuhi.

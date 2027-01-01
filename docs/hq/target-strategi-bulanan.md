@@ -2,7 +2,7 @@
 
 **Inti:** Juni = **Rp7 juta/bulan** (250 pembayar). Januari tetap **300 pengguna baru**.
 Tugas yang hanya bisa founder kerjakan: `docs/hq/tugas-rizka.md`.
-⚠️ Prediksi (`docs/hq/prediksi-strategi.md`): peluang Jan ≥300 = 22% (dengan kunci Meta); Juni Rp7,2 jt = 0% tanpa iklan/viral. Realistis Juni Rp250 rb–1 jt.
+⚠️ Hasil iterasi (`docs/hq/strategi-iterasi.md`): strategi terbaik = kelas guru + 1 buku gratis lalu Premium + kunci Meta; Juni realistis Rp1,9–5,4 jt, iklan ditolak model.
 
 ## Angka awal (1 Jan 2027, sumber /hitung)
 - 14 hari terakhir: ±10 pengguna baru; membaca **0**; kembali **0**.
