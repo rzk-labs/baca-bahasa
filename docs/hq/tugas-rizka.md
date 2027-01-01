@@ -41,4 +41,5 @@ Selesai satu → bilang ke Claude "tugas N beres". Jangan kirim kode/password di
 ## 7. Google Play Console (±30 menit + 14 hari uji)
 - Daftar akun developer **perorangan** US$25 (sekali bayar) + verifikasi identitas.
 - ⚠️ Aturan akun perorangan baru: **uji tertutup minimal 12 penguji selama 14 hari berturut-turut** sebelum boleh terbit. Penguji dicari lewat kampanye publik "12 Orang Pertama Keepo Android" (Threads/Bluesky + form di /unduh). **Jangan libatkan tim kerja (Stalk/MACACA)**: Keepo terpisah dari bisnis lain.
+- Keputusan 2 Jan 2027: hadiah penguji = **Premium gratis 1 tahun**; kampanye baru mulai **setelah akun Play Console jadi**. Form Gmail: simpan email saja, hapus 30 hari setelah rilis, sebut di privasi.html.
 - Claude bikin versi Android (pembungkus web resmi Google, Bubblewrap/TWA) dan unggah lewat GitHub Actions.
