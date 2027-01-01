@@ -3049,7 +3049,7 @@ async function onWord(el, lastEl) {
     <div class="wd"><b id="wword" dir="auto" lang="${esc(b.lang)}">${esc(word)}</b><button class="icon tint" id="sw" aria-label="Dengerin kata">${ico('vol')}</button></div>
     <div id="wexatas"></div>
     ${b.lang === 'ja' && !/\p{Script=Han}/u.test(word) ? '' : ttsNote(b.lang)}
-    <div class="wmeta"><span class="pos" id="wpos"></span><span class="hskc" id="whsk"></span><span id="wbaca"></span><span id="wbase"></span><span id="wpart"></span></div>
+    <div class="wmeta"><span class="pos" id="wpos"></span><span class="hskc" id="whsk"></span><span id="wbaca"></span><span id="wpart"></span></div><div class="wbaseline" id="wbase"></div>
     <div class="wkira" id="wkira" hidden></div>
     <div class="offnet" id="woff" role="status" hidden></div>
     <div class="tr" id="wtr" lang="${esc(db.my)}" aria-live="polite"><span class="loading ldots" role="status" aria-label="Lagi mencari artinya"><i></i><i></i><i></i></span></div>
@@ -3091,7 +3091,7 @@ async function onWord(el, lastEl) {
     e.hidden = !msg; e.innerHTML = msg ? msg + ` <button class="ghost kira-btn" type="button" id="wkirabtn"${busy ? ' disabled' : ''}>${busy ? 'Mengecek…' : 'Cek cara baca'}</button>` : '';
     const bt = $('#wkirabtn'); if (bt) bt.onclick = async () => {
       kiraPaint(has, true);
-      try { const r = await translate(qWord(), b.lang, db.my, null, true); if (!$('#wkira')) return; const t = bacaDisp(word, bacaShow(word, r.baca, b.lang)); setWBaca(t); isiKosong(r); kiraPaint(!!t); }
+      try { const r = await translate(qWord(), b.lang, db.my, null, true); if (!$('#wkira')) return; const t = bacaDisp(word, bacaShow(word, r.baca, b.lang), b.lang); setWBaca(t); isiKosong(r); kiraPaint(!!t); }
       catch (x) { kiraPaint(has); }
     };
   };
@@ -3104,7 +3104,7 @@ async function onWord(el, lastEl) {
   const pickChip = () => { const t = $('#wtr'); if (t && !t.querySelector('.pickchip')) t.insertAdjacentHTML('beforeend', ' <span class="stepchip pickchip">pilihanmu</span>'); };
   const showSaved = v => {
     setTx('#wtr', v.t); if (v.pick) pickChip();
-    { const t = bacaDisp(word, bacaShow(word, v.baca, b.lang)); setWBaca(t); kiraPaint(!!t); }
+    { const t = bacaDisp(word, bacaShow(word, v.baca, b.lang), b.lang); setWBaca(t); kiraPaint(!!t); }
     setTx('#wbase', baseLabel(word, b.lang, v.base));
     setTx('#wpos', v.pos ? (POS[v.pos] || v.pos) : '');
     { const dc = $('#wdict'); if (dc) dc.innerHTML = '<span class="offchip">Tersimpan, jalan tanpa internet</span>'; }
@@ -3173,7 +3173,7 @@ async function onWord(el, lastEl) {
     tr = r; gagalTandai(b.lang, word, false); setTx('#wpart', partNote());
     isiKosong(r);
     { const pk = savedOf(); if (pk && pk.pick) showSaved(pk); else if (pickT) { setTx('#wtr', pickT); pickChip(); } else setTx('#wtr', r.text); }
-    { const t = bacaDisp(word, bacaShow(word, r.baca, b.lang)); setWBaca(t); kiraPaint(!!t); }
+    { const t = bacaDisp(word, bacaShow(word, r.baca, b.lang), b.lang); setWBaca(t); kiraPaint(!!t); }
     setTx('#wbase', baseLabel(word, b.lang, r.base));
     const d = r.dict || [];
     setTx('#wpos', d.length ? (POS[d[0].pos] || d[0].pos) : '');
