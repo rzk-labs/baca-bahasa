@@ -1,6 +1,6 @@
 'use strict';
 /* Keepo cloud: akun (login/daftar), sinkron progres, leaderboard mingguan, bagikan cerita. Server: api/ (Cloudflare Worker + D1). */
-const BADGE_STAMP = { kepo1: 'kata', kolektor: 'kata', koleksi50: 'kata', koleksi100: 'kata', kutubuku: 'baca', lv5: 'baca', fire3: 'streak', fire7: 'streak', berani: 'ngomong', perfect: 'sempurna', boss: 'boss', otak: 'otak' }; /* stempel doodle untuk lencana terbuka */
+const BADGE_STAMP = { kepo1: 'kata', kolektor: 'koleksi', koleksi50: 'rak', koleksi100: 'permata', kutubuku: 'baca', lv5: 'level', fire3: 'streak', fire7: 'petir', berani: 'ngomong', perfect: 'sempurna', boss: 'boss', otak: 'otak' }; /* stempel doodle untuk lencana terbuka; Level 5 & Seminggu Nonstop punya stempel sendiri supaya tak kembar */
 const API_PROD ='https://kepo-api.rizkachoirunnisa0403.workers.dev'; // Cloudflare Worker (api/)
 const API = (() => {
   const q = new URLSearchParams(location.search).get('api');
@@ -45,6 +45,7 @@ const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 function bkSnap(b) {
   const marks = (Array.isArray(b.marks) ? b.marks : []).filter(m => m && Number.isFinite(m.p) && Number.isFinite(m.s)).map(m => ({ p: m.p, s: m.s, t: String(m.t || '').slice(0, 80), at: m.at || 0 }));
   const st = { title: b.title, lang: b.lang, pos: b.pos || 0, si: b.si || 0, pct: b.pct == null ? null : (typeof bookPct === 'function' ? bookPct(b) : b.pct), marks };
+  if (b.doneAt) st.done = b.doneAt; /* tanda tamat ikut akun: tanpa ini buku tamat di HP lain minta 'Tamatkan' lagi dan XP tamat dobel */
   st.sig = JSON.stringify([st.pos, st.si, st.pct, marks]);
   return st;
 }
@@ -52,7 +53,7 @@ function bkLocal() {
   const out = {}; if (!isObj(db.bkAt)) db.bkAt = {};
   for (const b of db.books || []) {
     const k = bkKey(b), st = bkSnap(b); let r = db.bkAt[k];
-    if (!r || r.sig !== st.sig) db.bkAt[k] = r = { sig: st.sig, at: !r && !st.pos && !st.si && !st.marks.length ? 0 : Date.now() };
+    if (!r || r.sig !== st.sig) db.bkAt[k] = r = { sig: st.sig, at: !r && !st.pos && !st.si && !st.marks.length && !st.done ? 0 : Date.now() };
     st.at = r.at; delete st.sig; out[k] = st;
   }
   return out;
@@ -64,6 +65,7 @@ function mergeBooks(srvB) {
     const x = rem[k]; if (!isObj(x)) continue;
     const l = loc[k];
     if (!l) { keep[k] = x; continue; }
+    if (+x.done > 0) { const bd = db.books.find(y => bkKey(y) === k); if (bd && !bd.doneAt) bd.doneAt = +x.done; } /* tak bergantung waktu ubah: sekali tamat tetap tamat */
     if (!((+x.at || 0) > l.at) || !Number.isFinite(x.pos) || (open && bkKey(open) === k)) continue; // yang terbaru menang; buku yang lagi dibaca tidak digeser
     const b = db.books.find(y => bkKey(y) === k); if (!b) continue;
     b.pos = x.pos; if (!b.opened && x.pos > 0) b.opened = +x.at || Date.now(); b.si = Number.isFinite(x.si) ? x.si : 0; if (x.pct != null) b.pct = x.pct;
@@ -71,6 +73,7 @@ function mergeBooks(srvB) {
     b.marks = (Array.isArray(x.marks) ? x.marks : []).filter(m => m && Number.isFinite(m.p) && Number.isFinite(m.s)).slice(0, mx).map(m => ({ p: m.p, s: m.s, t: String(m.t || '').slice(0, 140), at: m.at || Date.now() }));
     db.bkAt[k] = { sig: bkSnap(b).sig, at: +x.at };
   }
+  if (typeof samakanTamat === 'function') samakanTamat();
   db.bkRemote = keep;
 }
 const VF = ['t', 'baca', 's', 'ctx', 'base', 'pos'];
@@ -88,7 +91,7 @@ function mergeVocabEntry(a, b) {
 // gabung data server ke db (bukan timpa). true bila tampilan perlu digambar ulang.
 function mergeSrv(d) {
   if (!isObj(d)) return false;
-  const snap = () => JSON.stringify([db.kenal, db.paham, db.vocab, db.xp, db.badges, (db.books || []).map(b => [b.pos, b.si, b.marks])]);
+  const snap = () => JSON.stringify([db.kenal, db.paham, db.vocab, db.xp, db.badges, (db.books || []).map(b => [b.pos, b.si, b.marks, b.doneAt])]);
   const before = snap(), now = Date.now(), tomb = new Map();
   for (const t of [].concat(Array.isArray(db.vocabDel) ? db.vocabDel : [], Array.isArray(d.vocabDel) ? d.vocabDel : [])) {
     if (!t || !t.k || !(+t.at > now - TOMB_TTL)) continue;
@@ -159,7 +162,7 @@ function fitData(data) {
 function progressData() {
   const data = Object.fromEntries(SYNC_KEYS.map(k => [k, k === 'taps' ? topTaps(db.taps) : db[k]]));
   const loc = bkLocal(), books = { ...(isObj(db.bkRemote) ? db.bkRemote : {}) };
-  for (const k in loc) if (loc[k].at > 0 || books[k]) books[k] = loc[k];
+  for (const k in loc) if (loc[k].at > 0 || loc[k].done || books[k]) books[k] = loc[k];
   data.books = books;
   data.vocabDel = (Array.isArray(db.vocabDel) ? db.vocabDel : []).filter(t => t && +t.at > Date.now() - TOMB_TTL);
   return fitData(data);
@@ -696,13 +699,13 @@ async function openProfile(username) {
     (p.reading || []).forEach(r => { const k = titleKey(r.t), o = rdMap.get(k); if (!o || r.pct > o.pct) rdMap.set(k, r); });
     const rd = [...rdMap.values()], rdNow = rd.filter(r => r.pct < 100), rdDone = rd.filter(r => r.pct >= 100); /* 100 = Tamat, sama seperti kartu Home */
     $('#pfBody').innerHTML = `<div class="acct-card"><div class="avatar big">${esc(initial(p.nick))}</div><div><b>${esc(p.nick)}</b>${p.premium ? ' <span class="prem-badge">★ Premium</span>' : ''}<div class="mut sm">@${esc(p.username)} · Level ${p.self ? level(db.xp) : p.level}${p.self ? (p.publik ? ' · publik' : ' · privat') : ''}</div>${p.self ? `<div class="mut sm">${countedVocab(null).length || !rdDone.length ? `${countedVocab(null).length} kata tersimpan` : `<button type="button" class="pf-first" id="pfFirst">Simpan kata pertamamu</button>`}${rdDone.length ? ` · ${rdDone.length} buku tamat` : ''}</div>` : ''}</div></div>
-      <div class="fr-stats"><div><b>${p.streak}</b><span>hari berturut</span></div>${zero ? '' : `<div title="Total kata yang kamu simpan dalam 7 hari terakhir, bukan hanya sesi ini" aria-label="${p.kata7} kata disimpan 7 hari. Total kata yang kamu simpan dalam 7 hari terakhir, bukan hanya sesi ini" role="group"><b>${p.kata7}</b><span><i class="nw">kata</i> <i class="nw">7 hari</i></span></div>`}<div><b>${p.pengikut}</b><span>pengikut</span></div><div><b>${p.mengikuti}</b><span>mengikuti</span></div></div>
+      <div class="fr-stats"><div><b>${p.streak}</b><span>hari berturut</span></div>${zero || (p.self && +p.kata7 === countedVocab(null).length) ? '' : `<div title="Total kata yang kamu simpan dalam 7 hari terakhir, bukan hanya sesi ini" aria-label="${p.kata7} kata disimpan 7 hari. Total kata yang kamu simpan dalam 7 hari terakhir, bukan hanya sesi ini" role="group"><b>${p.kata7}</b><span><i class="nw">kata baru</i> <i class="nw">7 hari</i></span></div>`}<div><b>${p.pengikut}</b><span>pengikut</span></div><div><b>${p.mengikuti}</b><span>mengikuti</span></div></div>
       ${zero && !(rdDone.length && !rdNow.length) ? `<div class="mut sm" style="margin-top:10px">${NUDGE_TXT}</div>` : ''}
       ${p.self ? '' : `<div class="eyebrow" style="margin:14px 0 6px">Sedang dibaca</div>${rdNow.length ? rdNow.map(bacaBaris).join('') : `<div class="mut sm">${rdDone.length ? 'Sudah selesai semua.' : 'Belum ada buku yang dibuka.'}</div>`}`}
       ${rdDone.length && !p.self ? `<div class="eyebrow" style="margin:14px 0 6px">Tamat</div>${rdDone.map(bacaBaris).join('')}` : ''}
-      ${p.self ? `<div class="sec-h" style="margin:16px 0 8px"><h2 style="font-size:18px">Lencana</h2><span class="mut sm">${BADGES.filter(b => badgeShown(b[0])).length}/${BADGES.length} kebuka</span></div>
-      ${(() => { const NG = { kepo1: 'kata', kolektor: 'kata', koleksi50: 'kata', koleksi100: 'kata', fire3: 'streak', fire7: 'streak', berani: 'ngomong', perfect: 'sempurna', boss: 'boss', otak: 'otak' }, seenG = {}; /* tangga sama: hanya lencana berikutnya yang belum didapat */ const near = BADGES.map(([id, em, name]) => ({ id, em, name, g: NG[id] || id, pr: badgeShown(id) ? null : badgeProgress(id) })).filter(x => { if (!x.pr || seenG[x.g]) return false; seenG[x.g] = 1; return x.pr.now > 0 && x.pr.now * 2 >= x.pr.need; }).sort((x, y) => y.pr.now / y.pr.need - x.pr.now / x.pr.need).slice(0, 3); return near.length ? `<div class="eyebrow" style="margin:0 0 6px">Hampir tercapai</div><div class="near-list">${near.map(x => `<div class="near-row" role="button" tabindex="0" data-how="${esc(BADGE_HOW[x.id] || x.name)}"><span class="em">${ico(x.em)}</span><div class="nb"><b>${x.name}</b><div class="bar"><i style="width:${Math.round(x.pr.now / x.pr.need * 100)}%"></i></div></div><span class="np">${NG[x.id] === 'streak' ? 'Streak ' : ''}${x.pr.now}/${x.pr.need}</span></div>`).join('')}</div>` : ''; })()}
-      ${(() => { const card = want => BADGES.map(([id, em, name, desc], i) => { const on = badgeShown(id); if (on !== want) return ''; const pr = on ? null : badgeProgress(id), how = BADGE_HOW[id] || desc, multi = pr && pr.need > 1; return `<div class="badge ${['t-lime', 't-lav', 't-pink', 't-sun', 't-mint', 't-coral', 't-blue', 't-cream', 't-lav', 't-lime'][i % 10]}${on ? '' : ' off'}" ${on ? '' : `role="button" tabindex="0" data-how="${esc(how)}"`} title="${esc(on ? desc : 'Terkunci: ' + how)}" aria-label="${esc('Lencana ' + name + ', ' + (on ? 'Sudah dapat' : 'Belum didapat'))}">${on ? `<span class="bst on" aria-hidden="true">${ico('check')}</span>` : ''}<span class="em">${on && BADGE_STAMP[id] ? `<img class="em-stamp" src="img/aset/stempel-${BADGE_STAMP[id]}.svg" alt="" width="40" height="40" decoding="async">` : ico(em)}</span><b>${name}</b><span class="d">${on ? desc : `${ico('lock', 'lk')} ${multi ? desc : how}`}</span>${on ? `<span class="got">${ico('check', 'ck')} Didapat</span>` : ''}${multi ? `<span class="bp">${/^fire/.test(id) ? 'Streak ' : ''}${pr.now}/${pr.need}</span><div class="bar"><i style="width:${Math.round(pr.now / pr.need * 100)}%"></i></div>` : ''}</div>`; }).join(''), got = card(true), lock = card(false), nLock = BADGES.filter(b => !badgeShown(b[0])).length; return (got ? `<div class="bgrid">${got}</div>` : '') + (lock ? `<details class="all-badges"${got ? ' style="margin-top:8px"' : ''}><summary>Yang belum kebuka (${nLock})</summary><div class="bgrid">${lock}</div></details>` : ''); })()}` : ''}
+      ${p.self ? `<div class="sec-h" style="margin:16px 0 8px"><h2 style="font-size:18px">Lencana</h2><span class="mut sm">${BADGES.filter(b => badgeShown(b[0])).length}/${BADGES.length} didapat</span></div>
+      ${(() => { const NG = { kepo1: 'kata', kolektor: 'kata', koleksi50: 'kata', koleksi100: 'kata', fire3: 'streak', fire7: 'streak', berani: 'ngomong', perfect: 'sempurna', boss: 'boss', otak: 'otak' }, seenG = {}; /* tangga sama: hanya lencana berikutnya yang belum didapat */ const near = BADGES.map(([id, em, name]) => ({ id, em, name, g: NG[id] || id, pr: badgeShown(id) ? null : badgeProgress(id) })).filter(x => { if (!x.pr || seenG[x.g]) return false; seenG[x.g] = 1; return x.pr.now > 0 && x.pr.now * 2 >= x.pr.need; }).sort((x, y) => y.pr.now / y.pr.need - x.pr.now / x.pr.need).slice(0, 3); return near.length ? `<div class="eyebrow" style="margin:0 0 6px">Hampir tercapai</div><div class="near-list">${near.map(x => `<div class="near-row" role="button" tabindex="0" data-how="${esc(BADGE_HOW[x.id] || x.name)}"><span class="em">${ico(x.em)}</span><div class="nb"><b>${x.id === 'lv5' ? 'Lencana ' : ''}${x.name}</b><div class="bar"><i style="width:${Math.round(x.pr.now / x.pr.need * 100)}%"></i></div></div><span class="np">${x.id === 'lv5' ? `${x.pr.need - x.pr.now} XP lagi` : `${NG[x.id] === 'streak' ? 'Streak ' : ''}${x.pr.now}/${x.pr.need}`}</span></div>`).join('')}</div>` : ''; })()}
+      ${(() => { const card = want => BADGES.map(([id, em, name, desc], i) => { const on = badgeShown(id); if (on !== want) return ''; if (on) return `<li class="bg-li" title="${esc(desc)}">${BADGE_STAMP[id] ? `<img src="img/aset/stempel-${BADGE_STAMP[id]}.svg" alt="" width="28" height="28" decoding="async">` : ico(em)}<span>${name}</span></li>`; const pr = on ? null : badgeProgress(id), how = BADGE_HOW[id] || desc, multi = pr && pr.need > 1; return `<div class="badge ${['t-lime', 't-lav', 't-pink', 't-sun', 't-mint', 't-coral', 't-blue', 't-cream', 't-lav', 't-lime'][i % 10]}${on ? '' : ' off'}" ${on ? '' : `role="button" tabindex="0" data-how="${esc(how)}"`} title="${esc(on ? desc : 'Terkunci: ' + how)}" aria-label="${esc('Lencana ' + name + ', ' + (on ? 'Sudah dapat' : 'Belum didapat'))}">${on ? `<span class="bst on" aria-hidden="true">${ico('check')}</span>` : ''}<span class="em">${on && BADGE_STAMP[id] ? `<img class="em-stamp" src="img/aset/stempel-${BADGE_STAMP[id]}.svg" alt="" width="40" height="40" decoding="async">` : ico(em)}</span><b>${name}</b><span class="d">${on ? desc : `${ico('lock', 'lk')} ${multi ? desc : how}`}</span>${on ? `<span class="got">${ico('check', 'ck')} Didapat</span>` : ''}${multi ? `<span class="bp">${id === 'lv5' ? `${pr.need - pr.now} XP lagi` : `${/^fire/.test(id) ? 'Streak ' : ''}${pr.now}/${pr.need}`}</span><div class="bar"><i style="width:${Math.round(pr.now / pr.need * 100)}%"></i></div>` : ''}</div>`; }).join(''), got = card(true), lock = card(false), nLock = BADGES.filter(b => !badgeShown(b[0])).length; return (got ? `<ul class="bg-got" aria-label="Lencana yang sudah didapat">${got}</ul>` : '') + (lock ? `<details class="all-badges"${got ? ' style="margin-top:8px"' : ''}><summary>Belum didapat (${nLock})</summary><div class="bgrid">${lock}</div></details>` : ''); })()}` : ''}
       ${p.self ? rakHtml() : ''}
       ${p.aktif && !p.self ? `<div class="mut sm" style="margin-top:8px">Aktif ${lalu(p.aktif)}</div>` : ''}
       ${p.self ? '' : `<div class="row" style="margin-top:14px"><button class="${p.diikuti ? 'sec' : 'pri'}" id="pfFol">${p.diikuti ? 'Berhenti ikuti' : 'Ikuti'}</button></div>`}`;
