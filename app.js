@@ -264,9 +264,58 @@ function jaSatukan(tk) {
   }
   return out;
 }
+/* #2172 Jepang: pemisah bawaan kadang menempelkan partikel/adverbia ke kata isi (唯一の, なるべく純白, たった一人). Pisahkan; kunci kata (norm) tak berubah */
+const JA_ADV = ['なるべく', 'たった', 'ほとんど', 'とても', 'もっと', 'ずっと', 'きっと', 'やはり', 'かなり', 'いつも', 'ときどき', '唯一'];
+function jaPisah(tk) {
+  const out = [];
+  for (const x of tk) {
+    let t = x.t;
+    if (!x.w || t.length < 2) { out.push(x); continue; }
+    const a = JA_ADV.find(v => t.length > v.length && t.startsWith(v) && /^[\p{Script=Han}ぁ-ゖァ-ヺ]/u.test(t.slice(v.length)) && !/^[無々]/.test(t.slice(v.length)));
+    if (a) { out.push({ t: a, w: true }); t = t.slice(a.length); }
+    const m = t.match(/^(\p{Script=Han}+)([のはがをにへもでと])$/u);
+    if (m && !(m[1].length === 1 && /[にで]/.test(m[2]))) out.push({ t: m[1], w: true }, { t: m[2], w: true }); else out.push({ t, w: true });
+  }
+  return out;
+}
+/* #2172 Mandarin: heuristik ringan untuk kata 1-2 aksara. Tak pernah menggabung melewati kata fungsi (着 了 的 ...) */
+const ZH_UKUR = '个只首条本张位件头朵棵片块双把句次', ZH_ANGKA = '一二三四五六七八九十两几', ZH_TEMPAT = '上下里中外前后边', ZH_SIFAT = '小大老新长短高矮好', ZH_FUNGSI = new Set([...'的了着过在是我你他她它们这那有不也都和就吗呢吧啊个很要会说到又还被把给让向从对']);
+function zhPisah(tk) {
+  const out = [];
+  for (const x of tk) {
+    const c = [...x.t];
+    if (!x.w || c.length < 2 || !/^\p{Script=Han}+$/u.test(x.t)) { out.push(x); continue; }
+    /* angka+pengukur (一首) dipisah dari sisanya (一首歌 -> 一首 | 歌) */
+    if (c.length > 2 && ZH_ANGKA.includes(c[0]) && ZH_UKUR.includes(c[1])) { out.push({ t: c[0] + c[1], w: true }, { t: c.slice(2).join(''), w: true }); continue; }
+    /* penunjuk tempat + kata fungsi/kerja (上有) dipisah */
+    if (c.length === 2 && ZH_TEMPAT.includes(c[0]) && ZH_FUNGSI.has(c[1])) { out.push({ t: c[0], w: true }, { t: c[1], w: true }); continue; }
+    out.push(x);
+  }
+  return out;
+}
+function zhSatukan(tk) {
+  const out = [], one = x => x && x.w && [...x.t].length === 1 && /^\p{Script=Han}$/u.test(x.t);
+  for (let i = 0; i < tk.length; i++) {
+    const a = tk[i], b = tk[i + 1];
+    if (one(a) && one(b) && !ZH_FUNGSI.has(a.t) && !ZH_FUNGSI.has(b.t) && !ZH_UKUR.includes(a.t) && !ZH_ANGKA.includes(a.t) &&
+      ((ZH_TEMPAT.includes(b.t) && !ZH_TEMPAT.includes(a.t) && !ZH_SIFAT.includes(a.t)) || (ZH_SIFAT.includes(a.t) && !ZH_TEMPAT.includes(b.t) && !ZH_SIFAT.includes(b.t)))) {
+      out.push({ t: a.t + b.t, w: true }); i++;
+    } else out.push(a);
+  }
+  /* akhiran 儿 (erhua: 鸟儿, 一会儿, 哪儿) menyatu dengan kata di depannya; 女儿/儿子 tetap utuh */
+  const res = [];
+  for (let i = 0; i < out.length; i++) {
+    const x = out[i], p = res[res.length - 1], n = out[i + 1];
+    if (x.w && x.t === '儿' && p && p.w && /^\p{Script=Han}+$/u.test(p.t) && !/女$/.test(p.t) && !(n && n.w && n.t[0] === '子')) {
+      const q = res[res.length - 2];
+      if (p.t === '会' && q && q.w && q.t === '一') { res.length -= 2; res.push({ t: '一会儿', w: true }); } else res[res.length - 1] = { t: p.t + '儿', w: true };
+    } else res.push(x);
+  }
+  return res;
+}
 function tokens(text, lang) {
   const s = seg(lang, 'word');
-  if (s) { const tk = [...s.segment(text)].map(x => ({ t: x.segment, w: !!x.isWordLike })); return lang === 'ja' ? jaSatukan(tk) : tk; }
+  if (s) { const tk = [...s.segment(text)].map(x => ({ t: x.segment, w: !!x.isWordLike })); return lang === 'ja' ? jaSatukan(jaPisah(tk)) : /^zh/.test(lang) ? zhSatukan(zhPisah(tk)) : tk; }
   return text.split(/([\p{L}\p{N}\p{M}'’-]+)/u).filter(Boolean).map(t => ({ t, w: /[\p{L}\p{N}]/u.test(t) }));
 }
 /* Kunci kata: harakat Arab & niqqud Ibrani diabaikan (berharakat = tanpa harakat). Kata lama tersimpan tak diubah. */
