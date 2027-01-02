@@ -31,7 +31,7 @@ if (!KERING) {
     if (!pr.data.avatar || !pr.data.description) {
       const up = await agent.uploadBlob(readFileSync('icon-512.png'), { encoding: 'image/png' });
       await agent.upsertProfile((old = {}) => ({ ...old, avatar: old.avatar || up.data.blob, displayName: old.displayName && !old.displayName.includes('.bsky.social') ? old.displayName : 'Keepo',
-        description: old.description || 'Learn languages by reading 📖 Tap a word = meaning + reading (pinyin, furigana). English · 中文 · 日本語 · 한국어. Free.\nBelajar bahasa lewat membaca. Dibuat founder indie 🇮🇩\nhttps://rzk-labs.github.io/baca-bahasa/?ref=bsky-profil' }));
+        description: old.description || 'Belajar bahasa asing lewat membaca 📖 Inggris · 中文 · 日本語 · 한국어. Gratis.\nhttps://apps.apple.com/id/app/id6835356338?ct=bsky-profil' }));
       catat('✅ Profil dipasang: logo + nama Keepo + bio');
     }
   } catch (err) { catat(`❌ Profil gagal: ${err.message}`); }

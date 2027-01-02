@@ -51,6 +51,7 @@ jobs:
           (Inggris, Mandarin+pinyin, Jepang+furigana, Korea). Ketuk kata = arti + cara baca,
           simpan kata, ulang besok, impor buku sendiri (.txt/.epub/.pdf), ada cerita bawaan.
           Web: https://rzk-labs.github.io/baca-bahasa/  iOS: https://apps.apple.com/id/app/id6835356338
+          LINK UNTUK PENGGUNA INDONESIA (Threads, guru): SELALU link App Store di atas + ?ct=<sumber>, jangan link github.io.
           Konteks produk: baca CLAUDE.md dan docs/marketing-komunitas.md bila perlu.
 
           LANGKAH 1: baca .kepo-tmp/kandidat.json = posting publik NYATA dari Bluesky, Stack Exchange, Mastodon
@@ -59,8 +60,8 @@ jobs:
           LANGKAH 2 (UTAMA, THREADS): pengguna Indonesia paling banyak di Threads. Jalankan WebSearch dengan allowed_domains ["threads.com"]
           minimal 6 kueri bahasa Indonesia, mis.: "rekomendasi aplikasi belajar bahasa inggris", "aplikasi belajar bahasa jepang",
           "belajar mandarin HSK aplikasi", "belajar bahasa korea baca", "rekomen novel bahasa inggris pemula", "cara belajar bahasa inggris dari baca", "belajar kanji", "baca webtoon bahasa korea".
-          Utamakan posting yang BERTANYA/minta rekomendasi. Taruh kandidat Threads PALING ATAS di daftar; draf balasan bahasa Indonesia santai untuk akun Threads @keepo.id,
-          link ?ref=cari-threads. Tanggal Threads sering tak terlihat: tulis "tanggal tak jelas" bila begitu (jangan dikarang).
+          Utamakan posting yang BERTANYA/minta rekomendasi. Taruh kandidat Threads PALING ATAS di daftar; draf balasan bahasa Indonesia santai untuk akun Threads @keepo_id,
+          link https://apps.apple.com/id/app/id6835356338?ct=cari-threads (App Store, BUKAN link github). Tanggal Threads sering tak terlihat: tulis "tanggal tak jelas" bila begitu (jangan dikarang).
           Calon Threads >30 hari otomatis DIBUANG sesudahmu (tanggal dibaca dari kode link). Jadi kejar yang BARU: tambahkan kata bulan/tahun terbaru di kueri (mis. "januari 2027", "2027") dan cari 10+ calon.
           LANGKAH 3 (tambahan): pakai WebSearch/WebFetch untuk menemukan 8-10 percakapan PUBLIK yang
           BARU (usahakan <= 14 hari, maks 60 hari) tempat orang nyata butuh Keepo, mis.:
@@ -68,13 +69,13 @@ jobs:
           - pembaca web novel/manhwa/light novel yang ingin paham bahasa aslinya
           - pelajar HSK/JLPT/TOPIK/IELTS yang kesulitan kosakata dari bacaan
           Sumber: Reddit (r/languagelearning, r/ChineseLanguage, r/LearnJapanese, r/Korean, r/indonesia, r/EnglishLearning), Quora, X/Threads, Kaskus, forum, komentar YouTube, Stack Exchange bahasa.
-          Utamakan orang Indonesia / berbahasa Indonesia bila ada, tapi bahasa Inggris juga boleh.
+          Utamakan orang Indonesia / berbahasa Indonesia.
 
           ATURAN:
           - Hanya link yang benar-benar kamu buka/lihat. JANGAN mengarang link atau isi.
           - Jangan ulangi link yang sudah ada di .kepo-tmp/lalu.txt.
           - Draf balasan: jujur, membantu dulu (jawab pertanyaannya, sebut 1-2 alternatif lain juga bila wajar), baru sebut Keepo sekali,
-            ungkapkan "aku yang bikin" (tanpa pura-pura pengguna biasa), maks 60 kata. WAJIB ditulis dalam BAHASA POSTING ASLINYA (posting Inggris = draf Inggris, "I made Keepo"; posting Indonesia = draf Indonesia).
+            ungkapkan "aku yang bikin" (tanpa pura-pura pengguna biasa), maks 60 kata. WAJIB BAHASA INDONESIA santai ("aku yang bikin Keepo"). Posting bahasa asing: JANGAN dibuatkan draf, cukup tandai "(asing, tunggu tampilan Inggris)".
             Pakai link persis dari kandidat.json/halaman asli, jangan diubah.
             Link di draf WAJIB pakai ?ref=cari-<sumber> (contoh ?ref=cari-reddit, cari-quora, cari-x, cari-threads, cari-kaskus, cari-yt).
           - Tandai bila subforum melarang promosi ("⚠️ aturan: no self-promo, cukup jawab tanpa link").
@@ -89,10 +90,35 @@ jobs:
             Draf balasan:
             > <teks>
           POSTING OTOMATIS (akun Bluesky Keepo). Tulis juga .kepo-tmp/posting.json:
-          {"sendiri": "<1 posting akun Keepo hari ini: tip baca/kata menarik/progres build, maks 250 huruf, bahasa Indonesia ATAU Inggris, boleh 1 link ?ref=bsky-keepo>",
-           "balas": [{"uri": "<at:// uri dari kandidat.json>", "teks": "<balasan>"}]}
+          {"sendiri": "<1 posting akun Keepo hari ini: tip baca/kata menarik/progres build, maks 250 huruf, WAJIB bahasa Indonesia santai, boleh 1 link ?ref=bsky-keepo>",
+           "balas": [{"uri": "<at:// uri dari kandidat.json>", "teks": "<balasan>"}],
+           "threads": {"teks": "<1 posting Threads @keepo_id, bahasa Indonesia santai, maks 400 huruf, TANPA link>", "balasan": "<balasan sendiri maks 200 huruf: aku yang bikin Keepo + https://apps.apple.com/id/app/id6835356338?ct=threads-keepo>"}}
+          Tambahkan juga "threads_balas": [{"url": "<link posting Threads ORANG dari LANGKAH 2>", "teks": "<balasan>"}] untuk maks 2 calon Threads
+          berbahasa Indonesia yang JELAS bertanya/minta rekomendasi dan kode link-nya baru (<=14 hari). Teks: jawab dulu pertanyaannya, lalu
+          "aku yang bikin Keepo" + https://apps.apple.com/id/app/id6835356338?ct=cari-threads, maks 280 huruf, santai. Tidak ada yang jelas bertanya = [].
+          BALAS KOMENTAR: baca .kepo-tmp/komentar.json (komentar orang di posting @keepo_id yang belum dibalas) dan docs/hq/gaya-threads.md.
+          Tulis "threads_komentar": [{"id": "<id dari komentar.json>", "teks": "<balasan>"}] maks 5. Balasan harus NYAMBUNG ke isi komentar itu
+          (tanggapi hal spesifik yang dia tulis, boleh bercanda balik / tambah info kecil / tanya lanjutan yang spesifik), gaya obrolan Threads Indonesia,
+          SANGAT pendek seperti pembuat akun viral asli (3-15 kata; contoh nyata: "Untilanak.. 😅✌️", "Iya kak, jangan lupa pake nada yaa",
+          "Waahh makasih kak, aku cek ya"); komentar bercanda = balas candaan/plesetan atau cukup emoji; tanpa link, tanpa kalimat template ("makasih udah mampir", "relate banget"), jangan mengarang pengalaman pribadi.
+          Akun promosi/jualan atau spam: jangan dibalas. Tidak ada yang layak = [].
+          UTAS: 1 dari 3 posting boleh berupa utas bersambung (pola viral asli, mis. "1/5 ..."): isi "utas": ["2/5 ...", ...] maks 5 sambungan,
+          tiap sambungan 1 poin konkret (kosakata/contoh kalimat/salah kaprah), tanpa link; link tetap di "balasan" (dipasang di ujung utas).
+          Di "threads" boleh tambah "topik": "<1 topik Threads, mis. Belajar Bahasa Inggris>" (tanpa titik/&).
+          SEMUA teks Threads (posting, balasan sendiri, balas orang, balas komentar) ikuti gaya di docs/hq/gaya-threads.md: ngobrol, bukan iklan/bot.
+          JANGAN MENGULANG: baca .kepo-tmp/threads-lalu.json (10 posting terakhir @keepo_id). Pola T-x dan topik yang dipakai di 3 posting terakhir DILARANG
+          (mis. sudah ada "A vs B / tim mana" → pakai pola lain). Posting yang kata-katanya mirip posting lama otomatis ditolak skrip.
+          POSTING HARUS BERPOTENSI VIRAL: baca docs/hq/draf-posting-threads.md (contoh + cek 5 ciri). Sebelum menulis "threads", buat 3 calon, cek 5 ciri,
+          pilih yang paling kuat; kalau tidak ada yang lolos kelima ciri, tulis ulang. Jangan menyalin contoh mentah-mentah; cek kebenaran arti kata asing.
+          FORMULA VIRAL THREADS (baca docs/hq/formula-viral-threads.md): baris pertama = pengait (pertanyaan/pernyataan relate, maks 12 kata);
+          ajak orang MEMBALAS (pilihan A/B, "spill", "kalian tim mana?"); 1 gagasan per posting; pendek (1-4 baris); jujur, bukan jualan.
+          Posting Threads pakai salah satu pola viral (ganti-ganti tiap jalan): T-1 pertanyaan polos ke komunitas ("kalian belajar bahasa dari apa?"),
+          T-2 kalimat yang pernah didengar pelajar bahasa, T-3 ajakan spill + info di balasan sendiri, T-4 keresahan kecil yang tulus + humor,
+          T-5 pilihan A vs B ("belajar dari drama atau novel?"), T-6 daftar pendek 3 kata unik (mis. kata Jepang tanpa padanan) + "ada yang tahu lagi?",
+          T-7 salah kaprah umum ("dulu kukira ... ternyata ..."), T-8 tantangan kecil ("tebak arti kata ini").
+          Topik: belajar bahasa lewat membaca (Inggris/Jepang/Korea/Mandarin). Jangan promosi di teks utama; jangan karang pengalaman pribadi founder.
           Isi "balas" HANYA kandidat sumber bluesky yang SECARA JELAS bertanya/minta saran (app, cara latihan baca, rekomendasi) — bukan yang sekadar bercerita.
-          Maks 3, urut paling cocok. Teks maks 280 huruf, bahasa posting asli, wajib "I made"/"aku yang bikin" + link ?ref=cari-bluesky.
+          Maks 3, urut paling cocok. Teks maks 280 huruf, WAJIB bahasa Indonesia, wajib "aku yang bikin" + link ?ref=cari-bluesky.
           Kalau tidak ada yang jelas bertanya, "balas": []. Lebih baik 0 daripada terasa spam.
           PENTING (audit 1 Jan 2027): tampilan Keepo masih HANYA bahasa Indonesia (6 pengunjung asing dari Bluesky, 0 membaca). Maka "balas" HANYA untuk posting BERBAHASA INDONESIA
           atau penulis jelas orang Indonesia. Posting bahasa lain: boleh masuk daftar hasil.md dengan tanda "(asing, tunggu tampilan Inggris)", JANGAN dibalas.
@@ -101,6 +127,17 @@ jobs:
           EOF
       - name: Kumpulkan kandidat (Bluesky, Stack Exchange, Mastodon)
         run: node .github/scripts/cari-kandidat.mjs || true
+      - name: Ambil token Threads tersandi (jalan sebelumnya)
+        uses: actions/cache/restore@v4
+        with:
+          path: .kepo-token
+          key: threads-token-${{ github.run_id }}
+          restore-keys: threads-token-
+      - name: Ambil komentar Threads yang belum dibalas
+        env:
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_KUNCI: ${{ secrets.THREADS_KUNCI }}
+        run: node .github/scripts/posting-threads.mjs ambil-komentar || echo '[]' > .kepo-tmp/komentar.json
       - name: Mencari calon pengguna
         uses: anthropics/claude-code-action@v1
         with:
@@ -119,6 +156,17 @@ jobs:
           [ -s .kepo-tmp/posting.json ] || [ -s .github/data/antrean-balas.json ] || exit 0
           npm i --no-save --no-audit --no-fund @atproto/api@0.35 >/dev/null 2>&1
           node .github/scripts/posting-bsky.mjs || echo "❌ Skrip posting gagal" >> .kepo-tmp/posting-log.md
+      - name: Posting + balasan otomatis Threads @keepo_id
+        env:
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          THREADS_KUNCI: ${{ secrets.THREADS_KUNCI }}
+        run: node .github/scripts/posting-threads.mjs || echo "❌ Skrip Threads gagal" >> .kepo-tmp/posting-log.md
+      - name: Simpan token Threads tersandi
+        if: always() && hashFiles('.kepo-token/threads.enc') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .kepo-token
+          key: threads-token-${{ github.run_id }}
       - name: Buang calon Threads basi (>30 hari)
         run: node .github/scripts/saring-basi.mjs || true
       - name: Kirim daftar ke issue
