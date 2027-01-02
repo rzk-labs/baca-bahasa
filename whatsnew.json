@@ -1,5 +1,11 @@
 [
   {
+    "n": 2172,
+    "judul": "Reader: garis bawah kata Mandarin & Jepang tak salah potong",
+    "poin": "Kata Mandarin berakhiran 儿 (鸟儿, 哪儿, 一会儿) sekarang satu kata utuh.",
+    "tgl": "2027-01-02"
+  },
+  {
     "n": 2148,
     "judul": "Home HP: baris Lencana & 'Lihat daftar' tak terpotong bar menu",
     "poin": "Baris lencana di Home HP sekarang dua baris, tulisan tak terpotong lagi.",
@@ -171,12 +177,6 @@
     "n": 2086,
     "judul": "Reader: tip 'Mau cara baca?' tak menutupi halaman akhir",
     "poin": "Tip \"Mau cara baca?\" kini muncul hanya di halaman awal buku.",
-    "tgl": "2026-11-29"
-  },
-  {
-    "n": 2084,
-    "judul": "Home HP: kartu 'Simpan 1 kata dulu' tak terpotong bar menu",
-    "poin": "Kartu \"Simpan 1 kata dulu\" di Home HP kini punya ruang di atas bar menu.",
     "tgl": "2026-11-29"
   }
 ]
