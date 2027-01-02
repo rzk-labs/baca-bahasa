@@ -302,7 +302,16 @@ function zhSatukan(tk) {
       out.push({ t: a.t + b.t, w: true }); i++;
     } else out.push(a);
   }
-  return out;
+  /* akhiran 儿 (erhua: 鸟儿, 一会儿, 哪儿) menyatu dengan kata di depannya; 女儿/儿子 tetap utuh */
+  const res = [];
+  for (let i = 0; i < out.length; i++) {
+    const x = out[i], p = res[res.length - 1], n = out[i + 1];
+    if (x.w && x.t === '儿' && p && p.w && /^\p{Script=Han}+$/u.test(p.t) && !/女$/.test(p.t) && !(n && n.w && n.t[0] === '子')) {
+      const q = res[res.length - 2];
+      if (p.t === '会' && q && q.w && q.t === '一') { res.length -= 2; res.push({ t: '一会儿', w: true }); } else res[res.length - 1] = { t: p.t + '儿', w: true };
+    } else res.push(x);
+  }
+  return res;
 }
 function tokens(text, lang) {
   const s = seg(lang, 'word');
